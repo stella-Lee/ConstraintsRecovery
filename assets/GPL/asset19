@@ -1,0 +1,143 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test7/src/main/java/GPL/Graph.java
+*/
+//#if GPL-FH-Java_Test7
+package GPL;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.Comparator;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.lang.Integer;
+public class Graph {
+public LinkedList vertices;
+public static final boolean isDirected = true;
+public Graph() {
+vertices = new LinkedList();
+}
+public VertexIter getVertices() {
+return new VertexIter() {
+private Iterator iter = vertices.iterator();
+public Vertex next() {
+return (Vertex) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+public void run(Vertex s) {
+System.out.println("Cycle? " + CycleCheck());
+System.out.println("StronglyConnected");
+Graph gaux = StrongComponents();
+gaux.display();
+System.out.println("Number");
+NumberVertices();
+}
+public void sortVertices(Comparator c) {
+Collections.sort(vertices, c);
+}
+public void addAnEdge(Vertex start, Vertex end, int weight) {
+addEdge(start, end);
+}
+public void addVertex(Vertex v) {
+vertices.add(v);
+}
+public EdgeIfc addEdge(Vertex start, Vertex end) {
+start.addAdjacent(end);
+return (EdgeIfc) start;
+}
+public Vertex findsVertex(String theName) {
+int i = 0;
+Vertex theVertex;
+if (theName == null)
+return null;
+for (i = 0; i < vertices.size(); i++) {
+theVertex = (Vertex) vertices.get(i);
+if (theName.equals(theVertex.name))
+return theVertex;
+}
+return null;
+}
+public void display() {
+int s = vertices.size();
+int i;
+System.out.println("******************************************");
+System.out.println("Vertices ");
+for (i = 0; i < s; i++) ((Vertex) vertices.get(i)).display();
+System.out.println("******************************************");
+}
+public void NumberVertices() {
+GraphSearch(new NumberWorkSpace());
+}
+public Graph StrongComponents() {
+FinishTimeWorkSpace FTWS = new FinishTimeWorkSpace();
+GraphSearch(FTWS);
+sortVertices(new Comparator() {
+public int compare(Object o1, Object o2) {
+Vertex v1 = (Vertex) o1;
+Vertex v2 = (Vertex) o2;
+if (v1.finishTime > v2.finishTime)
+return -1;
+if (v1.finishTime == v2.finishTime)
+return 0;
+return 1;
+}
+});
+Graph gaux = ComputeTranspose((Graph) this);
+WorkSpaceTranspose WST = new WorkSpaceTranspose();
+gaux.GraphSearch(WST);
+return gaux;
+}
+public Graph ComputeTranspose(Graph the_graph) {
+int i;
+String theName;
+Map newVertices = new HashMap();
+Graph newGraph = new Graph();
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+theName = vxiter.next().getName();
+Vertex v = new Vertex().assignName(theName);
+newGraph.addVertex(v);
+newVertices.put(theName, v);
+}
+Vertex theVertex, newVertex;
+Vertex theNeighbor;
+Vertex newAdjacent;
+EdgeIfc newEdge;
+VertexIter newvxiter = newGraph.getVertices();
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+theVertex = vxiter.next();
+newAdjacent = newvxiter.next();
+for (VertexIter neighbors = theVertex.getNeighbors(); neighbors.hasNext(); ) {
+theNeighbor = neighbors.next();
+newVertex = (Vertex) newVertices.get(theNeighbor.getName());
+newEdge = newGraph.addEdge(newVertex, newAdjacent);
+}
+}
+return newGraph;
+}
+public boolean CycleCheck() {
+CycleWorkSpace c = new CycleWorkSpace(isDirected);
+GraphSearch(c);
+return c.AnyCycles;
+}
+public void GraphSearch(WorkSpace w) {
+VertexIter vxiter = getVertices();
+if (vxiter.hasNext() == false) {
+return;
+}
+while (vxiter.hasNext()) {
+Vertex v = vxiter.next();
+v.init_vertex(w);
+}
+for (vxiter = getVertices(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+if (!v.visited) {
+w.nextRegionAction(v);
+v.nodeSearch(w);
+}
+}
+}
+}
+//#endif

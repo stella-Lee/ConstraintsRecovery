@@ -1,0 +1,25 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test2/src/main/java/GPL/WorkSpaceTranspose.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test7/src/main/java/GPL/WorkSpaceTranspose.java
+*/
+//#if GPL-FH-Java_Test2 | GPL-FH-Java_Test7
+package GPL;
+import java.util.LinkedList;
+import java.util.Collections;
+import java.util.Comparator;
+public class WorkSpaceTranspose extends WorkSpace {
+int SCCCounter;
+public WorkSpaceTranspose() {
+SCCCounter = 0;
+}
+public void preVisitAction(Vertex v) {
+if (v.visited != true) {
+v.strongComponentNumber = SCCCounter;
+}
+;
+}
+public void nextRegionAction(Vertex v) {
+SCCCounter++;
+}
+}
+//#endif

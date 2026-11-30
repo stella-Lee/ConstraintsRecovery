@@ -1,0 +1,40 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/com/sleepycat/je/CheckpointConfig.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je;
+import de.ovgu.cide.jakutil.*;
+public class CheckpointConfig {
+public final static CheckpointConfig DEFAULT = new CheckpointConfig();
+private boolean force = false;
+private boolean minimizeRecoveryTime = false;
+private int minutes = 0;
+private int kbytes = 0;
+public CheckpointConfig() {
+}
+public void setForce(boolean force) {
+this.force = force;
+}
+public boolean getForce() {
+return force;
+}
+public void setMinimizeRecoveryTime(boolean minimizeRecoveryTime) {
+this.minimizeRecoveryTime = minimizeRecoveryTime;
+}
+public boolean getMinimizeRecoveryTime() {
+return minimizeRecoveryTime;
+}
+public void setMinutes(int minutes) {
+this.minutes = minutes;
+}
+public int getMinutes() {
+return minutes;
+}
+public void setKBytes(int kbytes) {
+this.kbytes = kbytes;
+}
+public int getKBytes() {
+return kbytes;
+}
+}
+//#endif

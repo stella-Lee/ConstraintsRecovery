@@ -1,0 +1,27 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/Derivative_Evictor_CriticalEviction/com/sleepycat/je/cleaner/UtilizationProfile.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.cleaner;
+public class UtilizationProfile {
+protected void hook173() throws DatabaseException {
+env.getEvictor().doCriticalEviction();
+original();
+}
+protected void hook174() throws DatabaseException {
+env.getEvictor().doCriticalEviction();
+original();
+}
+protected void hook175() throws DatabaseException {
+env.getEvictor().doCriticalEviction();
+original();
+}
+@MethodObject
+static class UtilizationProfile_populateCache {
+protected void hook176() throws DatabaseException {
+_this.env.getEvictor().doCriticalEviction();
+original();
+}
+}
+}
+//#endif

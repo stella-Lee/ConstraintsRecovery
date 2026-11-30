@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/features/Derivative_Latches_Statistics/com/sleepycat/je/txn/TxnManager.java
+*/
+//#if BerkeleyDB-FH-7
+package com.sleepycat.je.txn;
+public class TxnManager {
+protected void hook820(StatsConfig config, TransactionStats stats) throws DatabaseException {
+allTxnLatch.acquire();
+try {
+original(config, stats);
+} finally {
+allTxnLatch.release();
+}
+}
+}
+//#endif

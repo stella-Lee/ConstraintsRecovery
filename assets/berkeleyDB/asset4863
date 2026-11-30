@@ -1,0 +1,10 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/features/base/com/sleepycat/je/tree/TreeStats.java
+*/
+//#if BerkeleyDB-FH-7
+package com.sleepycat.je.tree;
+import de.ovgu.cide.jakutil.*;
+public final class TreeStats {
+public int nRootSplits = 0;
+}
+//#endif

@@ -1,0 +1,1031 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/Cursor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/Cursor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/Cursor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/Cursor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/Cursor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/Cursor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/Cursor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/Cursor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/je/Cursor.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.je;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import com.sleepycat.je.dbi.CursorImpl;
+import com.sleepycat.je.dbi.DatabaseImpl;
+import com.sleepycat.je.dbi.GetMode;
+import com.sleepycat.je.dbi.PutMode;
+import com.sleepycat.je.dbi.RangeRestartException;
+import com.sleepycat.je.dbi.CursorImpl.KeyChangeStatus;
+import com.sleepycat.je.dbi.CursorImpl.SearchMode;
+import com.sleepycat.je.tree.BIN;
+import com.sleepycat.je.tree.DBIN;
+import com.sleepycat.je.tree.Key;
+import com.sleepycat.je.tree.LN;
+import com.sleepycat.je.tree.Node;
+import com.sleepycat.je.txn.BuddyLocker;
+import com.sleepycat.je.txn.LockType;
+import com.sleepycat.je.txn.Locker;
+import com.sleepycat.je.txn.LockerFactory;
+import com.sleepycat.je.utilint.InternalException;
+import de.ovgu.cide.jakutil.*;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+import com.sleepycat.je.latch.LatchSupport;
+//#endif
+public class Cursor {
+CursorImpl cursorImpl;
+CursorConfig config;
+private boolean updateOperationsProhibited;
+private Database dbHandle;
+private DatabaseImpl dbImpl;
+private boolean readUncommittedDefault;
+private boolean serializableIsolationDefault;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+private Logger logger;
+//#endif
+Cursor(Database dbHandle, Transaction txn, CursorConfig cursorConfig) throws DatabaseException {
+if (cursorConfig == null) {
+cursorConfig = CursorConfig.DEFAULT;
+}
+Locker locker = LockerFactory.getReadableLocker(dbHandle.getEnvironment(), txn, dbHandle.isTransactional(), false, cursorConfig.getReadCommitted());
+init(dbHandle, dbHandle.getDatabaseImpl(), locker, dbHandle.isWritable(), cursorConfig);
+}
+Cursor(Database dbHandle, Locker locker, CursorConfig cursorConfig) throws DatabaseException {
+if (cursorConfig == null) {
+cursorConfig = CursorConfig.DEFAULT;
+}
+locker = LockerFactory.getReadableLocker(dbHandle.getEnvironment(), dbHandle, locker, false, cursorConfig.getReadCommitted());
+init(dbHandle, dbHandle.getDatabaseImpl(), locker, dbHandle.isWritable(), cursorConfig);
+}
+Cursor(DatabaseImpl dbImpl, Locker locker, CursorConfig cursorConfig) throws DatabaseException {
+if (cursorConfig == null) {
+cursorConfig = CursorConfig.DEFAULT;
+}
+init(null, dbImpl, locker, true, cursorConfig);
+}
+Cursor(Cursor cursor, boolean samePosition) throws DatabaseException {
+readUncommittedDefault = cursor.readUncommittedDefault;
+serializableIsolationDefault = cursor.serializableIsolationDefault;
+updateOperationsProhibited = cursor.updateOperationsProhibited;
+cursorImpl = cursor.cursorImpl.dup(samePosition);
+dbImpl = cursor.dbImpl;
+dbHandle = cursor.dbHandle;
+if (dbHandle != null) {
+dbHandle.addCursor(this);
+}
+config = cursor.config;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+logger = dbImpl.getDbEnvironment().getLogger();
+//#endif
+}
+private void init(Database dbHandle, DatabaseImpl dbImpl, Locker locker, boolean isWritable, CursorConfig cursorConfig) throws DatabaseException {
+assert locker != null;
+assert dbImpl != null;
+cursorImpl = new CursorImpl(dbImpl, locker, false);
+readUncommittedDefault = cursorConfig.getReadUncommitted() || locker.isReadUncommittedDefault();
+serializableIsolationDefault = cursorImpl.getLocker().isSerializableIsolation();
+updateOperationsProhibited = (dbImpl.isTransactional() && !locker.isTransactional()) || !isWritable;
+this.dbImpl = dbImpl;
+this.dbHandle = dbHandle;
+if (dbHandle != null) {
+dbHandle.addCursor(this);
+}
+this.config = cursorConfig;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+this.logger = dbImpl.getDbEnvironment().getLogger();
+//#endif
+}
+CursorImpl getCursorImpl() {
+return cursorImpl;
+}
+public Database getDatabase() {
+return dbHandle;
+}
+DatabaseImpl getDatabaseImpl() {
+return dbImpl;
+}
+public CursorConfig getConfig() {
+return config.cloneConfig();
+}
+void setNonCloning(boolean nonCloning) {
+cursorImpl.setNonCloning(nonCloning);
+}
+public synchronized void close() throws DatabaseException {
+checkState(false);
+cursorImpl.close();
+if (dbHandle != null) {
+dbHandle.removeCursor(this);
+}
+}
+public int count() throws DatabaseException {
+checkState(true);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.count: ", null);
+//#endif
+return countInternal(null);
+}
+public Cursor dup(boolean samePosition) throws DatabaseException {
+checkState(false);
+return new Cursor(this, samePosition);
+}
+public OperationStatus delete() throws DatabaseException {
+checkState(true);
+checkUpdatesAllowed("delete");
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.delete: ", null);
+//#endif
+return deleteInternal();
+}
+public OperationStatus put(DatabaseEntry key, DatabaseEntry data) throws DatabaseException {
+checkState(false);
+DatabaseUtil.checkForNullDbt(key, "key", true);
+DatabaseUtil.checkForNullDbt(data, "data", true);
+DatabaseUtil.checkForPartialKey(key);
+checkUpdatesAllowed("put");
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.put: ", key, data, null);
+//#endif
+return putInternal(key, data, PutMode.OVERWRITE);
+}
+public OperationStatus putNoOverwrite(DatabaseEntry key, DatabaseEntry data) throws DatabaseException {
+checkState(false);
+DatabaseUtil.checkForNullDbt(key, "key", true);
+DatabaseUtil.checkForNullDbt(data, "data", true);
+DatabaseUtil.checkForPartialKey(key);
+checkUpdatesAllowed("putNoOverwrite");
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.putNoOverwrite: ", key, data, null);
+//#endif
+return putInternal(key, data, PutMode.NOOVERWRITE);
+}
+public OperationStatus putNoDupData(DatabaseEntry key, DatabaseEntry data) throws DatabaseException {
+checkState(false);
+DatabaseUtil.checkForNullDbt(key, "key", true);
+DatabaseUtil.checkForNullDbt(data, "data", true);
+DatabaseUtil.checkForPartialKey(key);
+checkUpdatesAllowed("putNoDupData");
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.putNoDupData: ", key, data, null);
+//#endif
+return putInternal(key, data, PutMode.NODUP);
+}
+public OperationStatus putCurrent(DatabaseEntry data) throws DatabaseException {
+checkState(true);
+DatabaseUtil.checkForNullDbt(data, "data", true);
+checkUpdatesAllowed("putCurrent");
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.putCurrent: ", null, data, null);
+//#endif
+return putInternal(null, data, PutMode.CURRENT);
+}
+public OperationStatus getCurrent(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+checkState(true);
+checkArgsNoValRequired(key, data);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.getCurrent: ", lockMode);
+//#endif
+return getCurrentInternal(key, data, lockMode);
+}
+public OperationStatus getFirst(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+checkState(false);
+checkArgsNoValRequired(key, data);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.getFirst: ", lockMode);
+//#endif
+return position(key, data, lockMode, true);
+}
+public OperationStatus getLast(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+checkState(false);
+checkArgsNoValRequired(key, data);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.getLast: ", lockMode);
+//#endif
+return position(key, data, lockMode, false);
+}
+public OperationStatus getNext(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+checkState(false);
+checkArgsNoValRequired(key, data);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.getNext: ", lockMode);
+//#endif
+if (cursorImpl.isNotInitialized()) {
+return position(key, data, lockMode, true);
+} else {
+return retrieveNext(key, data, lockMode, GetMode.NEXT);
+}
+}
+public OperationStatus getNextDup(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+checkState(true);
+checkArgsNoValRequired(key, data);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.getNextDup: ", lockMode);
+//#endif
+return retrieveNext(key, data, lockMode, GetMode.NEXT_DUP);
+}
+public OperationStatus getNextNoDup(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+checkState(false);
+checkArgsNoValRequired(key, data);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.getNextNoDup: ", lockMode);
+//#endif
+if (cursorImpl.isNotInitialized()) {
+return position(key, data, lockMode, true);
+} else {
+return retrieveNext(key, data, lockMode, GetMode.NEXT_NODUP);
+}
+}
+public OperationStatus getPrev(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+checkState(false);
+checkArgsNoValRequired(key, data);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.getPrev: ", lockMode);
+//#endif
+if (cursorImpl.isNotInitialized()) {
+return position(key, data, lockMode, false);
+} else {
+return retrieveNext(key, data, lockMode, GetMode.PREV);
+}
+}
+public OperationStatus getPrevDup(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+checkState(true);
+checkArgsNoValRequired(key, data);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.getPrevDup: ", lockMode);
+//#endif
+return retrieveNext(key, data, lockMode, GetMode.PREV_DUP);
+}
+public OperationStatus getPrevNoDup(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+checkState(false);
+checkArgsNoValRequired(key, data);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.getPrevNoDup: ", lockMode);
+//#endif
+if (cursorImpl.isNotInitialized()) {
+return position(key, data, lockMode, false);
+} else {
+return retrieveNext(key, data, lockMode, GetMode.PREV_NODUP);
+}
+}
+public OperationStatus getSearchKey(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+checkState(false);
+DatabaseUtil.checkForNullDbt(key, "key", true);
+DatabaseUtil.checkForNullDbt(data, "data", false);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.getSearchKey: ", key, null, lockMode);
+//#endif
+return search(key, data, lockMode, SearchMode.SET);
+}
+public OperationStatus getSearchKeyRange(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+checkState(false);
+DatabaseUtil.checkForNullDbt(key, "key", true);
+DatabaseUtil.checkForNullDbt(data, "data", false);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.getSearchKeyRange: ", key, null, lockMode);
+//#endif
+return search(key, data, lockMode, SearchMode.SET_RANGE);
+}
+public OperationStatus getSearchBoth(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+checkState(false);
+checkArgsValRequired(key, data);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.getSearchBoth: ", key, data, lockMode);
+//#endif
+return search(key, data, lockMode, SearchMode.BOTH);
+}
+public OperationStatus getSearchBothRange(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+checkState(false);
+checkArgsValRequired(key, data);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+trace(Level.FINEST, "Cursor.getSearchBothRange: ", key, data, lockMode);
+//#endif
+return search(key, data, lockMode, SearchMode.BOTH_RANGE);
+}
+int countInternal(LockMode lockMode) throws DatabaseException {
+CursorImpl origCursor = null;
+CursorImpl dup = null;
+try {
+origCursor = cursorImpl;
+dup = origCursor.cloneCursor(true);
+return dup.count(getLockType(lockMode, false));
+} finally {
+if (dup != origCursor) {
+dup.close();
+}
+}
+}
+OperationStatus deleteInternal() throws DatabaseException {
+DatabaseEntry oldKey = null;
+DatabaseEntry oldData = null;
+boolean doNotifyTriggers = dbHandle != null && dbHandle.hasTriggers();
+if (doNotifyTriggers) {
+oldKey = new DatabaseEntry();
+oldData = new DatabaseEntry();
+OperationStatus status = getCurrentInternal(oldKey, oldData, LockMode.RMW);
+if (status != OperationStatus.SUCCESS) {
+return OperationStatus.KEYEMPTY;
+}
+}
+if (doNotifyTriggers) {
+dbHandle.notifyTriggers(cursorImpl.getLocker(), oldKey, oldData, null);
+}
+OperationStatus status = deleteNoNotify();
+return status;
+}
+OperationStatus deleteNoNotify() throws DatabaseException {
+CursorImpl origCursor = null;
+CursorImpl dup = null;
+OperationStatus status = OperationStatus.KEYEMPTY;
+try {
+origCursor = cursorImpl;
+dup = origCursor.cloneCursor(true);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+dup.latchBINs();
+//#endif
+status = dup.delete();
+return status;
+} finally {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+if (origCursor != null) {
+origCursor.releaseBINs();
+}
+if (dup != null) {
+dup.releaseBINs();
+}
+//#endif
+boolean success = (status == OperationStatus.SUCCESS);
+if (cursorImpl == dup) {
+if (!success) {
+cursorImpl.reset();
+}
+} else {
+if (success) {
+origCursor.close();
+cursorImpl = dup;
+} else {
+dup.close();
+}
+}
+}
+}
+OperationStatus putInternal(DatabaseEntry key, DatabaseEntry data, PutMode putMode) throws DatabaseException {
+DatabaseEntry oldData = null;
+boolean doNotifyTriggers = dbHandle != null && dbHandle.hasTriggers();
+if (doNotifyTriggers && (putMode == PutMode.CURRENT || putMode == PutMode.OVERWRITE)) {
+oldData = new DatabaseEntry();
+if (key == null && putMode == PutMode.CURRENT) {
+key = new DatabaseEntry();
+}
+}
+OperationStatus commitStatus = putNoNotify(key, data, putMode, oldData);
+if (doNotifyTriggers && commitStatus == OperationStatus.SUCCESS) {
+if (oldData != null && oldData.getData() == null) {
+oldData = null;
+}
+dbHandle.notifyTriggers(cursorImpl.getLocker(), key, oldData, data);
+}
+return commitStatus;
+}
+OperationStatus putNoNotify(DatabaseEntry key, DatabaseEntry data, PutMode putMode, DatabaseEntry returnOldData) throws DatabaseException {
+Locker nextKeyLocker = null;
+CursorImpl nextKeyCursor = null;
+try {
+Locker cursorLocker = cursorImpl.getLocker();
+if (putMode != PutMode.CURRENT && dbImpl.getDbEnvironment().getTxnManager().areOtherSerializableTransactionsActive(cursorLocker)) {
+nextKeyLocker = new BuddyLocker(dbImpl.getDbEnvironment(), cursorLocker);
+nextKeyCursor = new CursorImpl(dbImpl, nextKeyLocker);
+nextKeyCursor.lockNextKeyForInsert(key, data);
+}
+return putAllowPhantoms(key, data, putMode, returnOldData, nextKeyCursor);
+} finally {
+if (nextKeyCursor != null) {
+nextKeyCursor.close();
+}
+if (nextKeyLocker != null) {
+nextKeyLocker.operationEnd();
+}
+}
+}
+private OperationStatus putAllowPhantoms(DatabaseEntry key, DatabaseEntry data, PutMode putMode, DatabaseEntry returnOldData, CursorImpl nextKeyCursor) throws DatabaseException {
+if (data == null) {
+throw new NullPointerException("put passed a null DatabaseEntry arg");
+}
+if (putMode != PutMode.CURRENT && key == null) {
+throw new IllegalArgumentException("put passed a null DatabaseEntry arg");
+}
+CursorImpl origCursor = null;
+OperationStatus status = OperationStatus.NOTFOUND;
+CursorImpl dup = null;
+try {
+origCursor = cursorImpl;
+if (putMode == PutMode.CURRENT) {
+dup = origCursor.cloneCursor(true);
+} else {
+dup = origCursor.cloneCursor(false, nextKeyCursor);
+}
+if (putMode == PutMode.CURRENT) {
+status = dup.putCurrent(data, key, returnOldData);
+} else if (putMode == PutMode.OVERWRITE) {
+status = dup.put(key, data, returnOldData);
+} else if (putMode == PutMode.NOOVERWRITE) {
+status = dup.putNoOverwrite(key, data);
+} else if (putMode == PutMode.NODUP) {
+status = dup.putNoDupData(key, data);
+} else {
+throw new InternalException("unknown PutMode");
+}
+return status;
+} finally {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+if (origCursor != null) {
+origCursor.releaseBINs();
+}
+//#endif
+boolean success = (status == OperationStatus.SUCCESS);
+if (cursorImpl == dup) {
+if (!success) {
+cursorImpl.reset();
+}
+} else {
+if (success) {
+origCursor.close();
+cursorImpl = dup;
+} else {
+if (dup != null) {
+dup.close();
+}
+}
+}
+}
+}
+OperationStatus position(DatabaseEntry key, DatabaseEntry data, LockMode lockMode, boolean first) throws DatabaseException {
+if (!isSerializableIsolation(lockMode)) {
+return positionAllowPhantoms(key, data, getLockType(lockMode, false), first);
+}
+while (true) {
+try {
+if (!first) {
+cursorImpl.lockEofNode(LockType.RANGE_READ);
+}
+LockType lockType = getLockType(lockMode, first);
+OperationStatus status = positionAllowPhantoms(key, data, lockType, first);
+if (first && status != OperationStatus.SUCCESS) {
+cursorImpl.lockEofNode(LockType.RANGE_READ);
+}
+return status;
+} catch (RangeRestartException e) {
+continue;
+}
+}
+}
+private OperationStatus positionAllowPhantoms(DatabaseEntry key, DatabaseEntry data, LockType lockType, boolean first) throws DatabaseException {
+assert (key != null && data != null);
+OperationStatus status = OperationStatus.NOTFOUND;
+CursorImpl dup = null;
+try {
+dup = beginRead(false);
+if (!dup.positionFirstOrLast(first, null)) {
+status = OperationStatus.NOTFOUND;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert LatchSupport.countLatchesHeld() == 0 : LatchSupport.latchesHeldToString();
+//#endif
+} else {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert LatchSupport.countLatchesHeld() == 1 : LatchSupport.latchesHeldToString();
+//#endif
+status = dup.getCurrentAlreadyLatched(key, data, lockType, first);
+if (status == OperationStatus.SUCCESS) {
+if (dup.getDupBIN() != null) {
+dup.incrementLNCount();
+}
+} else {
+status = dup.getNext(key, data, lockType, first, false);
+}
+}
+} finally {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+cursorImpl.releaseBINs();
+//#endif
+endRead(dup, status == OperationStatus.SUCCESS);
+}
+return status;
+}
+OperationStatus search(DatabaseEntry key, DatabaseEntry data, LockMode lockMode, SearchMode searchMode) throws DatabaseException {
+if (!isSerializableIsolation(lockMode)) {
+LockType lockType = getLockType(lockMode, false);
+KeyChangeStatus result = searchAllowPhantoms(key, data, lockType, lockType, searchMode);
+return result.status;
+}
+while (true) {
+try {
+LockType searchLockType = getLockType(lockMode, false);
+LockType advanceLockType = getLockType(lockMode, true);
+DatabaseEntry tryKey = new DatabaseEntry(key.getData(), key.getOffset(), key.getSize());
+DatabaseEntry tryData = new DatabaseEntry(data.getData(), data.getOffset(), data.getSize());
+KeyChangeStatus result;
+if (searchMode.isExactSearch()) {
+result = searchExactAndRangeLock(tryKey, tryData, searchLockType, advanceLockType, searchMode);
+} else {
+result = searchAllowPhantoms(tryKey, tryData, searchLockType, advanceLockType, searchMode);
+if (result.status != OperationStatus.SUCCESS) {
+cursorImpl.lockEofNode(LockType.RANGE_READ);
+}
+}
+if (result.status == OperationStatus.SUCCESS) {
+key.setData(tryKey.getData(), 0, tryKey.getSize());
+data.setData(tryData.getData(), 0, tryData.getSize());
+}
+return result.status;
+} catch (RangeRestartException e) {
+continue;
+}
+}
+}
+private KeyChangeStatus searchExactAndRangeLock(DatabaseEntry key, DatabaseEntry data, LockType searchLockType, LockType advanceLockType, SearchMode searchMode) throws DatabaseException {
+searchMode = (searchMode == SearchMode.SET) ? SearchMode.SET_RANGE : SearchMode.BOTH_RANGE;
+KeyChangeStatus result = null;
+boolean noNextKeyFound;
+CursorImpl dup = beginRead(false);
+try {
+result = searchInternal(dup, key, data, searchLockType, advanceLockType, searchMode, true);
+noNextKeyFound = !result.keyChange;
+if (result.keyChange && result.status == OperationStatus.SUCCESS) {
+result.status = OperationStatus.NOTFOUND;
+}
+} finally {
+endRead(dup, result != null && result.status == OperationStatus.SUCCESS);
+}
+if (noNextKeyFound) {
+cursorImpl.lockEofNode(LockType.RANGE_READ);
+}
+return result;
+}
+private KeyChangeStatus searchAllowPhantoms(DatabaseEntry key, DatabaseEntry data, LockType searchLockType, LockType advanceLockType, SearchMode searchMode) throws DatabaseException {
+OperationStatus status = OperationStatus.NOTFOUND;
+CursorImpl dup = beginRead(false);
+try {
+KeyChangeStatus result = searchInternal(dup, key, data, searchLockType, advanceLockType, searchMode, false);
+status = result.status;
+return result;
+} finally {
+endRead(dup, status == OperationStatus.SUCCESS);
+}
+}
+private KeyChangeStatus searchInternal(CursorImpl dup, DatabaseEntry key, DatabaseEntry data, LockType searchLockType, LockType advanceLockType, SearchMode searchMode, boolean advanceAfterRangeSearch) throws DatabaseException {
+assert key != null && data != null;
+OperationStatus status = OperationStatus.NOTFOUND;
+boolean keyChange = false;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+int searchResult = dup.searchAndPosition(key, data, searchMode, searchLockType);
+if ((searchResult & CursorImpl.FOUND) != 0) {
+boolean exactKeyMatch = ((searchResult & CursorImpl.EXACT_KEY) != 0);
+boolean exactDataMatch = ((searchResult & CursorImpl.EXACT_DATA) != 0);
+boolean foundLast = ((searchResult & CursorImpl.FOUND_LAST) != 0);
+boolean rangeMatch = false;
+if (searchMode == SearchMode.SET_RANGE && !exactKeyMatch) {
+rangeMatch = true;
+}
+if (searchMode == SearchMode.BOTH_RANGE && (!exactKeyMatch || !exactDataMatch)) {
+rangeMatch = true;
+}
+DatabaseEntry useKey = (searchMode == SearchMode.SET) ? null : key;
+if (rangeMatch || (status = dup.getCurrentAlreadyLatched(useKey, data, searchLockType, true)) == OperationStatus.KEYEMPTY) {
+if (foundLast) {
+status = OperationStatus.NOTFOUND;
+} else if (searchMode == SearchMode.SET) {
+status = dup.getNextDuplicate(key, data, advanceLockType, true, rangeMatch);
+} else if (searchMode == SearchMode.BOTH) {
+if (status == OperationStatus.KEYEMPTY) {
+status = OperationStatus.NOTFOUND;
+}
+} else {
+assert !searchMode.isExactSearch();
+byte[] searchKey = null;
+if (searchMode.isDataSearch()) {
+searchKey = Key.makeKey(key);
+}
+if (exactKeyMatch) {
+KeyChangeStatus result = dup.getNextWithKeyChangeStatus(key, data, advanceLockType, true, rangeMatch);
+status = result.status;
+keyChange = searchMode.isDataSearch() ? (status == OperationStatus.SUCCESS) : result.keyChange;
+} else if (searchMode.isDataSearch() && !advanceAfterRangeSearch) {
+status = OperationStatus.NOTFOUND;
+} else {
+status = dup.getNextNoDup(key, data, advanceLockType, true, rangeMatch);
+keyChange = (status == OperationStatus.SUCCESS);
+}
+if (status == OperationStatus.SUCCESS && searchMode.isDataSearch()) {
+if (Key.compareKeys(key.getData(), searchKey, dbImpl.getDuplicateComparator()) != 0) {
+status = OperationStatus.NOTFOUND;
+}
+}
+}
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+cursorImpl.releaseBINs();
+if (status != OperationStatus.SUCCESS && dup != cursorImpl) {
+dup.releaseBINs();
+}
+}
+//#endif
+return new KeyChangeStatus(status, keyChange);
+}
+OperationStatus retrieveNext(DatabaseEntry key, DatabaseEntry data, LockMode lockMode, GetMode getMode) throws DatabaseException {
+if (!isSerializableIsolation(lockMode)) {
+return retrieveNextAllowPhantoms(key, data, getLockType(lockMode, false), getMode);
+}
+while (true) {
+try {
+OperationStatus status;
+if (getMode == GetMode.NEXT_DUP) {
+status = getNextDupAndRangeLock(key, data, lockMode);
+} else {
+if (!getMode.isForward()) {
+rangeLockCurrentPosition(getMode);
+}
+LockType lockType = getLockType(lockMode, getMode.isForward());
+status = retrieveNextAllowPhantoms(key, data, lockType, getMode);
+if (getMode.isForward() && status != OperationStatus.SUCCESS) {
+cursorImpl.lockEofNode(LockType.RANGE_READ);
+}
+}
+return status;
+} catch (RangeRestartException e) {
+continue;
+}
+}
+}
+private OperationStatus getNextDupAndRangeLock(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+DatabaseEntry tryKey = new DatabaseEntry();
+DatabaseEntry tryData = new DatabaseEntry();
+LockType lockType = getLockType(lockMode, true);
+OperationStatus status;
+boolean noNextKeyFound;
+while (true) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert LatchSupport.countLatchesHeld() == 0;
+//#endif
+CursorImpl dup = beginRead(true);
+try {
+KeyChangeStatus result = dup.getNextWithKeyChangeStatus(tryKey, tryData, lockType, true, false);
+status = result.status;
+noNextKeyFound = (status != OperationStatus.SUCCESS);
+if (result.keyChange && status == OperationStatus.SUCCESS) {
+status = OperationStatus.NOTFOUND;
+}
+} catch (DatabaseException DBE) {
+endRead(dup, false);
+throw DBE;
+}
+if (checkForInsertion(GetMode.NEXT, cursorImpl, dup)) {
+endRead(dup, false);
+continue;
+} else {
+endRead(dup, status == OperationStatus.SUCCESS);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert LatchSupport.countLatchesHeld() == 0;
+//#endif
+break;
+}
+}
+if (noNextKeyFound) {
+cursorImpl.lockEofNode(LockType.RANGE_READ);
+}
+if (status == OperationStatus.SUCCESS) {
+key.setData(tryKey.getData(), 0, tryKey.getSize());
+data.setData(tryData.getData(), 0, tryData.getSize());
+}
+return status;
+}
+private void rangeLockCurrentPosition(GetMode getMode) throws DatabaseException {
+DatabaseEntry tempKey = new DatabaseEntry();
+DatabaseEntry tempData = new DatabaseEntry();
+tempKey.setPartial(0, 0, true);
+tempData.setPartial(0, 0, true);
+OperationStatus status;
+CursorImpl dup = cursorImpl.cloneCursor(true);
+try {
+if (getMode == GetMode.PREV_NODUP) {
+status = dup.getFirstDuplicate(tempKey, tempData, LockType.RANGE_READ);
+} else {
+status = dup.getCurrent(tempKey, tempData, LockType.RANGE_READ);
+}
+if (status != OperationStatus.SUCCESS) {
+while (true) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert LatchSupport.countLatchesHeld() == 0;
+//#endif
+status = dup.getNext(tempKey, tempData, LockType.RANGE_READ, true, false);
+if (checkForInsertion(GetMode.NEXT, cursorImpl, dup)) {
+dup.close();
+dup = cursorImpl.cloneCursor(true);
+continue;
+} else {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert LatchSupport.countLatchesHeld() == 0;
+//#endif
+break;
+}
+}
+}
+} finally {
+if (cursorImpl == dup) {
+dup.reset();
+} else {
+dup.close();
+}
+}
+if (status != OperationStatus.SUCCESS) {
+cursorImpl.lockEofNode(LockType.RANGE_READ);
+}
+}
+private OperationStatus retrieveNextAllowPhantoms(DatabaseEntry key, DatabaseEntry data, LockType lockType, GetMode getMode) throws DatabaseException {
+assert (key != null && data != null);
+OperationStatus status;
+while (true) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert LatchSupport.countLatchesHeld() == 0;
+//#endif
+CursorImpl dup = beginRead(true);
+try {
+if (getMode == GetMode.NEXT) {
+status = dup.getNext(key, data, lockType, true, false);
+} else if (getMode == GetMode.PREV) {
+status = dup.getNext(key, data, lockType, false, false);
+} else if (getMode == GetMode.NEXT_DUP) {
+status = dup.getNextDuplicate(key, data, lockType, true, false);
+} else if (getMode == GetMode.PREV_DUP) {
+status = dup.getNextDuplicate(key, data, lockType, false, false);
+} else if (getMode == GetMode.NEXT_NODUP) {
+status = dup.getNextNoDup(key, data, lockType, true, false);
+} else if (getMode == GetMode.PREV_NODUP) {
+status = dup.getNextNoDup(key, data, lockType, false, false);
+} else {
+throw new InternalException("unknown GetMode");
+}
+} catch (DatabaseException DBE) {
+endRead(dup, false);
+throw DBE;
+}
+if (checkForInsertion(getMode, cursorImpl, dup)) {
+endRead(dup, false);
+continue;
+} else {
+endRead(dup, status == OperationStatus.SUCCESS);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert LatchSupport.countLatchesHeld() == 0;
+//#endif
+break;
+}
+}
+return status;
+}
+OperationStatus getCurrentInternal(DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+LockType lockType = getLockType(lockMode, false);
+return cursorImpl.getCurrent(key, data, lockType);
+}
+private boolean checkForInsertion(GetMode getMode, CursorImpl origCursor, CursorImpl dupCursor) throws DatabaseException {
+BIN origBIN = origCursor.getBIN();
+BIN dupBIN = dupCursor.getBIN();
+DBIN origDBIN = origCursor.getDupBIN();
+boolean forward = true;
+if (getMode == GetMode.PREV || getMode == GetMode.PREV_DUP || getMode == GetMode.PREV_NODUP) {
+forward = false;
+}
+boolean ret = false;
+if (origBIN != dupBIN) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+origCursor.latchBINs();
+//#endif
+if (origDBIN == null) {
+if (forward) {
+if (origBIN.getNEntries() - 1 > origCursor.getIndex()) {
+for (int i = origCursor.getIndex() + 1; i < origBIN.getNEntries(); i++) {
+if (!origBIN.isEntryKnownDeleted(i)) {
+Node n = origBIN.fetchTarget(i);
+if (n != null && !n.containsDuplicates()) {
+LN ln = (LN) n;
+if (!ln.isDeleted()) {
+ret = true;
+break;
+}
+}
+} else {
+}
+}
+}
+} else {
+if (origCursor.getIndex() > 0) {
+for (int i = 0; i < origCursor.getIndex(); i++) {
+if (!origBIN.isEntryKnownDeleted(i)) {
+Node n = origBIN.fetchTarget(i);
+if (n != null && !n.containsDuplicates()) {
+LN ln = (LN) n;
+if (!ln.isDeleted()) {
+ret = true;
+break;
+}
+} else {
+}
+}
+}
+}
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+origCursor.releaseBINs();
+//#endif
+return ret;
+}
+if (origDBIN != dupCursor.getDupBIN() && origCursor.getIndex() == dupCursor.getIndex() && getMode != GetMode.NEXT_NODUP && getMode != GetMode.PREV_NODUP) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+origCursor.latchBINs();
+//#endif
+if (forward) {
+if (origDBIN.getNEntries() - 1 > origCursor.getDupIndex()) {
+for (int i = origCursor.getDupIndex() + 1; i < origDBIN.getNEntries(); i++) {
+if (!origDBIN.isEntryKnownDeleted(i)) {
+Node n = origDBIN.fetchTarget(i);
+LN ln = (LN) n;
+if (n != null && !ln.isDeleted()) {
+ret = true;
+break;
+}
+}
+}
+}
+} else {
+if (origCursor.getDupIndex() > 0) {
+for (int i = 0; i < origCursor.getDupIndex(); i++) {
+if (!origDBIN.isEntryKnownDeleted(i)) {
+Node n = origDBIN.fetchTarget(i);
+LN ln = (LN) n;
+if (n != null && !ln.isDeleted()) {
+ret = true;
+break;
+}
+}
+}
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+origCursor.releaseBINs();
+//#endif
+return ret;
+}
+return false;
+}
+private CursorImpl beginRead(boolean addCursor) throws DatabaseException {
+CursorImpl dup;
+if (cursorImpl.isNotInitialized()) {
+dup = cursorImpl;
+} else {
+dup = cursorImpl.cloneCursor(addCursor);
+}
+return dup;
+}
+private void endRead(CursorImpl dup, boolean success) throws DatabaseException {
+if (dup == cursorImpl) {
+if (!success) {
+cursorImpl.reset();
+}
+} else {
+if (success) {
+cursorImpl.close();
+cursorImpl = dup;
+} else {
+dup.close();
+}
+}
+}
+boolean advanceCursor(DatabaseEntry key, DatabaseEntry data) {
+return cursorImpl.advanceCursor(key, data);
+}
+private LockType getLockType(LockMode lockMode, boolean rangeLock) {
+if (isReadUncommittedMode(lockMode)) {
+return LockType.NONE;
+} else if (lockMode == null || lockMode == LockMode.DEFAULT) {
+return rangeLock ? LockType.RANGE_READ : LockType.READ;
+} else if (lockMode == LockMode.RMW) {
+return rangeLock ? LockType.RANGE_WRITE : LockType.WRITE;
+} else if (lockMode == LockMode.READ_COMMITTED) {
+throw new IllegalArgumentException(lockMode.toString() + " not allowed with Cursor methods");
+} else {
+assert false : lockMode;
+return LockType.NONE;
+}
+}
+boolean isReadUncommittedMode(LockMode lockMode) {
+return (lockMode == LockMode.READ_UNCOMMITTED || (readUncommittedDefault && (lockMode == null || lockMode == LockMode.DEFAULT)));
+}
+private boolean isSerializableIsolation(LockMode lockMode) {
+return serializableIsolationDefault && !isReadUncommittedMode(lockMode);
+}
+protected void checkUpdatesAllowed(String operation) throws DatabaseException {
+if (updateOperationsProhibited) {
+throw new DatabaseException("A transaction was not supplied when opening this cursor: " + operation);
+}
+}
+private void checkArgsNoValRequired(DatabaseEntry key, DatabaseEntry data) {
+DatabaseUtil.checkForNullDbt(key, "key", false);
+DatabaseUtil.checkForNullDbt(data, "data", false);
+}
+private void checkArgsValRequired(DatabaseEntry key, DatabaseEntry data) {
+DatabaseUtil.checkForNullDbt(key, "key", true);
+DatabaseUtil.checkForNullDbt(data, "data", true);
+}
+void checkState(boolean mustBeInitialized) throws DatabaseException {
+checkEnv();
+cursorImpl.checkCursorState(mustBeInitialized);
+}
+void checkEnv() throws RunRecoveryException {
+cursorImpl.checkEnv();
+}
+private void traceCursorImpl(StringBuffer sb) {
+sb.append(" locker=").append(cursorImpl.getLocker().getId());
+if (cursorImpl.getBIN() != null) {
+sb.append(" bin=").append(cursorImpl.getBIN().getNodeId());
+}
+sb.append(" idx=").append(cursorImpl.getIndex());
+if (cursorImpl.getDupBIN() != null) {
+sb.append(" Dbin=").append(cursorImpl.getDupBIN().getNodeId());
+}
+sb.append(" dupIdx=").append(cursorImpl.getDupIndex());
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+void trace(Level level, String methodName, DatabaseEntry key, DatabaseEntry data, LockMode lockMode) {
+new Cursor_trace(this, level, methodName, key, data, lockMode).execute();
+//#endif
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+void trace(Level level, String methodName, LockMode lockMode) {
+new Cursor_trace2(this, level, methodName, lockMode).execute();
+}
+@MethodObject
+static class Cursor_trace2 {
+protected Cursor _this;
+protected Level level;
+protected String methodName;
+protected LockMode lockMode;
+protected StringBuffer sb;
+Cursor_trace2(Cursor _this, Level level, String methodName, LockMode lockMode) {
+this._this = _this;
+this.level = level;
+this.methodName = methodName;
+this.lockMode = lockMode;
+}
+void execute() {
+if (_this.logger.isLoggable(level)) {
+sb = new StringBuffer();
+sb.append(methodName);
+_this.traceCursorImpl(sb);
+if (lockMode != null) {
+sb.append(" lockMode=").append(lockMode);
+}
+_this.logger.log(level, sb.toString());
+}
+}
+}
+@MethodObject
+static class Cursor_trace {
+protected Cursor _this;
+protected Level level;
+protected String methodName;
+protected DatabaseEntry key;
+protected DatabaseEntry data;
+protected LockMode lockMode;
+protected StringBuffer sb;
+Cursor_trace(Cursor _this, Level level, String methodName, DatabaseEntry key, DatabaseEntry data, LockMode lockMode) {
+this._this = _this;
+this.level = level;
+this.methodName = methodName;
+this.key = key;
+this.data = data;
+this.lockMode = lockMode;
+}
+void execute() {
+if (_this.logger.isLoggable(level)) {
+sb = new StringBuffer();
+sb.append(methodName);
+_this.traceCursorImpl(sb);
+if (key != null) {
+sb.append(" key=").append(key.dumpData());
+}
+if (data != null) {
+sb.append(" data=").append(data.dumpData());
+}
+if (lockMode != null) {
+sb.append(" lockMode=").append(lockMode);
+}
+_this.logger.log(level, sb.toString());
+}
+}
+}
+}
+//#endif
+//#endif

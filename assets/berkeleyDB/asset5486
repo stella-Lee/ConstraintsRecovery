@@ -1,0 +1,11 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/features/Derivative_Verifier_INCompressor/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-4
+package com.sleepycat.je.dbi;
+public class EnvironmentImpl {
+public void verifyCursors() throws DatabaseException {
+inCompressor.verifyCursors();
+}
+}
+//#endif

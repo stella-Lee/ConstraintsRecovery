@@ -1,0 +1,17 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/INCompressor/com/sleepycat/je/tree/IN.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.tree;
+public class IN {
+@MethodObject
+static class IN_splitInternal {
+protected void hook636() throws DatabaseException {
+if (deletedEntrySeen) {
+_this.databaseImpl.getDbEnvironment().addToCompressorQueue(binRef, false);
+}
+original();
+}
+}
+}
+//#endif

@@ -1,0 +1,13 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/Evictor/com/sleepycat/je/Environment.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je;
+public class Environment {
+public void evictMemory() throws DatabaseException {
+checkHandleIsValid();
+checkEnv();
+environmentImpl.invokeEvictor();
+}
+}
+//#endif

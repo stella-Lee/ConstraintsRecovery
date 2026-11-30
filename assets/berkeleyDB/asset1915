@@ -1,0 +1,37 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Derivative_Evictor_MemoryBudget/com/sleepycat/je/dbi/MemoryBudget.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.dbi;
+public class MemoryBudget {
+private long criticalThreshold;
+public long getCriticalThreshold() {
+return criticalThreshold;
+}
+public void updateTreeMemoryUsage(long increment) {
+original(increment);
+if (getCacheMemoryUsage() > cacheBudget) {
+envImpl.alertEvictor();
+}
+}
+public void updateMiscMemoryUsage(long increment) {
+original(increment);
+if (getCacheMemoryUsage() > cacheBudget) {
+envImpl.alertEvictor();
+}
+}
+public void updateLockMemoryUsage(long increment, int lockTableIndex) {
+original(increment, lockTableIndex);
+if (getCacheMemoryUsage() > cacheBudget) {
+envImpl.alertEvictor();
+}
+}
+@MethodObject
+static class MemoryBudget_reset {
+protected void hook349() throws DatabaseException {
+_this.criticalThreshold = newCriticalThreshold;
+original();
+}
+}
+}
+//#endif

@@ -1,0 +1,10 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/features/Statistics/com/sleepycat/je/log/FileManager.java
+*/
+//#if BerkeleyDB-FH-7
+package com.sleepycat.je.log;
+import com.sleepycat.je.EnvironmentStats;
+import com.sleepycat.je.StatsConfig;
+public class FileManager {
+}
+//#endif

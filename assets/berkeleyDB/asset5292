@@ -1,0 +1,11 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/features/base/com/sleepycat/je/SecondaryMultiKeyCreator.java
+*/
+//#if BerkeleyDB-FH-7
+package com.sleepycat.je;
+import java.util.Set;
+import de.ovgu.cide.jakutil.*;
+public interface SecondaryMultiKeyCreator {
+public void createSecondaryKeys(SecondaryDatabase secondary, DatabaseEntry key, DatabaseEntry data, Set results) throws DatabaseException;
+}
+//#endif

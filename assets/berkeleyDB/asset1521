@@ -1,0 +1,125 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/Statistics/com/sleepycat/je/TransactionStats.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je;
+import java.io.Serializable;
+import java.util.Date;
+import de.ovgu.cide.jakutil.*;
+public class TransactionStats implements Serializable {
+private long lastCheckpointTime;
+private long lastTxnId;
+private int nActive;
+private int nBegins;
+private int nAborts;
+private int nCommits;
+private int nXAAborts;
+private int nXAPrepares;
+private int nXACommits;
+private Active[] activeTxns;
+public TransactionStats() {
+}
+public Active[] getActiveTxns() {
+return activeTxns;
+}
+public long getLastCheckpointTime() {
+return lastCheckpointTime;
+}
+public long getLastTxnId() {
+return lastTxnId;
+}
+public int getNAborts() {
+return nAborts;
+}
+public int getNXAAborts() {
+return nXAAborts;
+}
+public int getNXAPrepares() {
+return nXAPrepares;
+}
+public int getNActive() {
+return nActive;
+}
+public int getNBegins() {
+return nBegins;
+}
+public int getNCommits() {
+return nCommits;
+}
+public int getNXACommits() {
+return nXACommits;
+}
+public void setActiveTxns(Active[] actives) {
+activeTxns = actives;
+}
+public void setLastCheckpointTime(long l) {
+lastCheckpointTime = l;
+}
+public void setLastTxnId(long val) {
+lastTxnId = val;
+}
+public void setNAborts(int val) {
+nAborts = val;
+}
+public void setNXAAborts(int val) {
+nXAAborts = val;
+}
+public void setNActive(int val) {
+nActive = val;
+}
+public void setNBegins(int val) {
+nBegins = val;
+}
+public void setNCommits(int val) {
+nCommits = val;
+}
+public void setNXACommits(int val) {
+nXACommits = val;
+}
+public void setNXAPrepares(int val) {
+nXAPrepares = val;
+}
+public String toString() {
+StringBuffer sb = new StringBuffer();
+sb.append("nBegins=").append(nBegins).append('\n');
+sb.append("nAborts=").append(nAborts).append('\n');
+sb.append("nCommits=").append(nCommits).append('\n');
+sb.append("nXAPrepares=").append(nXAPrepares).append('\n');
+sb.append("nXAAborts=").append(nXAAborts).append('\n');
+sb.append("nXACommits=").append(nXACommits).append('\n');
+sb.append("nActive=").append(nActive).append('\n');
+sb.append("activeTxns=[");
+if (activeTxns != null) {
+for (int i = 0; i < activeTxns.length; i += 1) {
+sb.append("  ").append(activeTxns[i]).append('\n');
+}
+}
+sb.append("]\n");
+sb.append("lastTxnId=").append(lastTxnId).append('\n');
+sb.append("lastCheckpointTime=").append(new Date(lastCheckpointTime)).append('\n');
+return sb.toString();
+}
+public static class Active implements Serializable {
+private long txnId;
+private long parentId;
+private String name;
+public Active(String name, long txnId, long parentId) {
+this.name = name;
+this.txnId = txnId;
+this.parentId = parentId;
+}
+public long getId() {
+return txnId;
+}
+public long getParentId() {
+return parentId;
+}
+public String getName() {
+return name;
+}
+public String toString() {
+return "txnId = " + txnId + " txnName = " + name;
+}
+}
+}
+//#endif

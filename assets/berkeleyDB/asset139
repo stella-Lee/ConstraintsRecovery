@@ -1,0 +1,18 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/com/sleepycat/je/latch/SharedLatch.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.latch;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.RunRecoveryException;
+import de.ovgu.cide.jakutil.*;
+public interface SharedLatch {
+public void setName(String name);
+public void setNoteLatch(boolean noteLatch);
+public void acquireExclusive() throws DatabaseException;
+public boolean acquireExclusiveNoWait() throws DatabaseException;
+public void acquireShared() throws DatabaseException;
+public void release() throws LatchNotHeldException;
+public boolean isWriteLockedByCurrentThread();
+}
+//#endif

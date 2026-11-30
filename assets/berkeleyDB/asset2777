@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/base/com/sleepycat/je/PreloadStats.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je;
+import java.io.Serializable;
+import de.ovgu.cide.jakutil.*;
+public class PreloadStats implements Serializable {
+public PreloadStats() {
+}
+}
+//#endif

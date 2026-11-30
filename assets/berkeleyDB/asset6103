@@ -1,0 +1,28 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/LoggingFine/com/sleepycat/je/recovery/RecoveryManager.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.recovery;
+public class RecoveryManager {
+public static void traceRootDeletion(Level level, DatabaseImpl database) {
+new RecoveryManager_traceRootDeletion(level, database).execute();
+}
+protected void hook557(DatabaseImpl db) throws DatabaseException {
+traceRootDeletion(Level.FINE, db);
+original(db);
+}
+@MethodObject
+static class RecoveryManager_traceRootDeletion {
+protected Level level;
+protected DatabaseImpl database;
+protected Logger logger;
+protected StringBuffer sb;
+RecoveryManager_traceRootDeletion(Level level, DatabaseImpl database) {
+this.level = level;
+this.database = database;
+}
+void execute() {
+}
+}
+}
+//#endif

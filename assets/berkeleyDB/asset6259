@@ -1,0 +1,11 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/base/com/sleepycat/bind/tuple/MarshalledTupleEntry.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.bind.tuple;
+import de.ovgu.cide.jakutil.*;
+public interface MarshalledTupleEntry {
+void marshalEntry(TupleOutput dataOutput);
+void unmarshalEntry(TupleInput dataInput);
+}
+//#endif

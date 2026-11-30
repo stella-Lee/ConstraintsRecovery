@@ -1,0 +1,178 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/Latches/com/sleepycat/je/latch/SharedLatchImpl.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je.latch;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.RunRecoveryException;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import de.ovgu.cide.jakutil.*;
+public class SharedLatchImpl implements SharedLatch {
+private String name = null;
+private List waiters = new ArrayList();
+private EnvironmentImpl env = null;
+private boolean noteLatch;
+public SharedLatchImpl(String name, EnvironmentImpl env) {
+this.name = name;
+this.env = env;
+}
+synchronized public void setName(String name) {
+this.name = name;
+}
+synchronized public void setNoteLatch(boolean noteLatch) {
+this.noteLatch = noteLatch;
+}
+public synchronized void acquireExclusive() throws DatabaseException {
+try {
+Thread thread = Thread.currentThread();
+int index = indexOf(thread);
+Owner owner;
+if (index < 0) {
+owner = new Owner(thread, Owner.EXCLUSIVE);
+waiters.add(owner);
+} else {
+throw new LatchException(getNameString() + " reentrancy/upgrade not allowed");
+}
+if (waiters.size() == 1) {
+this.hook429();
+} else {
+this.hook430();
+while (waiters.get(0) != owner) {
+wait();
+}
+}
+owner.nAcquires += 1;
+assert (noteLatch ? noteLatch() : true);
+} catch (InterruptedException e) {
+throw new RunRecoveryException(env, e);
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+}
+public boolean acquireExclusiveNoWait() throws DatabaseException {
+try {
+Thread thread = Thread.currentThread();
+int index = indexOf(thread);
+if (index < 0) {
+if (waiters.size() == 0) {
+Owner owner = new Owner(thread, Owner.EXCLUSIVE);
+waiters.add(owner);
+owner.nAcquires += 1;
+this.hook431();
+assert (noteLatch ? noteLatch() : true);
+return true;
+} else {
+return false;
+}
+} else {
+throw new LatchException(getNameString() + " reentrancy/upgrade not allowed");
+}
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+}
+public synchronized void acquireShared() throws DatabaseException {
+try {
+Thread thread = Thread.currentThread();
+int index = indexOf(thread);
+Owner owner;
+if (index < 0) {
+owner = new Owner(thread, Owner.SHARED);
+waiters.add(owner);
+} else {
+owner = (Owner) waiters.get(index);
+}
+while (indexOf(thread) > firstWriter()) {
+wait();
+}
+owner.nAcquires += 1;
+this.hook432();
+assert (noteLatch ? noteLatch() : true);
+} catch (InterruptedException e) {
+throw new RunRecoveryException(env, e);
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+}
+public synchronized void release() throws LatchNotHeldException {
+try {
+Thread thread = Thread.currentThread();
+int index = indexOf(thread);
+if (index < 0 || index > firstWriter()) {
+return;
+}
+Owner owner = (Owner) waiters.get(index);
+owner.nAcquires -= 1;
+if (owner.nAcquires == 0) {
+waiters.remove(index);
+assert (noteLatch ? unNoteLatch() : true);
+notifyAll();
+}
+this.hook433();
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+}
+private int indexOf(Thread thread) {
+Iterator i = waiters.iterator();
+for (int index = 0; i.hasNext(); index += 1) {
+Owner owner = (Owner) i.next();
+if (owner.thread == thread) {
+return index;
+}
+}
+return -1;
+}
+private int firstWriter() {
+Iterator i = waiters.iterator();
+for (int index = 0; i.hasNext(); index += 1) {
+Owner owner = (Owner) i.next();
+if (owner.type == Owner.EXCLUSIVE) {
+return index;
+}
+}
+return Integer.MAX_VALUE;
+}
+private String getNameString() {
+return LatchSupport.latchTable.getNameString(name);
+}
+private boolean noteLatch() throws LatchException {
+return LatchSupport.latchTable.noteLatch(this);
+}
+private boolean unNoteLatch() throws LatchNotHeldException {
+return LatchSupport.latchTable.unNoteLatch(this, name);
+}
+public synchronized boolean isWriteLockedByCurrentThread() {
+if (waiters.size() > 0) {
+Owner curOwner = (Owner) waiters.get(0);
+return (curOwner.thread == Thread.currentThread() && curOwner.type == Owner.EXCLUSIVE);
+} else {
+return false;
+}
+}
+protected void hook429() throws DatabaseException, InterruptedException {
+}
+protected void hook430() throws DatabaseException, InterruptedException {
+}
+protected void hook431() throws DatabaseException {
+}
+protected void hook432() throws DatabaseException, InterruptedException {
+}
+protected void hook433() throws LatchNotHeldException {
+}
+private static class Owner {
+static final int SHARED = 0;
+static final int EXCLUSIVE = 1;
+Thread thread;
+int type;
+int nAcquires;
+Owner(Thread thread, int type) {
+this.thread = thread;
+this.type = type;
+}
+}
+}
+//#endif

@@ -1,0 +1,13 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/features/DeleteOp/com/sleepycat/je/txn/BasicLocker.java
+*/
+//#if BerkeleyDB-FH-1
+package com.sleepycat.je.txn;
+public class BasicLocker {
+public void markDeleteAtTxnEnd(DatabaseImpl db, boolean deleteAtCommit) throws DatabaseException {
+if (deleteAtCommit) {
+db.deleteAndReleaseINs();
+}
+}
+}
+//#endif

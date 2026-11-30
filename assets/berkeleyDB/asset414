@@ -1,0 +1,41 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/features/Derivative_FSync_Statistics/com/sleepycat/je/EnvironmentStats.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je;
+public class EnvironmentStats {
+private long nFSyncs;
+private long nFSyncRequests;
+private long nFSyncTimeouts;
+public long getNFSyncs() {
+return nFSyncs;
+}
+public long getNFSyncRequests() {
+return nFSyncRequests;
+}
+public long getNFSyncTimeouts() {
+return nFSyncTimeouts;
+}
+public void setNFSyncs(long val) {
+nFSyncs = val;
+}
+public void setNFSyncRequests(long val) {
+nFSyncRequests = val;
+}
+public void setNFSyncTimeouts(long val) {
+nFSyncTimeouts = val;
+}
+protected void hook60() {
+nFSyncs = 0;
+nFSyncRequests = 0;
+nFSyncTimeouts = 0;
+original();
+}
+protected void hook61(StringBuffer sb) {
+sb.append("nFSyncs=").append(nFSyncs).append('\n');
+sb.append("nFSyncRequests=").append(nFSyncRequests).append('\n');
+sb.append("nFSyncTimeouts=").append(nFSyncTimeouts).append('\n');
+original(sb);
+}
+}
+//#endif

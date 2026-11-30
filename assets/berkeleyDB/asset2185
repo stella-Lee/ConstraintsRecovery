@@ -1,0 +1,11 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/features/DeleteOp/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-4
+package com.sleepycat.je.dbi;
+public class EnvironmentImpl {
+public void dbRemove(Locker locker, String databaseName) throws DatabaseException {
+dbMapTree.dbRemove(locker, databaseName);
+}
+}
+//#endif

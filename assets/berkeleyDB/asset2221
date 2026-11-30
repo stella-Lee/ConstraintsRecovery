@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/Latches/com/sleepycat/je/recovery/RootUpdater.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.recovery;
+class RootUpdater {
+protected void hook600() throws DatabaseException {
+inFromLog.releaseLatch();
+original();
+}
+}
+//#endif

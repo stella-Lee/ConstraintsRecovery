@@ -1,0 +1,52 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/features/LoggingBase/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je.dbi;
+public class EnvironmentImpl {
+private Logger envLogger;
+private Logger initLogger(File envHome) throws DatabaseException {
+return new EnvironmentImpl_initLogger(this, envHome).execute();
+}
+public void closeLogger() {
+Handler[] handlers = envLogger.getHandlers();
+for (int i = 0; i < handlers.length; i++) {
+handlers[i].close();
+}
+}
+public Logger getLogger() {
+return envLogger;
+}
+protected void hook336(File envHome) throws DatabaseException {
+envLogger = initLogger(envHome);
+original(envHome);
+}
+protected void hook337() throws DatabaseException {
+closeLogger();
+original();
+}
+@MethodObject
+static class EnvironmentImpl_initLogger {
+protected EnvironmentImpl _this;
+protected File envHome;
+protected Logger logger;
+protected Level level;
+protected Handler consoleHandler;
+protected Handler fileHandler;
+protected int limit;
+protected int count;
+protected String logFilePattern;
+EnvironmentImpl_initLogger(EnvironmentImpl _this, File envHome) {
+this._this = _this;
+this.envHome = envHome;
+}
+Logger execute() throws DatabaseException {
+logger = Logger.getAnonymousLogger();
+logger.setUseParentHandlers(false);
+level = Tracer.parseLevel(_this, EnvironmentParams.JE_LOGGING_LEVEL);
+logger.setLevel(level);
+return logger;
+}
+}
+}
+//#endif

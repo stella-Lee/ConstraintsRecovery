@@ -1,0 +1,28 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/Statistics/com/sleepycat/je/Environment.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je;
+public class Environment {
+public EnvironmentStats getStats(StatsConfig config) throws DatabaseException {
+StatsConfig useConfig = (config == null) ? StatsConfig.DEFAULT : config;
+if (environmentImpl != null) {
+return environmentImpl.loadStats(useConfig);
+} else {
+return new EnvironmentStats();
+}
+}
+public LockStats getLockStats(StatsConfig config) throws DatabaseException {
+checkHandleIsValid();
+checkEnv();
+StatsConfig useConfig = (config == null) ? StatsConfig.DEFAULT : config;
+return environmentImpl.lockStat(useConfig);
+}
+public TransactionStats getTransactionStats(StatsConfig config) throws DatabaseException {
+checkHandleIsValid();
+checkEnv();
+StatsConfig useConfig = (config == null) ? StatsConfig.DEFAULT : config;
+return environmentImpl.txnStat(useConfig);
+}
+}
+//#endif

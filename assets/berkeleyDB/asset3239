@@ -1,0 +1,74 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/INCompressor/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.dbi;
+import com.sleepycat.je.incomp.INCompressor;
+public class EnvironmentImpl {
+private INCompressor inCompressor;
+public INCompressor getINCompressor() {
+return inCompressor;
+}
+public void addToCompressorQueue(BIN bin, Key deletedKey, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addBinKeyToQueue(bin, deletedKey, doWakeup);
+}
+}
+public void addToCompressorQueue(BINReference binRef, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addBinRefToQueue(binRef, doWakeup);
+}
+}
+public void addToCompressorQueue(Collection binRefs, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addMultipleBinRefsToQueue(binRefs, doWakeup);
+}
+}
+public void lazyCompress(IN in) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.lazyCompress(in);
+}
+}
+public boolean invokeCompressor() throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.doCompress();
+return true;
+} else {
+return false;
+}
+}
+public void shutdownINCompressor() throws InterruptedException {
+if (inCompressor != null) {
+inCompressor.shutdown();
+inCompressor.clearEnv();
+inCompressor = null;
+}
+return;
+}
+public int getINCompressorQueueSize() throws DatabaseException {
+return inCompressor.getBinRefQueueSize();
+}
+protected void hook330(DbConfigManager mgr) throws DatabaseException {
+inCompressor.runOrPause(mgr.getBoolean(EnvironmentParams.ENV_RUN_INCOMPRESSOR));
+original(mgr);
+}
+protected void hook331() {
+if (inCompressor != null) {
+inCompressor.requestShutdown();
+}
+original();
+}
+private void shutdownDaemons() throws InterruptedException {
+shutdownINCompressor();
+original();
+}
+@MethodObject
+static class EnvironmentImpl_createDaemons {
+protected void hook332() throws DatabaseException {
+compressorWakeupInterval = PropUtil.microsToMillis(_this.configManager.getLong(EnvironmentParams.COMPRESSOR_WAKEUP_INTERVAL));
+_this.inCompressor = new INCompressor(_this, compressorWakeupInterval, "INCompressor");
+original();
+}
+}
+}
+//#endif

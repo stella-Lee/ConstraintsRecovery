@@ -1,0 +1,13 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/features/LoggingBase/com/sleepycat/je/Sequence.java
+*/
+//#if BerkeleyDB-FH-1
+package com.sleepycat.je;
+public class Sequence {
+private Logger logger;
+protected void hook84(Database db) throws DatabaseException {
+logger = db.getEnvironment().getEnvironmentImpl().getLogger();
+original(db);
+}
+}
+//#endif

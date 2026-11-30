@@ -1,0 +1,85 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test6/src/main/java/GPL/Graph.java
+*/
+//#if GPL-FH-Java_Test6
+package GPL;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.Comparator;
+import java.util.Collections;
+public class Graph {
+public LinkedList vertices;
+public static final boolean isDirected = true;
+public Graph() {
+vertices = new LinkedList();
+}
+public VertexIter getVertices() {
+return new VertexIter() {
+private Iterator iter = vertices.iterator();
+public Vertex next() {
+return (Vertex) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+public void run(Vertex s) {
+System.out.println("Number");
+NumberVertices();
+}
+public void sortVertices(Comparator c) {
+Collections.sort(vertices, c);
+}
+public void addAnEdge(Vertex start, Vertex end, int weight) {
+addEdge(start, end);
+}
+public void addVertex(Vertex v) {
+vertices.add(v);
+}
+public EdgeIfc addEdge(Vertex start, Vertex end) {
+start.addAdjacent(end);
+return (EdgeIfc) start;
+}
+public Vertex findsVertex(String theName) {
+int i = 0;
+Vertex theVertex;
+if (theName == null)
+return null;
+for (i = 0; i < vertices.size(); i++) {
+theVertex = (Vertex) vertices.get(i);
+if (theName.equals(theVertex.name))
+return theVertex;
+}
+return null;
+}
+public void display() {
+int s = vertices.size();
+int i;
+System.out.println("******************************************");
+System.out.println("Vertices ");
+for (i = 0; i < s; i++) ((Vertex) vertices.get(i)).display();
+System.out.println("******************************************");
+}
+public void NumberVertices() {
+GraphSearch(new NumberWorkSpace());
+}
+public void GraphSearch(WorkSpace w) {
+VertexIter vxiter = getVertices();
+if (vxiter.hasNext() == false) {
+return;
+}
+while (vxiter.hasNext()) {
+Vertex v = vxiter.next();
+v.init_vertex(w);
+}
+for (vxiter = getVertices(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+if (!v.visited) {
+w.nextRegionAction(v);
+v.nodeSearch(w);
+}
+}
+}
+}
+//#endif

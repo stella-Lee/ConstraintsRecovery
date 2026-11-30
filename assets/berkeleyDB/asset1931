@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/features/Derivative_DeleteOp_TruncateOp/com/sleepycat/je/Database.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je;
+public class Database {
+protected void hook43() throws DatabaseException {
+databaseImpl.checkIsDeleted("truncate");
+original();
+}
+}
+//#endif

@@ -1,0 +1,18 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/features/MemoryBudget/com/sleepycat/je/tree/DBIN.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je.tree;
+public final class DBIN {
+protected long computeMemorySize() {
+long size = super.computeMemorySize();
+return size;
+}
+public static long computeOverhead(DbConfigManager configManager) throws DatabaseException {
+return MemoryBudget.DBIN_FIXED_OVERHEAD + IN.computeArraysOverhead(configManager);
+}
+protected long getMemoryOverhead(MemoryBudget mb) {
+return mb.getDBINOverhead();
+}
+}
+//#endif

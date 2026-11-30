@@ -1,0 +1,26 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/features/TruncateOp/com/sleepycat/je/Environment.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je;
+public class Environment {
+public long truncateDatabase(Transaction txn, String databaseName, boolean returnCount) throws DatabaseException {
+checkHandleIsValid();
+checkEnv();
+DatabaseUtil.checkForNullParam(databaseName, "databaseName");
+Locker locker = null;
+boolean operationOk = false;
+long count = 0;
+try {
+locker = LockerFactory.getWritableLocker(this, txn, environmentImpl.isTransactional(), true, null);
+count = environmentImpl.truncate(locker, databaseName, returnCount);
+operationOk = true;
+} finally {
+if (locker != null) {
+locker.operationEnd(operationOk);
+}
+}
+return count;
+}
+}
+//#endif

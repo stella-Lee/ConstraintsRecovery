@@ -1,0 +1,453 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/com/sleepycat/je/EnvironmentStats.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je;
+import java.io.Serializable;
+import com.sleepycat.je.utilint.DbLsn;
+import de.ovgu.cide.jakutil.*;
+public class EnvironmentStats implements Serializable {
+private int splitBins;
+private int dbClosedBins;
+private int cursorsBins;
+private int nonEmptyBins;
+private int processedBins;
+private int inCompQueueSize;
+private int nEvictPasses;
+private long nNodesSelected;
+private long nNodesScanned;
+private long nNodesExplicitlyEvicted;
+private long nBINsStripped;
+private long requiredEvictBytes;
+private int nCheckpoints;
+private long lastCheckpointId;
+private int nFullINFlush;
+private int nFullBINFlush;
+private int nDeltaINFlush;
+private long lastCheckpointStart;
+private long lastCheckpointEnd;
+private int cleanerBacklog;
+private int nCleanerRuns;
+private int nCleanerDeletions;
+private int nINsObsolete;
+private int nINsCleaned;
+private int nINsDead;
+private int nINsMigrated;
+private int nLNsObsolete;
+private int nLNsCleaned;
+private int nLNsDead;
+private int nLNsLocked;
+private int nLNsMigrated;
+private int nLNsMarked;
+private int nLNQueueHits;
+private int nPendingLNsProcessed;
+private int nMarkedLNsProcessed;
+private int nToBeCleanedLNsProcessed;
+private int nClusterLNsProcessed;
+private int nPendingLNsLocked;
+private int nCleanerEntriesRead;
+private long cacheDataBytes;
+private long nNotResident;
+private long nCacheMiss;
+private int nLogBuffers;
+private long bufferBytes;
+private long nRepeatFaultReads;
+private long nTempBufferWrites;
+private long nRepeatIteratorReads;
+public EnvironmentStats() {
+reset();
+}
+private void reset() {
+splitBins = 0;
+dbClosedBins = 0;
+cursorsBins = 0;
+nonEmptyBins = 0;
+processedBins = 0;
+inCompQueueSize = 0;
+nEvictPasses = 0;
+nNodesSelected = 0;
+nNodesScanned = 0;
+nNodesExplicitlyEvicted = 0;
+nBINsStripped = 0;
+requiredEvictBytes = 0;
+nCheckpoints = 0;
+lastCheckpointId = 0;
+nFullINFlush = 0;
+nFullBINFlush = 0;
+nDeltaINFlush = 0;
+lastCheckpointStart = DbLsn.NULL_LSN;
+lastCheckpointEnd = DbLsn.NULL_LSN;
+cleanerBacklog = 0;
+nCleanerRuns = 0;
+nCleanerDeletions = 0;
+nINsObsolete = 0;
+nINsCleaned = 0;
+nINsDead = 0;
+nINsMigrated = 0;
+nLNsObsolete = 0;
+nLNsCleaned = 0;
+nLNsDead = 0;
+nLNsLocked = 0;
+nLNsMigrated = 0;
+nLNsMarked = 0;
+nLNQueueHits = 0;
+nPendingLNsProcessed = 0;
+nMarkedLNsProcessed = 0;
+nToBeCleanedLNsProcessed = 0;
+nClusterLNsProcessed = 0;
+nPendingLNsLocked = 0;
+nCleanerEntriesRead = 0;
+cacheDataBytes = 0;
+nNotResident = 0;
+nCacheMiss = 0;
+nLogBuffers = 0;
+bufferBytes = 0;
+this.hook60();
+nRepeatFaultReads = 0;
+nTempBufferWrites = 0;
+nRepeatIteratorReads = 0;
+}
+public long getBufferBytes() {
+return bufferBytes;
+}
+public int getCursorsBins() {
+return cursorsBins;
+}
+public int getDbClosedBins() {
+return dbClosedBins;
+}
+public int getInCompQueueSize() {
+return inCompQueueSize;
+}
+public long getLastCheckpointId() {
+return lastCheckpointId;
+}
+public long getNCacheMiss() {
+return nCacheMiss;
+}
+public int getNCheckpoints() {
+return nCheckpoints;
+}
+public int getCleanerBacklog() {
+return cleanerBacklog;
+}
+public int getNCleanerRuns() {
+return nCleanerRuns;
+}
+public int getNCleanerDeletions() {
+return nCleanerDeletions;
+}
+public int getNDeltaINFlush() {
+return nDeltaINFlush;
+}
+public long getLastCheckpointEnd() {
+return lastCheckpointEnd;
+}
+public long getLastCheckpointStart() {
+return lastCheckpointStart;
+}
+public int getNCleanerEntriesRead() {
+return nCleanerEntriesRead;
+}
+public int getNEvictPasses() {
+return nEvictPasses;
+}
+public int getNFullINFlush() {
+return nFullINFlush;
+}
+public int getNFullBINFlush() {
+return nFullBINFlush;
+}
+public int getNINsObsolete() {
+return nINsObsolete;
+}
+public int getNINsCleaned() {
+return nINsCleaned;
+}
+public int getNINsDead() {
+return nINsDead;
+}
+public int getNINsMigrated() {
+return nINsMigrated;
+}
+public int getNLNsObsolete() {
+return nLNsObsolete;
+}
+public int getNLNsCleaned() {
+return nLNsCleaned;
+}
+public int getNLNsDead() {
+return nLNsDead;
+}
+public int getNLNsLocked() {
+return nLNsLocked;
+}
+public int getNLNsMigrated() {
+return nLNsMigrated;
+}
+public int getNLNsMarked() {
+return nLNsMarked;
+}
+public int getNLNQueueHits() {
+return nLNQueueHits;
+}
+public int getNPendingLNsProcessed() {
+return nPendingLNsProcessed;
+}
+public int getNMarkedLNsProcessed() {
+return nMarkedLNsProcessed;
+}
+public int getNToBeCleanedLNsProcessed() {
+return nToBeCleanedLNsProcessed;
+}
+public int getNClusterLNsProcessed() {
+return nClusterLNsProcessed;
+}
+public int getNPendingLNsLocked() {
+return nPendingLNsLocked;
+}
+public int getNLogBuffers() {
+return nLogBuffers;
+}
+public long getNNodesExplicitlyEvicted() {
+return nNodesExplicitlyEvicted;
+}
+public long getNBINsStripped() {
+return nBINsStripped;
+}
+public long getRequiredEvictBytes() {
+return requiredEvictBytes;
+}
+public long getNNodesScanned() {
+return nNodesScanned;
+}
+public long getNNodesSelected() {
+return nNodesSelected;
+}
+public long getCacheTotalBytes() {
+return cacheDataBytes + bufferBytes;
+}
+public long getCacheDataBytes() {
+return cacheDataBytes;
+}
+public long getNNotResident() {
+return nNotResident;
+}
+public int getNonEmptyBins() {
+return nonEmptyBins;
+}
+public int getProcessedBins() {
+return processedBins;
+}
+public long getNRepeatFaultReads() {
+return nRepeatFaultReads;
+}
+public long getNTempBufferWrites() {
+return nTempBufferWrites;
+}
+public long getNRepeatIteratorReads() {
+return nRepeatIteratorReads;
+}
+public int getSplitBins() {
+return splitBins;
+}
+public void setCacheDataBytes(long cacheDataBytes) {
+this.cacheDataBytes = cacheDataBytes;
+}
+public void setNNotResident(long nNotResident) {
+this.nNotResident = nNotResident;
+}
+public void setNCacheMiss(long nCacheMiss) {
+this.nCacheMiss = nCacheMiss;
+}
+public void setNLogBuffers(int nLogBuffers) {
+this.nLogBuffers = nLogBuffers;
+}
+public void setBufferBytes(long bufferBytes) {
+this.bufferBytes = bufferBytes;
+}
+public void setCursorsBins(int val) {
+cursorsBins = val;
+}
+public void setDbClosedBins(int val) {
+dbClosedBins = val;
+}
+public void setInCompQueueSize(int val) {
+inCompQueueSize = val;
+}
+public void setLastCheckpointId(long l) {
+lastCheckpointId = l;
+}
+public void setNCheckpoints(int val) {
+nCheckpoints = val;
+}
+public void setCleanerBacklog(int val) {
+cleanerBacklog = val;
+}
+public void setNCleanerRuns(int val) {
+nCleanerRuns = val;
+}
+public void setNCleanerDeletions(int val) {
+nCleanerDeletions = val;
+}
+public void setNDeltaINFlush(int val) {
+nDeltaINFlush = val;
+}
+public void setLastCheckpointEnd(long lsn) {
+lastCheckpointEnd = lsn;
+}
+public void setLastCheckpointStart(long lsn) {
+lastCheckpointStart = lsn;
+}
+public void setNCleanerEntriesRead(int val) {
+nCleanerEntriesRead = val;
+}
+public void setNEvictPasses(int val) {
+nEvictPasses = val;
+}
+public void setNFullINFlush(int val) {
+nFullINFlush = val;
+}
+public void setNFullBINFlush(int val) {
+nFullBINFlush = val;
+}
+public void setNINsObsolete(int val) {
+nINsObsolete = val;
+}
+public void setNINsCleaned(int val) {
+nINsCleaned = val;
+}
+public void setNINsDead(int val) {
+nINsDead = val;
+}
+public void setNINsMigrated(int val) {
+nINsMigrated = val;
+}
+public void setNLNsObsolete(int val) {
+nLNsObsolete = val;
+}
+public void setNLNsCleaned(int val) {
+nLNsCleaned = val;
+}
+public void setNLNsDead(int val) {
+nLNsDead = val;
+}
+public void setNLNsLocked(int val) {
+nLNsLocked = val;
+}
+public void setNLNsMigrated(int val) {
+nLNsMigrated = val;
+}
+public void setNLNsMarked(int val) {
+nLNsMarked = val;
+}
+public void setNLNQueueHits(int val) {
+nLNQueueHits = val;
+}
+public void setNPendingLNsProcessed(int val) {
+nPendingLNsProcessed = val;
+}
+public void setNMarkedLNsProcessed(int val) {
+nMarkedLNsProcessed = val;
+}
+public void setNToBeCleanedLNsProcessed(int val) {
+nToBeCleanedLNsProcessed = val;
+}
+public void setNClusterLNsProcessed(int val) {
+nClusterLNsProcessed = val;
+}
+public void setNPendingLNsLocked(int val) {
+nPendingLNsLocked = val;
+}
+public void setNNodesExplicitlyEvicted(long l) {
+nNodesExplicitlyEvicted = l;
+}
+public void setRequiredEvictBytes(long l) {
+requiredEvictBytes = l;
+}
+public void setNBINsStripped(long l) {
+nBINsStripped = l;
+}
+public void setNNodesScanned(long l) {
+nNodesScanned = l;
+}
+public void setNNodesSelected(long l) {
+nNodesSelected = l;
+}
+public void setNonEmptyBins(int val) {
+nonEmptyBins = val;
+}
+public void setProcessedBins(int val) {
+processedBins = val;
+}
+public void setNRepeatFaultReads(long val) {
+nRepeatFaultReads = val;
+}
+public void setNTempBufferWrites(long val) {
+nTempBufferWrites = val;
+}
+public void setNRepeatIteratorReads(long val) {
+nRepeatIteratorReads = val;
+}
+public void setSplitBins(int val) {
+splitBins = val;
+}
+public String toString() {
+StringBuffer sb = new StringBuffer();
+sb.append("splitBins=").append(splitBins).append('\n');
+sb.append("dbClosedBins=").append(dbClosedBins).append('\n');
+sb.append("cursorsBins=").append(cursorsBins).append('\n');
+sb.append("nonEmptyBins=").append(nonEmptyBins).append('\n');
+sb.append("processedBins=").append(processedBins).append('\n');
+sb.append("inCompQueueSize=").append(inCompQueueSize).append('\n');
+sb.append("nEvictPasses=").append(nEvictPasses).append('\n');
+sb.append("nNodesSelected=").append(nNodesSelected).append('\n');
+sb.append("nNodesScanned=").append(nNodesScanned).append('\n');
+sb.append("nNodesExplicitlyEvicted=").append(nNodesExplicitlyEvicted).append('\n');
+sb.append("nBINsStripped=").append(nBINsStripped).append('\n');
+sb.append("requiredEvictBytes=").append(requiredEvictBytes).append('\n');
+sb.append("nCheckpoints=").append(nCheckpoints).append('\n');
+sb.append("lastCheckpointId=").append(lastCheckpointId).append('\n');
+sb.append("nFullINFlush=").append(nFullINFlush).append('\n');
+sb.append("nFullBINFlush=").append(nFullBINFlush).append('\n');
+sb.append("nDeltaINFlush=").append(nDeltaINFlush).append('\n');
+sb.append("lastCheckpointStart=").append(DbLsn.getNoFormatString(lastCheckpointStart)).append('\n');
+sb.append("lastCheckpointEnd=").append(DbLsn.getNoFormatString(lastCheckpointEnd)).append('\n');
+sb.append("cleanerBacklog=").append(cleanerBacklog).append('\n');
+sb.append("nCleanerRuns=").append(nCleanerRuns).append('\n');
+sb.append("nCleanerDeletions=").append(nCleanerDeletions).append('\n');
+sb.append("nINsObsolete=").append(nINsObsolete).append('\n');
+sb.append("nINsCleaned=").append(nINsCleaned).append('\n');
+sb.append("nINsDead=").append(nINsDead).append('\n');
+sb.append("nINsMigrated=").append(nINsMigrated).append('\n');
+sb.append("nLNsObsolete=").append(nLNsObsolete).append('\n');
+sb.append("nLNsCleaned=").append(nLNsCleaned).append('\n');
+sb.append("nLNsDead=").append(nLNsDead).append('\n');
+sb.append("nLNsLocked=").append(nLNsLocked).append('\n');
+sb.append("nLNsMigrated=").append(nLNsMigrated).append('\n');
+sb.append("nLNsMarked=").append(nLNsMarked).append('\n');
+sb.append("nLNQueueHits=").append(nLNQueueHits).append('\n');
+sb.append("nPendingLNsProcessed=").append(nPendingLNsProcessed).append('\n');
+sb.append("nMarkedLNsProcessed=").append(nMarkedLNsProcessed).append('\n');
+sb.append("nToBeCleanedLNsProcessed=").append(nToBeCleanedLNsProcessed).append('\n');
+sb.append("nClusterLNsProcessed=").append(nClusterLNsProcessed).append('\n');
+sb.append("nPendingLNsLocked=").append(nPendingLNsLocked).append('\n');
+sb.append("nCleanerEntriesRead=").append(nCleanerEntriesRead).append('\n');
+sb.append("nNotResident=").append(nNotResident).append('\n');
+sb.append("nCacheMiss=").append(nCacheMiss).append('\n');
+sb.append("nLogBuffers=").append(nLogBuffers).append('\n');
+sb.append("bufferBytes=").append(bufferBytes).append('\n');
+sb.append("cacheDataBytes=").append(cacheDataBytes).append('\n');
+sb.append("cacheTotalBytes=").append(getCacheTotalBytes()).append('\n');
+this.hook61(sb);
+sb.append("nRepeatFaultReads=").append(nRepeatFaultReads).append('\n');
+sb.append("nTempBufferWrite=").append(nTempBufferWrites).append('\n');
+sb.append("nRepeatIteratorReads=").append(nRepeatIteratorReads).append('\n');
+return sb.toString();
+}
+protected void hook60() {
+}
+protected void hook61(StringBuffer sb) {
+}
+}
+//#endif

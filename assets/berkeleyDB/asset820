@@ -1,0 +1,13 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/com/sleepycat/je/utilint/DaemonRunner.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.utilint;
+import de.ovgu.cide.jakutil.*;
+public interface DaemonRunner {
+void runOrPause(boolean run);
+void requestShutdown();
+void shutdown();
+int getNWakeupRequests();
+}
+//#endif

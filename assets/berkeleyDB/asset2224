@@ -1,0 +1,14 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/com/sleepycat/je/log/LoggableObject.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je.log;
+import com.sleepycat.je.DatabaseException;
+import de.ovgu.cide.jakutil.*;
+public interface LoggableObject extends LogWritable {
+public LogEntryType getLogType();
+public void postLogWork(long justLoggedLsn) throws DatabaseException;
+public boolean marshallOutsideWriteLatch();
+public boolean countAsObsoleteWhenLogged();
+}
+//#endif

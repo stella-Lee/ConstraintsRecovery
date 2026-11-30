@@ -1,0 +1,185 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/features/Latches/com/sleepycat/je/latch/LatchImpl.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.latch;
+import java.util.ArrayList;
+import java.util.List;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.RunRecoveryException;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import de.ovgu.cide.jakutil.*;
+public class LatchImpl implements Latch {
+private static final String DEFAULT_LATCH_NAME = "LatchImpl";
+private String name = null;
+private List waiters = null;
+private EnvironmentImpl env = null;
+private Thread owner = null;
+public LatchImpl(String name, EnvironmentImpl env) {
+this.name = name;
+this.env = env;
+}
+public LatchImpl(EnvironmentImpl env) {
+this.env = env;
+this.name = DEFAULT_LATCH_NAME;
+}
+synchronized public void setName(String name) {
+this.name = name;
+}
+public void acquire() throws DatabaseException {
+try {
+Thread thread = Thread.currentThread();
+LatchWaiter waitTarget = null;
+synchronized (this) {
+if (thread == owner) {
+this.hook422();
+throw new LatchException(getNameString() + " already held");
+}
+if (owner == null) {
+this.hook423();
+owner = thread;
+} else {
+if (waiters == null) {
+waiters = new ArrayList();
+}
+waitTarget = new LatchWaiter(thread);
+waiters.add(waitTarget);
+this.hook424();
+}
+}
+if (waitTarget != null) {
+synchronized (waitTarget) {
+while (true) {
+if (waitTarget.active) {
+if (thread == owner) {
+break;
+} else {
+throw new DatabaseException("waitTarget.active but not owner");
+}
+} else {
+waitTarget.wait();
+if (thread == owner) {
+break;
+} else {
+continue;
+}
+}
+}
+}
+}
+assert noteLatch();
+} catch (InterruptedException e) {
+throw new RunRecoveryException(env, e);
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+}
+public synchronized boolean acquireNoWait() throws LatchException {
+try {
+Thread thread = Thread.currentThread();
+if (thread == owner) {
+this.hook425();
+throw new LatchException(getNameString() + " already held");
+}
+if (owner == null) {
+owner = thread;
+this.hook426();
+assert noteLatch();
+return true;
+} else {
+this.hook427();
+return false;
+}
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+}
+public void releaseIfOwner() {
+doRelease(false);
+}
+public void release() throws LatchNotHeldException {
+if (doRelease(true)) {
+throw new LatchNotHeldException(getNameString() + " not held");
+}
+}
+private boolean doRelease(boolean checkHeld) {
+LatchWaiter newOwner = null;
+try {
+synchronized (this) {
+Thread thread = Thread.currentThread();
+if (thread != owner) {
+return true;
+}
+if (waiters != null && waiters.size() > 0) {
+newOwner = (LatchWaiter) waiters.remove(0);
+owner = (Thread) newOwner.thread;
+} else {
+owner = null;
+}
+this.hook428();
+assert unNoteLatch(checkHeld);
+}
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+if (newOwner != null) {
+synchronized (newOwner) {
+newOwner.active = true;
+newOwner.notifyAll();
+}
+}
+return false;
+}
+public boolean isOwner() {
+return Thread.currentThread() == owner;
+}
+public Thread owner() {
+return owner;
+}
+public synchronized int nWaiters() {
+return (waiters != null) ? waiters.size() : 0;
+}
+public synchronized String toString() {
+return LatchSupport.latchTable.toString(name, owner, waiters, 0);
+}
+private String getNameString() {
+return LatchSupport.latchTable.getNameString(name);
+}
+private boolean noteLatch() throws LatchException {
+return LatchSupport.latchTable.noteLatch(this);
+}
+private boolean unNoteLatch(boolean checkHeld) {
+if (checkHeld) {
+return LatchSupport.latchTable.unNoteLatch(this, name);
+} else {
+LatchSupport.latchTable.unNoteLatch(this, name);
+return true;
+}
+}
+protected void hook422() throws DatabaseException, InterruptedException {
+}
+protected void hook423() throws DatabaseException, InterruptedException {
+}
+protected void hook424() throws DatabaseException, InterruptedException {
+}
+protected void hook425() throws LatchException {
+}
+protected void hook426() throws LatchException {
+}
+protected void hook427() throws LatchException {
+}
+protected void hook428() {
+}
+static private class LatchWaiter {
+boolean active;
+Thread thread;
+LatchWaiter(Thread thread) {
+this.thread = thread;
+active = false;
+}
+public String toString() {
+return "<LatchWaiter: " + thread + ">";
+}
+}
+}
+//#endif

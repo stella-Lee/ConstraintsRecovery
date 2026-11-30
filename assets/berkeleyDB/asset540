@@ -1,0 +1,71 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/features/Statistics/com/sleepycat/je/LockStats.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je;
+public class LockStats {
+private int nTotalLocks;
+private int nReadLocks;
+private int nWriteLocks;
+private int nWaiters;
+private int nOwners;
+private long nRequests;
+private long nWaits;
+public int getNOwners() {
+return nOwners;
+}
+public int getNReadLocks() {
+return nReadLocks;
+}
+public int getNTotalLocks() {
+return nTotalLocks;
+}
+public int getNWaiters() {
+return nWaiters;
+}
+public int getNWriteLocks() {
+return nWriteLocks;
+}
+public long getNRequests() {
+return nRequests;
+}
+public long getNWaits() {
+return nWaits;
+}
+public void setNOwners(int val) {
+nOwners = val;
+}
+public void setNReadLocks(int val) {
+nReadLocks = val;
+}
+public void accumulateNTotalLocks(int val) {
+nTotalLocks += val;
+}
+public void setNWaiters(int val) {
+nWaiters = val;
+}
+public void setNWriteLocks(int val) {
+nWriteLocks = val;
+}
+public void setNRequests(long requests) {
+this.nRequests = requests;
+}
+public void setNWaits(long waits) {
+this.nWaits = waits;
+}
+public String toString() {
+StringBuffer sb = new StringBuffer();
+sb.append("nTotalLocks=").append(nTotalLocks).append('\n');
+sb.append("nReadLocks=").append(nReadLocks).append('\n');
+sb.append("nWriteLocks=").append(nWriteLocks).append('\n');
+sb.append("nWaiters=").append(nWaiters).append('\n');
+sb.append("nOwners=").append(nOwners).append('\n');
+sb.append("nRequests=").append(nRequests).append('\n');
+sb.append("nWaits=").append(nWaits).append('\n');
+this.hook64(sb);
+return sb.toString();
+}
+protected void hook64(StringBuffer sb) {
+}
+}
+//#endif

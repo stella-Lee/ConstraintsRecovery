@@ -1,0 +1,315 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/txn/TxnManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/txn/TxnManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/txn/TxnManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/txn/TxnManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/txn/TxnManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/txn/TxnManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/txn/TxnManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/txn/TxnManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/je/txn/TxnManager.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.txn;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
+import javax.transaction.xa.Xid;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.LockStats;
+import com.sleepycat.je.Transaction;
+import com.sleepycat.je.TransactionConfig;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import com.sleepycat.je.dbi.MemoryBudget;
+import com.sleepycat.je.utilint.DbLsn;
+import de.ovgu.cide.jakutil.*;
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+import com.sleepycat.je.StatsConfig;
+import com.sleepycat.je.TransactionStats;
+import com.sleepycat.je.latch.Latch;
+import com.sleepycat.je.latch.LatchSupport;
+//#elif BerkeleyDB-FH-8
+import com.sleepycat.je.StatsConfig;
+import com.sleepycat.je.TransactionStats;
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+import com.sleepycat.je.latch.Latch;
+import com.sleepycat.je.latch.LatchSupport;
+//#endif
+public class TxnManager {
+static final long NULL_TXN_ID = -1;
+private static final String DEBUG_NAME = TxnManager.class.getName();
+private LockManager lockManager;
+private EnvironmentImpl env;
+private Set allTxns;
+private Map allXATxns;
+private Map thread2Txn;
+private long lastUsedTxnId;
+private int nActiveSerializable;
+//#if BerkeleyDB-FH-8
+private int numCommits;
+private int numAborts;
+private int numXAPrepares;
+private int numXACommits;
+private int numXAAborts;
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+private Latch allTxnLatch;
+//#elif BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+private int numCommits;
+private int numAborts;
+private int numXAPrepares;
+private int numXACommits;
+private int numXAAborts;
+private Latch allTxnLatch;
+//#endif
+public TxnManager(EnvironmentImpl env) throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+if (EnvironmentImpl.getFairLatches()) {
+lockManager = new LatchedLockManager(env);
+} else {
+//#endif
+if (env.isNoLocking()) {
+lockManager = new DummyLockManager(env);
+} else {
+lockManager = new SyncedLockManager(env);
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+this.env = env;
+allTxns = new HashSet();
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+allTxnLatch = LatchSupport.makeLatch(DEBUG_NAME, env);
+//#endif
+allXATxns = Collections.synchronizedMap(new HashMap());
+thread2Txn = Collections.synchronizedMap(new HashMap());
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+numCommits = 0;
+numAborts = 0;
+numXAPrepares = 0;
+numXACommits = 0;
+numXAAborts = 0;
+//#endif
+lastUsedTxnId = 0;
+}
+synchronized public void setLastTxnId(long lastId) {
+this.lastUsedTxnId = lastId;
+}
+public synchronized long getLastTxnId() {
+return lastUsedTxnId;
+}
+synchronized long incTxnId() {
+return ++lastUsedTxnId;
+}
+public Txn txnBegin(Transaction parent, TransactionConfig txnConfig) throws DatabaseException {
+if (parent != null) {
+throw new DatabaseException("Nested transactions are not supported yet.");
+}
+return new Txn(env, txnConfig);
+}
+public LockManager getLockManager() {
+return lockManager;
+}
+void registerTxn(Txn txn) throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+allTxnLatch.acquire();
+//#endif
+allTxns.add(txn);
+if (txn.isSerializableIsolation()) {
+nActiveSerializable++;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+allTxnLatch.release();
+//#endif
+}
+void unRegisterTxn(Txn txn, boolean isCommit) throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+allTxnLatch.acquire();
+try {
+//#endif
+allTxns.remove(txn);
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+env.getMemoryBudget().updateMiscMemoryUsage(txn.getAccumulatedDelta() - txn.getInMemorySize());
+if (isCommit) {
+numCommits++;
+} else {
+numAborts++;
+}
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+env.getMemoryBudget().updateMiscMemoryUsage(txn.getAccumulatedDelta() - txn.getInMemorySize());
+//#elif BerkeleyDB-FH-7 | BerkeleyDB-FH-8
+if (isCommit) {
+numCommits++;
+} else {
+numAborts++;
+}
+//#endif
+if (txn.isSerializableIsolation()) {
+nActiveSerializable--;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+allTxnLatch.release();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+public void registerXATxn(Xid xid, Txn txn, boolean isPrepare) throws DatabaseException {
+if (!allXATxns.containsKey(xid)) {
+allXATxns.put(xid, txn);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+env.getMemoryBudget().updateMiscMemoryUsage(MemoryBudget.HASHMAP_ENTRY_OVERHEAD);
+//#endif
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+if (isPrepare) {
+numXAPrepares++;
+//#endif
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+}
+//#endif
+void unRegisterXATxn(Xid xid, boolean isCommit) throws DatabaseException {
+if (allXATxns.remove(xid) == null) {
+throw new DatabaseException("XA Transaction " + xid + " can not be unregistered.");
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+env.getMemoryBudget().updateMiscMemoryUsage(0 - MemoryBudget.HASHMAP_ENTRY_OVERHEAD);
+if (isCommit) {
+numXACommits++;
+} else {
+numXAAborts++;
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+env.getMemoryBudget().updateMiscMemoryUsage(0 - MemoryBudget.HASHMAP_ENTRY_OVERHEAD);
+//#elif BerkeleyDB-FH-7 | BerkeleyDB-FH-8
+if (isCommit) {
+numXACommits++;
+} else {
+numXAAborts++;
+//#endif
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+}
+//#endif
+public Txn getTxnFromXid(Xid xid) throws DatabaseException {
+return (Txn) allXATxns.get(xid);
+}
+public void setTxnForThread(Transaction txn) {
+Thread curThread = Thread.currentThread();
+thread2Txn.put(curThread, txn);
+}
+public Transaction unsetTxnForThread() throws DatabaseException {
+Thread curThread = Thread.currentThread();
+return (Transaction) thread2Txn.remove(curThread);
+}
+public Transaction getTxnForThread() throws DatabaseException {
+return (Transaction) thread2Txn.get(Thread.currentThread());
+}
+public Xid[] XARecover() throws DatabaseException {
+Set xidSet = allXATxns.keySet();
+Xid[] ret = new Xid[xidSet.size()];
+ret = (Xid[]) xidSet.toArray(ret);
+return ret;
+}
+public boolean areOtherSerializableTransactionsActive(Locker excludeLocker) {
+int exclude = (excludeLocker != null && excludeLocker.isSerializableIsolation()) ? 1 : 0;
+return (nActiveSerializable - exclude > 0);
+}
+public long getFirstActiveLsn() throws DatabaseException {
+long firstActive = DbLsn.NULL_LSN;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+allTxnLatch.acquire();
+try {
+//#endif
+Iterator iter = allTxns.iterator();
+while (iter.hasNext()) {
+long txnFirstActive = ((Txn) iter.next()).getFirstActiveLsn();
+if (firstActive == DbLsn.NULL_LSN) {
+firstActive = txnFirstActive;
+} else if (txnFirstActive != DbLsn.NULL_LSN) {
+if (DbLsn.compareTo(txnFirstActive, firstActive) < 0) {
+firstActive = txnFirstActive;
+}
+}
+}
+firstActive = firstActive;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+allTxnLatch.release();
+}
+firstActive = firstActive;
+//#endif
+return firstActive;
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+public TransactionStats txnStat(StatsConfig config) throws DatabaseException {
+TransactionStats stats = new TransactionStats();
+allTxnLatch.acquire();
+try {
+stats.setNCommits(numCommits);
+stats.setNAborts(numAborts);
+stats.setNXAPrepares(numXAPrepares);
+stats.setNXACommits(numXACommits);
+stats.setNXAAborts(numXAAborts);
+stats.setNActive(allTxns.size());
+TransactionStats.Active[] activeSet = new TransactionStats.Active[stats.getNActive()];
+stats.setActiveTxns(activeSet);
+Iterator iter = allTxns.iterator();
+int i = 0;
+while (iter.hasNext()) {
+Locker txn = (Locker) iter.next();
+activeSet[i] = new TransactionStats.Active(txn.toString(), txn.getId(), 0);
+i++;
+//#elif BerkeleyDB-FH-8
+public TransactionStats txnStat(StatsConfig config) throws DatabaseException {
+TransactionStats stats = new TransactionStats();
+stats.setNCommits(numCommits);
+stats.setNAborts(numAborts);
+stats.setNXAPrepares(numXAPrepares);
+stats.setNXACommits(numXACommits);
+stats.setNXAAborts(numXAAborts);
+stats.setNActive(allTxns.size());
+TransactionStats.Active[] activeSet = new TransactionStats.Active[stats.getNActive()];
+stats.setActiveTxns(activeSet);
+Iterator iter = allTxns.iterator();
+int i = 0;
+while (iter.hasNext()) {
+Locker txn = (Locker) iter.next();
+activeSet[i] = new TransactionStats.Active(txn.toString(), txn.getId(), 0);
+i++;
+//#endif
+}
+//#if BerkeleyDB-FH-8
+if (config.getClear()) {
+numCommits = 0;
+numAborts = 0;
+numXACommits = 0;
+numXAAborts = 0;
+}
+return stats;
+}
+public LockStats lockStat(StatsConfig config) throws DatabaseException {
+return lockManager.lockStat(config);
+}
+}
+//#elif BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+if (config.getClear()) {
+numCommits = 0;
+numAborts = 0;
+numXACommits = 0;
+numXAAborts = 0;
+}
+} finally {
+allTxnLatch.release();
+}
+return stats;
+}
+public LockStats lockStat(StatsConfig config) throws DatabaseException {
+return lockManager.lockStat(config);
+}
+}
+//#endif
+//#endif

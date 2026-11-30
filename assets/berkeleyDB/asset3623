@@ -1,0 +1,80 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/features/Statistics/com/sleepycat/je/PreloadStats.java
+*/
+//#if BerkeleyDB-FH-4
+package com.sleepycat.je;
+public class PreloadStats {
+public int nINsLoaded;
+public int nBINsLoaded;
+public int nLNsLoaded;
+public int nDINsLoaded;
+public int nDBINsLoaded;
+public int nDupCountLNsLoaded;
+public PreloadStatus status;
+PreloadStats() {
+reset();
+}
+private void reset() {
+nINsLoaded = 0;
+nBINsLoaded = 0;
+nLNsLoaded = 0;
+nDINsLoaded = 0;
+nDBINsLoaded = 0;
+nDupCountLNsLoaded = 0;
+status = PreloadStatus.SUCCESS;
+}
+public int getNINsLoaded() {
+return nINsLoaded;
+}
+public int getNBINsLoaded() {
+return nBINsLoaded;
+}
+public int getNLNsLoaded() {
+return nLNsLoaded;
+}
+public int getNDINsLoaded() {
+return nDINsLoaded;
+}
+public int getNDBINsLoaded() {
+return nDBINsLoaded;
+}
+public int getNDupCountLNsLoaded() {
+return nDupCountLNsLoaded;
+}
+public PreloadStatus getStatus() {
+return status;
+}
+public void setNINsLoaded(int nINsLoaded) {
+this.nINsLoaded = nINsLoaded;
+}
+public void setNBINsLoaded(int nBINsLoaded) {
+this.nBINsLoaded = nBINsLoaded;
+}
+public void setNLNsLoaded(int nLNsLoaded) {
+this.nLNsLoaded = nLNsLoaded;
+}
+public void setNDINsLoaded(int nDINsLoaded) {
+this.nDINsLoaded = nDINsLoaded;
+}
+public void setNDBINsLoaded(int nDBINsLoaded) {
+this.nDBINsLoaded = nDBINsLoaded;
+}
+public void setNDupCountLNsLoaded(int nDupCountLNsLoaded) {
+this.nDupCountLNsLoaded = nDupCountLNsLoaded;
+}
+public void setStatus(PreloadStatus status) {
+this.status = status;
+}
+public String toString() {
+StringBuffer sb = new StringBuffer();
+sb.append("status=").append(status).append('\n');
+sb.append("nINsLoaded=").append(nINsLoaded).append('\n');
+sb.append("nBINsLoaded=").append(nBINsLoaded).append('\n');
+sb.append("nLNsLoaded=").append(nLNsLoaded).append('\n');
+sb.append("nDINsLoaded=").append(nDINsLoaded).append('\n');
+sb.append("nDBINsLoaded=").append(nDBINsLoaded).append('\n');
+sb.append("nDupCountLNsLoaded=").append(nDupCountLNsLoaded).append('\n');
+return sb.toString();
+}
+}
+//#endif

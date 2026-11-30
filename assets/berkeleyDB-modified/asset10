@@ -1,0 +1,37 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/bind/tuple/ShortBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/bind/tuple/ShortBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/bind/tuple/ShortBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/bind/tuple/ShortBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/bind/tuple/ShortBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/bind/tuple/ShortBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/bind/tuple/ShortBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/bind/tuple/ShortBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/bind/tuple/ShortBinding.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.bind.tuple;
+import com.sleepycat.je.DatabaseEntry;
+import de.ovgu.cide.jakutil.*;
+public class ShortBinding extends TupleBinding {
+private static final int SHORT_SIZE = 2;
+public Object entryToObject(TupleInput input) {
+return new Short(input.readShort());
+}
+public void objectToEntry(Object object, TupleOutput output) {
+output.writeShort(((Number) object).shortValue());
+}
+protected TupleOutput getTupleOutput(Object object) {
+return sizedOutput();
+}
+public static short entryToShort(DatabaseEntry entry) {
+return entryToInput(entry).readShort();
+}
+public static void shortToEntry(short val, DatabaseEntry entry) {
+outputToEntry(sizedOutput().writeShort(val), entry);
+}
+private static TupleOutput sizedOutput() {
+return new TupleOutput(new byte[SHORT_SIZE]);
+}
+}
+//#endif

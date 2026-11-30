@@ -1,0 +1,15 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/features/MemoryBudget/com/sleepycat/je/tree/LN.java
+*/
+//#if BerkeleyDB-FH-4
+package com.sleepycat.je.tree;
+public class LN {
+public long getMemorySizeIncludedByParent() {
+int size = MemoryBudget.LN_OVERHEAD;
+if (data != null) {
+size += MemoryBudget.byteArraySize(data.length);
+}
+return size;
+}
+}
+//#endif

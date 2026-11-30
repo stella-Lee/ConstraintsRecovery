@@ -700,6 +700,28 @@ class AuditReportBuilderTest {
         assertEquals("FIELD_REFERENCE", candidate.dependencyKinds());
     }
 
+    @Test
+    void exportsStrictFieldReferenceFromFieldInitializer() throws Exception {
+        ConditionalBlock sourceBlock = block("assetA", ConditionalBlock.DirectiveType.IF, 1, 10, "P1|P2");
+        ConditionalBlock targetBlock = block("assetB", ConditionalBlock.DirectiveType.IF, 1, 10, "P1|P2|P3");
+        ConditionalBlock otherBlock = block("assetC", ConditionalBlock.DirectiveType.IF, 1, 10, "P4");
+        String sourceId = RequiresEvidenceBuilder.blockId(sourceBlock);
+        String targetId = RequiresEvidenceBuilder.blockId(targetBlock);
+        JavaEntity source = entity("S", JavaEntityType.FIELD, "initial", "Client.initial",
+                sourceBlock.filePath(), 2, 2, sourceId, "G1", "P1|P2");
+        JavaEntity target = entity("T", JavaEntityType.FIELD, "DEFAULT", "Defaults.DEFAULT",
+                targetBlock.filePath(), 2, 2, targetId, "G2", "P1|P2|P3");
+        var report = new AuditReportBuilder().build(evidence(List.of(sourceBlock, targetBlock, otherBlock),
+                List.of(source, target), List.of(dependency("D1", source.entityId(), target.entityId(),
+                        JavaRelationType.FIELD_REFERENCE, sourceId, targetId, sourceBlock.filePath(),
+                        2, "G1", "G2", "P1|P2", "P1|P2|P3"))));
+
+        new AuditReportExporter().export(report, tempDir);
+
+        assertTrue(Files.readString(tempDir.resolve("requires_candidates.csv"))
+                .contains("Client.initial,FIELD,Defaults.DEFAULT,FIELD,FIELD_REFERENCE"));
+    }
+
     private AuditReportResult buildResult(List<JavaEntity> entities, List<DependencyEvidence> dependencies) {
         ConditionalBlock sourceBlock = new ConditionalBlock(Path.of("asset3"), ConditionalBlock.DirectiveType.IF,
                 1, 0, new ProductSignature("Enterprise|Professional"));

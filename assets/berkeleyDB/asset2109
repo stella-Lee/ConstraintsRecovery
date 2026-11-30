@@ -1,0 +1,20 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Verifier/com/sleepycat/je/tree/BIN.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.tree;
+public class BIN {
+public void verifyCursors() {
+if (cursorSet != null) {
+Iterator iter = cursorSet.iterator();
+while (iter.hasNext()) {
+CursorImpl cursor = (CursorImpl) iter.next();
+if (getCursorBINToBeRemoved(cursor) != this) {
+BIN cBin = getCursorBIN(cursor);
+assert cBin == this;
+}
+}
+}
+}
+}
+//#endif

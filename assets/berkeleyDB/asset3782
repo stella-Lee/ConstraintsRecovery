@@ -1,0 +1,154 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Latches/com/sleepycat/je/tree/IN.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.tree;
+import com.sleepycat.je.latch.Latch;
+import com.sleepycat.je.latch.LatchNotHeldException;
+import com.sleepycat.je.latch.LatchSupport;
+public class IN {
+private Latch latch;
+public void latch() throws DatabaseException {
+latch(true);
+}
+public boolean latchNoWait() throws DatabaseException {
+return latchNoWait(true);
+}
+public void releaseLatch() throws LatchNotHeldException {
+latch.release();
+}
+public void releaseLatchIfOwner() throws LatchNotHeldException {
+latch.releaseIfOwner();
+}
+public boolean isLatchOwner() {
+return latch.isOwner();
+}
+protected void hook618(EnvironmentImpl env) {
+latch = LatchSupport.makeLatch(shortClassName() + getNodeId(), env);
+original(env);
+}
+public void latch(boolean updateGeneration) throws DatabaseException {
+original(updateGeneration);
+latch.acquire();
+}
+protected void hook619(boolean updateGeneration) throws DatabaseException {
+if (latch.acquireNoWait()) {
+original(updateGeneration);
+} else {
+throw new ReturnBoolean(false);
+}
+}
+void findParent(Tree.SearchType searchType, long targetNodeId, boolean targetContainsDuplicates, boolean targetIsRoot, byte[] targetMainTreeKey, byte[] targetDupTreeKey, SearchResult result, boolean requireExactMatch, boolean updateGeneration, int targetLevel, List trackingList, boolean doFetch) throws DatabaseException {
+assert isLatchOwner();
+original(searchType, targetNodeId, targetContainsDuplicates, targetIsRoot, targetMainTreeKey, targetDupTreeKey, result, requireExactMatch, updateGeneration, targetLevel, trackingList, doFetch);
+}
+protected void hook620() throws DatabaseException {
+releaseLatch();
+original();
+}
+protected void hook621() throws DatabaseException {
+releaseLatch();
+original();
+}
+protected void hook622() throws DatabaseException {
+releaseLatch();
+original();
+}
+protected void hook623() throws DatabaseException {
+releaseLatch();
+original();
+}
+protected void hook624() throws DatabaseException {
+releaseLatch();
+original();
+}
+protected void hook625(Node child) throws DatabaseException {
+((IN) child).releaseLatch();
+original(child);
+}
+protected void hook626() throws DatabaseException {
+releaseLatch();
+original();
+}
+protected void hook627() throws DatabaseException {
+releaseLatch();
+original();
+}
+public void readFromLog(ByteBuffer itemBuffer, byte entryTypeVersion) throws LogException {
+original(itemBuffer, entryTypeVersion);
+latch.setName(shortClassName() + getNodeId());
+}
+@MethodObject
+static class IN_splitInternal {
+protected void hook630() throws DatabaseException {
+try {
+original();
+} finally {
+newSibling.releaseLatch();
+}
+}
+protected void hook631() throws DatabaseException {
+newSibling.latch();
+original();
+}
+}
+@MethodObject
+static class IN_isValidForDelete {
+protected void hook634() throws DatabaseException {
+needToLatch = !_this.isLatchOwner();
+try {
+original();
+} finally {
+if (needToLatch) {
+_this.releaseLatchIfOwner();
+}
+}
+}
+protected void hook635() throws DatabaseException {
+if (needToLatch) {
+_this.latch();
+}
+original();
+}
+}
+@MethodObject
+static class IN_validateSubtreeBeforeDelete {
+protected void hook628() throws DatabaseException {
+needToLatch = !_this.isLatchOwner();
+try {
+original();
+} finally {
+if (needToLatch) {
+_this.releaseLatchIfOwner();
+}
+}
+}
+protected void hook629() throws DatabaseException {
+if (needToLatch) {
+_this.latch();
+}
+original();
+}
+}
+@MethodObject
+static class IN_verify {
+void execute() throws DatabaseException {
+unlatchThis = false;
+original();
+}
+protected void hook632() throws DatabaseException {
+if (!_this.isLatchOwner()) {
+_this.latch();
+unlatchThis = true;
+}
+original();
+}
+protected void hook633() throws DatabaseException {
+if (unlatchThis) {
+_this.releaseLatch();
+}
+original();
+}
+}
+}
+//#endif

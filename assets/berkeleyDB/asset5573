@@ -1,0 +1,15 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/features/base/com/sleepycat/je/utilint/NotImplementedYetException.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je.utilint;
+import de.ovgu.cide.jakutil.*;
+public class NotImplementedYetException extends RuntimeException {
+public NotImplementedYetException() {
+super();
+}
+public NotImplementedYetException(String message) {
+super(message);
+}
+}
+//#endif

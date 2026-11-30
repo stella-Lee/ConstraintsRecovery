@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/features/Statistics/com/sleepycat/je/DatabaseStats.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je;
+import java.io.Serializable;
+import de.ovgu.cide.jakutil.*;
+public abstract class DatabaseStats implements Serializable {
+protected DatabaseStats() {
+}
+}
+//#endif

@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Derivative_LookAHEADCache_Statistics/com/sleepycat/je/cleaner/FileProcessor.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.cleaner;
+class FileProcessor {
+@MethodObject
+static class FileProcessor_processLN {
+protected void hook117() throws DatabaseException {
+_this.nLNQueueHitsThisRun++;
+_this.nLNsCleanedThisRun++;
+original();
+}
+}
+}
+//#endif

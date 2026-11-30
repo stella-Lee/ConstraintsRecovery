@@ -1,0 +1,51 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/bind/tuple/TupleBase.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/bind/tuple/TupleBase.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/bind/tuple/TupleBase.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/bind/tuple/TupleBase.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/bind/tuple/TupleBase.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/bind/tuple/TupleBase.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/bind/tuple/TupleBase.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/bind/tuple/TupleBase.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/bind/tuple/TupleBase.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.bind.tuple;
+import com.sleepycat.je.DatabaseEntry;
+import de.ovgu.cide.jakutil.*;
+public class TupleBase {
+private int outputBufferSize;
+public TupleBase() {
+outputBufferSize = 0;
+}
+public void setTupleBufferSize(int byteSize) {
+outputBufferSize = byteSize;
+}
+public int getTupleBufferSize() {
+return outputBufferSize;
+}
+protected TupleOutput getTupleOutput(Object object) {
+int byteSize = getTupleBufferSize();
+if (byteSize != 0) {
+return new TupleOutput(new byte[byteSize]);
+} else {
+return new TupleOutput();
+}
+}
+public static void outputToEntry(TupleOutput output, DatabaseEntry entry) {
+entry.setData(output.getBufferBytes(), output.getBufferOffset(), output.getBufferLength());
+}
+public static void inputToEntry(TupleInput input, DatabaseEntry entry) {
+entry.setData(input.getBufferBytes(), input.getBufferOffset(), input.getBufferLength());
+}
+public static TupleInput entryToInput(DatabaseEntry entry) {
+return new TupleInput(entry.getData(), entry.getOffset(), entry.getSize());
+}
+public static TupleOutput newOutput() {
+return new TupleOutput();
+}
+public static TupleOutput newOutput(byte[] buffer) {
+return new TupleOutput(buffer);
+}
+}
+//#endif

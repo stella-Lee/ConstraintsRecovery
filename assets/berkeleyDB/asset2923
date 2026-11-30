@@ -1,0 +1,42 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/features/Latches/com/sleepycat/je/log/LogBuffer.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je.log;
+import com.sleepycat.je.latch.Latch;
+import com.sleepycat.je.latch.LatchSupport;
+class LogBuffer {
+private Latch readLatch;
+public void latchForWrite() throws DatabaseException {
+readLatch.acquire();
+}
+public void release() throws DatabaseException {
+readLatch.releaseIfOwner();
+}
+protected void hook479(EnvironmentImpl env) throws DatabaseException {
+readLatch = LatchSupport.makeLatch(DEBUG_NAME, env);
+original(env);
+}
+void reinit() throws DatabaseException {
+readLatch.acquire();
+original();
+readLatch.release();
+}
+void registerLsn(long lsn) throws DatabaseException {
+readLatch.acquire();
+try {
+original(lsn);
+} finally {
+readLatch.release();
+}
+}
+boolean containsLsn(long lsn) throws DatabaseException {
+readLatch.acquire();
+return original(lsn);
+}
+protected void hook480() throws DatabaseException {
+readLatch.release();
+original();
+}
+}
+//#endif

@@ -1,0 +1,20 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Derivative_Evictor_EvictorDaemon/com/sleepycat/je/evictor/Evictor.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.evictor;
+public class Evictor extends DaemonThread {
+public void addToQueue(Object o) throws DatabaseException {
+throw new DatabaseException("Evictor.addToQueue should never be called.");
+}
+protected int nDeadlockRetries() throws DatabaseException {
+return envImpl.getConfigManager().getInt(EnvironmentParams.EVICTOR_RETRY);
+}
+public void onWakeup() throws DatabaseException {
+if (envImpl.isClosed()) {
+return;
+}
+doEvict(SOURCE_DAEMON, false);
+}
+}
+//#endif

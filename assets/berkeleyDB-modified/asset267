@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/DatabaseStats.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/DatabaseStats.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/DatabaseStats.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/DatabaseStats.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/DatabaseStats.java
+*/
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+package com.sleepycat.je;
+import java.io.Serializable;
+import de.ovgu.cide.jakutil.*;
+public abstract class DatabaseStats implements Serializable {
+protected DatabaseStats() {
+}
+}
+//#endif

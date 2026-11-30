@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/MemoryBudget/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.dbi;
+public class EnvironmentImpl {
+protected void hook335() throws DatabaseException {
+memoryBudget.initCacheMemoryUsage();
+original();
+}
+}
+//#endif

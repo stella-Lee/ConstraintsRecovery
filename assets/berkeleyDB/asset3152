@@ -1,0 +1,13 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Derivative_CheckpointerDaemon_CPBytes/com/sleepycat/je/log/LogResult.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.log;
+class LogResult {
+boolean wakeupCheckpointer;
+protected void hook510(boolean wakeupCheckpointer) {
+this.wakeupCheckpointer = wakeupCheckpointer;
+original(wakeupCheckpointer);
+}
+}
+//#endif

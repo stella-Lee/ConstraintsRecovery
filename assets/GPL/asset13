@@ -1,0 +1,82 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPL/src/main/java/GPL/Edge.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPLRoberto01/src/main/java/GPL/Edge.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test2/src/main/java/GPL/Edge.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test3/src/main/java/GPL/Edge.java
+*/
+//#if GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3
+package GPL;
+import java.util.LinkedList;
+public class Edge extends Neighbor implements EdgeIfc {
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+private Vertex start;
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_Test3
+public Vertex start;
+private int weight;
+//#endif
+public void EdgeConstructor(Vertex the_start, Vertex the_end) {
+start = the_start;
+end = the_end;
+}
+public void adjustAdorns(EdgeIfc the_edge) {
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+setWeight(the_edge.getWeight());
+//#endif
+}
+public void setWeight(int weight) {
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+this.weight = weight;
+//#endif
+}
+public int getWeight() {
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+return this.weight;
+//#elif GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+return 0;
+//#endif
+}
+public Vertex getOtherVertex(Vertex vertex) {
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+if (vertex == start) {
+//#elif GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+if (vertex == start)
+//#endif
+return end;
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+} else if (vertex == end) {
+//#elif GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+else if (vertex == end)
+//#endif
+return start;
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+else
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_Test3
+} else {
+//#endif
+return null;
+}
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+}
+//#endif
+public Vertex getStart() {
+return start;
+}
+public Vertex getEnd() {
+return end;
+}
+public void display() {
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+System.out.print(" Weight=" + weight);
+//#endif
+System.out.println(" start=" + start.getName() + " end=" + end.getName());
+}
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+public void EdgeConstructor(Vertex the_start, Vertex the_end, int the_weight) {
+EdgeConstructor(the_start, the_end);
+weight = the_weight;
+//#endif
+}
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+}
+//#endif
+//#endif

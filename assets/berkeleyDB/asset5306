@@ -1,0 +1,15 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/base/com/sleepycat/je/utilint/TestHookExecute.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.utilint;
+import de.ovgu.cide.jakutil.*;
+public class TestHookExecute {
+public static boolean doHookIfSet(TestHook testHook) {
+if (testHook != null) {
+testHook.doHook();
+}
+return true;
+}
+}
+//#endif

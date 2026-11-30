@@ -1,0 +1,9 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/features/Verifier/com/sleepycat/je/dbi/DbTree.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je.dbi;
+import com.sleepycat.je.VerifyConfig;
+public class DbTree {
+}
+//#endif

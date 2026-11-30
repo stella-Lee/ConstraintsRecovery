@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/LoggingBase/com/sleepycat/je/Cursor.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je;
+public class Cursor {
+private Logger logger;
+Cursor(Cursor cursor, boolean samePosition) throws DatabaseException {
+logger = dbImpl.getDbEnvironment().getLogger();
+}
+protected void hook36(DatabaseImpl dbImpl) throws DatabaseException {
+this.logger = dbImpl.getDbEnvironment().getLogger();
+original(dbImpl);
+}
+}
+//#endif

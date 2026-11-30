@@ -1,0 +1,17 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/INCompressor/com/sleepycat/je/txn/BasicLocker.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.txn;
+public class BasicLocker {
+public void operationEnd(boolean operationOK) throws DatabaseException {
+original(operationOK);
+synchronized (this) {
+if ((deleteInfo != null) && (deleteInfo.size() > 0)) {
+envImpl.addToCompressorQueue(deleteInfo.values(), false);
+deleteInfo.clear();
+}
+}
+}
+}
+//#endif

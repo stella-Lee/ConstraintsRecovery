@@ -1,0 +1,9 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/features/LoggingDbLogHandler/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je.dbi;
+import com.sleepycat.je.log.TraceLogHandler;
+public class EnvironmentImpl {
+}
+//#endif

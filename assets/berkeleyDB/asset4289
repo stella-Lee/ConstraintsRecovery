@@ -1,0 +1,15 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Derivative_Evictor_CriticalEviction/com/sleepycat/je/cleaner/Cleaner.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.cleaner;
+public class Cleaner {
+@MethodObject
+static class Cleaner_processPending {
+protected void hook86() throws DatabaseException {
+_this.env.getEvictor().doCriticalEviction();
+original();
+}
+}
+}
+//#endif

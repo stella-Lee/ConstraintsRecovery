@@ -1,0 +1,11 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/INCompressor/com/sleepycat/je/txn/ReadCommittedLocker.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.txn;
+public class ReadCommittedLocker {
+public void addDeleteInfo(BIN bin, Key deletedKey) throws DatabaseException {
+getBuddy().addDeleteInfo(bin, deletedKey);
+}
+}
+//#endif

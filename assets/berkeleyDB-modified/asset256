@@ -1,0 +1,138 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/latch/Java5LatchImpl.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/latch/Java5LatchImpl.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/latch/Java5LatchImpl.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/latch/Java5LatchImpl.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/latch/Java5LatchImpl.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/latch/Java5LatchImpl.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/latch/Java5LatchImpl.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+package com.sleepycat.je.latch;
+import java.util.concurrent.locks.ReentrantLock;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import de.ovgu.cide.jakutil.*;
+class Java5LatchImpl implements Latch {
+private JEReentrantLock lock;
+private String name;
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+private LatchStats stats = new LatchStats();
+//#endif
+Java5LatchImpl() {
+lock = new JEReentrantLock(EnvironmentImpl.getFairLatches());
+}
+public void setName(String name) {
+this.name = name;
+}
+public void acquire() throws DatabaseException {
+try {
+if (lock.isHeldByCurrentThread()) {
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+stats.nAcquiresSelfOwned++;
+//#endif
+throw new LatchException(name + " already held");
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+if (lock.isLocked()) {
+stats.nAcquiresWithContention++;
+} else {
+stats.nAcquiresNoWaiters++;
+}
+//#endif
+lock.lock();
+assert noteLatch();
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+}
+public boolean acquireNoWait() throws LatchException {
+try {
+if (lock.isHeldByCurrentThread()) {
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+stats.nAcquiresSelfOwned++;
+//#endif
+throw new LatchException(name + " already held");
+}
+boolean ret = lock.tryLock();
+if (ret) {
+assert noteLatch();
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+stats.nAcquireNoWaitSuccessful++;
+//#endif
+} else {
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+stats.nAcquireNoWaitUnsuccessful++;
+//#endif
+}
+return ret;
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+}
+public void releaseIfOwner() {
+doRelease(false);
+}
+public void release() throws LatchNotHeldException {
+if (doRelease(true)) {
+throw new LatchNotHeldException(name + " not held");
+}
+}
+private boolean doRelease(boolean checkHeld) {
+try {
+if (!lock.isHeldByCurrentThread()) {
+return true;
+}
+lock.unlock();
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+stats.nReleases++;
+//#endif
+assert unNoteLatch(checkHeld);
+} catch (IllegalMonitorStateException IMSE) {
+return true;
+}
+return false;
+}
+public boolean isOwner() {
+return lock.isHeldByCurrentThread();
+}
+public Thread owner() {
+return lock.getOwner();
+}
+public int nWaiters() {
+return lock.getQueueLength();
+}
+public String toString() {
+return lock.toString();
+}
+private boolean noteLatch() throws LatchException {
+return LatchSupport.latchTable.noteLatch(this);
+}
+private boolean unNoteLatch(boolean checkHeld) {
+if (checkHeld) {
+return LatchSupport.latchTable.unNoteLatch(this, name);
+} else {
+LatchSupport.latchTable.unNoteLatch(this, name);
+return true;
+}
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+public LatchStats getLatchStats() {
+LatchStats s = null;
+try {
+s = (LatchStats) stats.clone();
+} catch (CloneNotSupportedException e) {
+}
+return s;
+}
+//#endif
+static private class JEReentrantLock extends ReentrantLock {
+JEReentrantLock(boolean fair) {
+super(fair);
+}
+protected Thread getOwner() {
+return super.getOwner();
+}
+}
+}
+//#endif

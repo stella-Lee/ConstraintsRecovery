@@ -1,0 +1,32 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/txn/LockGrantType.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/txn/LockGrantType.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/txn/LockGrantType.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/txn/LockGrantType.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/txn/LockGrantType.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/txn/LockGrantType.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/txn/LockGrantType.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/txn/LockGrantType.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/je/txn/LockGrantType.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.txn;
+import de.ovgu.cide.jakutil.*;
+public class LockGrantType {
+private String name;
+public static final LockGrantType NEW = new LockGrantType("NEW");
+public static final LockGrantType WAIT_NEW = new LockGrantType("WAIT_NEW");
+public static final LockGrantType PROMOTION = new LockGrantType("PROMOTION");
+public static final LockGrantType WAIT_PROMOTION = new LockGrantType("WAIT_PROMOTION");
+public static final LockGrantType EXISTING = new LockGrantType("EXISTING");
+public static final LockGrantType DENIED = new LockGrantType("DENIED");
+public static final LockGrantType WAIT_RESTART = new LockGrantType("WAIT_RESTART");
+public static final LockGrantType NONE_NEEDED = new LockGrantType("NONE_NEEDED");
+private LockGrantType(String name) {
+this.name = name;
+}
+public String toString() {
+return name;
+}
+}
+//#endif

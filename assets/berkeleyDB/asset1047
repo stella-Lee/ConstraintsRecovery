@@ -1,0 +1,15 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/CPTime/com/sleepycat/je/CheckpointConfig.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je;
+public class CheckpointConfig {
+private int minutes = 0;
+public void setMinutes(int minutes) {
+this.minutes = minutes;
+}
+public int getMinutes() {
+return minutes;
+}
+}
+//#endif

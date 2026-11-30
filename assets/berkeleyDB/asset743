@@ -1,0 +1,14 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/features/TruncateOp/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.dbi;
+public class EnvironmentImpl {
+public TruncateResult truncate(Locker locker, DatabaseImpl database) throws DatabaseException {
+return dbMapTree.truncate(locker, database, true);
+}
+public long truncate(Locker locker, String databaseName, boolean returnCount) throws DatabaseException {
+return dbMapTree.truncate(locker, databaseName, returnCount);
+}
+}
+//#endif

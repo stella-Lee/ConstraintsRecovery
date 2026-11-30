@@ -1,0 +1,11 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/RenameOp/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.dbi;
+public class EnvironmentImpl {
+public void dbRename(Locker locker, String databaseName, String newName) throws DatabaseException {
+dbMapTree.dbRename(locker, databaseName, newName);
+}
+}
+//#endif

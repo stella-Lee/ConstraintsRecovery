@@ -1,0 +1,40 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/log/SearchFileReader.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/log/SearchFileReader.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/log/SearchFileReader.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/log/SearchFileReader.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/log/SearchFileReader.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/log/SearchFileReader.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/log/SearchFileReader.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/log/SearchFileReader.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/je/log/SearchFileReader.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.log;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import com.sleepycat.je.log.entry.LogEntry;
+import com.sleepycat.je.utilint.DbLsn;
+import de.ovgu.cide.jakutil.*;
+public class SearchFileReader extends FileReader {
+private LogEntryType targetType;
+private LogEntry logEntry;
+public SearchFileReader(EnvironmentImpl env, int readBufferSize, boolean forward, long startLsn, long endOfFileLsn, LogEntryType targetType) throws IOException, DatabaseException {
+super(env, readBufferSize, forward, startLsn, null, endOfFileLsn, DbLsn.NULL_LSN);
+this.targetType = targetType;
+logEntry = targetType.getNewLogEntry();
+}
+protected boolean isTargetEntry(byte logEntryTypeNumber, byte logEntryTypeVersion) {
+return (targetType.equalsType(logEntryTypeNumber, logEntryTypeVersion));
+}
+protected boolean processEntry(ByteBuffer entryBuffer) throws DatabaseException {
+logEntry.readEntry(entryBuffer, currentEntrySize, currentEntryTypeVersion, true);
+return true;
+}
+public Object getLastObject() {
+return logEntry.getMainItem();
+}
+}
+//#endif

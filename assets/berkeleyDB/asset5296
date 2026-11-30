@@ -1,0 +1,10 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/features/base/com/sleepycat/je/LockStats.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je;
+import java.io.Serializable;
+import de.ovgu.cide.jakutil.*;
+public class LockStats implements Serializable {
+}
+//#endif

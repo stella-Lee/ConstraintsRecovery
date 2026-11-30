@@ -1,0 +1,19 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/features/Derivative_Latches_Statistics/com/sleepycat/je/log/LogBufferPool.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je.log;
+class LogBufferPool {
+protected void hook483(long bufferBytes, int nLogBuffers) throws DatabaseException {
+try {
+original(bufferBytes, nLogBuffers);
+} finally {
+bufferPoolLatch.release();
+}
+}
+protected void hook484() throws DatabaseException {
+bufferPoolLatch.acquire();
+original();
+}
+}
+//#endif

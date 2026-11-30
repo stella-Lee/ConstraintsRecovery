@@ -1,0 +1,26 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPL/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPLRoberto01/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test2/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test3/src/main/java/GPL/Neighbor.java
+*/
+//#if GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3
+package GPL;
+import java.util.LinkedList;
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+public class Neighbor {
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_Test3
+public class Neighbor implements NeighborIfc {
+//#endif
+public Vertex end;
+public Edge edge;
+public Neighbor() {
+end = null;
+edge = null;
+}
+public Neighbor(Vertex v, Edge e) {
+end = v;
+edge = e;
+}
+}
+//#endif

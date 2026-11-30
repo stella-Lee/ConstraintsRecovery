@@ -1,0 +1,19 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/LoggingSevere/com/sleepycat/je/recovery/Checkpointer.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.recovery;
+public class Checkpointer {
+@MethodObject
+static class Checkpointer_doCheckpoint {
+protected void hook525() throws DatabaseException {
+try {
+original();
+} catch (DatabaseException e) {
+Tracer.trace(_this.envImpl, "Checkpointer", "doCheckpoint", "checkpointId=" + _this.checkpointId, e);
+throw e;
+}
+}
+}
+}
+//#endif

@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/com/sleepycat/je/log/LogFileNotFoundException.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je.log;
+import de.ovgu.cide.jakutil.*;
+public class LogFileNotFoundException extends LogException {
+public LogFileNotFoundException(String message) {
+super(message);
+}
+}
+//#endif

@@ -1,0 +1,14 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/features/INCompressor/com/sleepycat/je/tree/Tree.java
+*/
+//#if BerkeleyDB-FH-1
+package com.sleepycat.je.tree;
+public final class Tree {
+protected void hook754(BIN bin) throws DatabaseException, NodeNotEmptyException, CursorsExistException {
+if (bin.getNEntries() == 0) {
+database.getDbEnvironment().addToCompressorQueue(bin, null, false);
+}
+original(bin);
+}
+}
+//#endif

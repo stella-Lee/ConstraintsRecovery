@@ -1,0 +1,13 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/Derivative_LoggingEvictor_Evictor/com/sleepycat/je/evictor/Evictor.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.evictor;
+public class Evictor {
+private Level detailedTraceLevel;
+protected void hook373(EnvironmentImpl envImpl) throws DatabaseException {
+detailedTraceLevel = Tracer.parseLevel(envImpl, EnvironmentParams.JE_LOGGING_LEVEL_EVICTOR);
+original(envImpl);
+}
+}
+//#endif

@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/LoggingDbLogHandler/com/sleepycat/je/utilint/CmdUtil.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je.utilint;
+public class CmdUtil {
+protected static void hook853(EnvironmentConfig config) throws DatabaseException {
+config.setConfigParam(EnvironmentParams.JE_LOGGING_DBLOG.getName(), "false");
+original(config);
+}
+}
+//#endif

@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/features/Derivative_LoggingEvictor_Evictor_MemoryBudget_LoggingBase/com/sleepycat/je/evictor/Evictor.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.evictor;
+public class Evictor {
+@MethodObject
+static class Evictor_isRunnable {
+protected void hook370() throws DatabaseException {
+sb.append(" doRun=").append(doRun);
+sb.append(" JEusedBytes=").append(_this.formatter.format(currentUsage));
+original();
+}
+}
+}
+//#endif

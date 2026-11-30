@@ -1,0 +1,14 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/features/DeleteOp/com/sleepycat/je/dbi/SortedLSNTreeWalker.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.dbi;
+public class SortedLSNTreeWalker {
+protected void hook359() throws DatabaseException {
+if (setDbState) {
+dbImpl.finishedINListHarvest();
+}
+original();
+}
+}
+//#endif

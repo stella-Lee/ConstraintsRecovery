@@ -1,0 +1,9 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/features/Derivative_Latches_Statistics/com/sleepycat/je/latch/Latch.java
+*/
+//#if BerkeleyDB-FH-7
+package com.sleepycat.je.latch;
+public interface Latch {
+public LatchStats getLatchStats();
+}
+//#endif

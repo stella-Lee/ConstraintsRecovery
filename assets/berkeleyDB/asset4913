@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/features/Derivative_LoggingDbLogHandler_LoggingBase/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je.dbi;
+public class EnvironmentImpl {
+public void enableDebugLoggingToDbLog() throws DatabaseException {
+if (configManager.getBoolean(EnvironmentParams.JE_LOGGING_DBLOG)) {
+Handler dbLogHandler = new TraceLogHandler(this);
+Level level = Level.parse(configManager.get(EnvironmentParams.JE_LOGGING_LEVEL));
+dbLogHandler.setLevel(level);
+envLogger.addHandler(dbLogHandler);
+}
+}
+}
+//#endif

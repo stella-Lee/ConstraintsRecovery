@@ -1,0 +1,28 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/CleanerDaemon/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.dbi;
+public class EnvironmentImpl {
+public void shutdownCleaner() throws InterruptedException {
+if (cleaner != null) {
+cleaner.shutdown();
+}
+return;
+}
+protected void hook333(DbConfigManager mgr) throws DatabaseException {
+cleaner.runOrPause(mgr.getBoolean(EnvironmentParams.ENV_RUN_CLEANER) && !mgr.getBoolean(EnvironmentParams.LOG_MEMORY_ONLY));
+original(mgr);
+}
+private void requestShutdownDaemons() {
+original();
+if (cleaner != null) {
+cleaner.requestShutdown();
+}
+}
+private void shutdownDaemons() throws InterruptedException {
+shutdownCleaner();
+original();
+}
+}
+//#endif

@@ -1,0 +1,24 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/Evictor/com/sleepycat/je/cleaner/Cleaner.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je.cleaner;
+public class Cleaner {
+public boolean isEvictable(BIN bin, int index) {
+if (bin.getDirty()) {
+if (bin.getMigrate(index)) {
+return false;
+}
+boolean isResident = (bin.getTarget(index) != null);
+Long fileNum = new Long(DbLsn.getFileNumber(bin.getLsn(index)));
+if ((PROACTIVE_MIGRATION || isResident) && mustBeCleanedFiles.contains(fileNum)) {
+return false;
+}
+if ((clusterAll || (clusterResident && isResident)) && lowUtilizationFiles.contains(fileNum)) {
+return false;
+}
+}
+return true;
+}
+}
+//#endif

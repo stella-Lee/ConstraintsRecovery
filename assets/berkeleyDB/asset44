@@ -1,0 +1,138 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/com/sleepycat/je/cleaner/TrackedFileSummary.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/com/sleepycat/je/cleaner/TrackedFileSummary.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/com/sleepycat/je/cleaner/TrackedFileSummary.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/com/sleepycat/je/cleaner/TrackedFileSummary.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/com/sleepycat/je/cleaner/TrackedFileSummary.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/com/sleepycat/je/cleaner/TrackedFileSummary.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+package com.sleepycat.je.cleaner;
+import com.sleepycat.je.dbi.MemoryBudget;
+import de.ovgu.cide.jakutil.*;
+public class TrackedFileSummary extends FileSummary {
+private UtilizationTracker tracker;
+private long fileNum;
+private OffsetList obsoleteOffsets;
+private boolean trackDetail;
+private boolean allowFlush = true;
+private int memSize;
+TrackedFileSummary(UtilizationTracker tracker, long fileNum, boolean trackDetail) {
+this.tracker = tracker;
+this.fileNum = fileNum;
+this.trackDetail = trackDetail;
+}
+public boolean getAllowFlush() {
+return allowFlush;
+}
+void setAllowFlush(boolean allowFlush) {
+this.allowFlush = allowFlush;
+}
+public long getFileNumber() {
+return fileNum;
+}
+public void reset() {
+obsoleteOffsets = null;
+tracker.resetFile(this);
+this.hook168();
+super.reset();
+}
+void trackObsolete(long offset) {
+new TrackedFileSummary_trackObsolete(this, offset).execute();
+}
+void addTrackedSummary(TrackedFileSummary other) {
+add(other);
+if (other.obsoleteOffsets != null) {
+if (obsoleteOffsets != null) {
+if (obsoleteOffsets.merge(other.obsoleteOffsets)) {
+this.hook169();
+}
+} else {
+obsoleteOffsets = other.obsoleteOffsets;
+}
+}
+}
+public long[] getObsoleteOffsets() {
+if (obsoleteOffsets != null) {
+return obsoleteOffsets.toArray();
+} else {
+return null;
+}
+}
+boolean containsObsoleteOffset(long offset) {
+if (obsoleteOffsets != null) {
+return obsoleteOffsets.contains(offset);
+} else {
+return false;
+}
+}
+private void hook168__wrappee__base() {
+}
+protected void hook168() {
+if (memSize > 0) {
+updateMemoryBudget(0 - memSize);
+}
+hook168__wrappee__base();
+}
+private void hook169__wrappee__base() {
+}
+protected void hook169() {
+updateMemoryBudget(-MemoryBudget.TFS_LIST_SEGMENT_OVERHEAD);
+hook169__wrappee__base();
+}
+int getMemorySize() {
+return memSize;
+}
+private void updateMemoryBudget(int delta) {
+memSize += delta;
+tracker.getEnvironment().getMemoryBudget().updateMiscMemoryUsage(delta);
+}
+@MethodObject
+static class TrackedFileSummary_trackObsolete {
+protected TrackedFileSummary _this;
+protected long offset;
+protected int adjustMem;
+TrackedFileSummary_trackObsolete(TrackedFileSummary _this, long offset) {
+this._this = _this;
+this.offset = offset;
+}
+private void execute__wrappee__base() {
+if (!_this.trackDetail) {
+return;
+}
+this.hook170();
+if (_this.obsoleteOffsets == null) {
+_this.obsoleteOffsets = new OffsetList();
+this.hook171();
+}
+if (_this.obsoleteOffsets.add(offset, _this.tracker.getEnvironment().isOpen())) {
+this.hook172();
+}
+}
+void execute() {
+execute__wrappee__base();
+if (adjustMem != 0) {
+_this.updateMemoryBudget(adjustMem);
+}
+}
+private void hook170__wrappee__base() {
+}
+protected void hook170() {
+adjustMem = 0;
+hook170__wrappee__base();
+}
+private void hook171__wrappee__base() {
+}
+protected void hook171() {
+adjustMem += MemoryBudget.TFS_LIST_INITIAL_OVERHEAD;
+hook171__wrappee__base();
+}
+private void hook172__wrappee__base() {
+}
+protected void hook172() {
+adjustMem += MemoryBudget.TFS_LIST_SEGMENT_OVERHEAD;
+hook172__wrappee__base();
+}
+}
+}
+//#endif

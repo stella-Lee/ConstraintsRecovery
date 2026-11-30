@@ -1,0 +1,13 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/features/base/com/sleepycat/je/tree/Generation.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je.tree;
+import de.ovgu.cide.jakutil.*;
+public final class Generation {
+static private long nextGeneration = 0;
+static long getNextGeneration() {
+return nextGeneration++;
+}
+}
+//#endif

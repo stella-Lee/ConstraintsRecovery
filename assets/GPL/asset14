@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPLRoberto01/src/main/java/GPL/GlobalVarsWrapper.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test5/src/main/java/GPL/GlobalVarsWrapper.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test6/src/main/java/GPL/GlobalVarsWrapper.java
+*/
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6
+package GPL;
+import java.util.LinkedList;
+public class GlobalVarsWrapper {
+public static LinkedList Queue = new LinkedList();
+}
+//#endif

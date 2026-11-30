@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/LoggingBase/com/sleepycat/je/Database.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je;
+public class Database {
+private Logger logger;
+Database(Environment env) {
+logger = envHandle.getEnvironmentImpl().getLogger();
+}
+}
+//#endif

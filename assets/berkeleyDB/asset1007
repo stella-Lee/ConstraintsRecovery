@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/features/Derivative_Statistics_Evictor/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je.dbi;
+public class EnvironmentImpl {
+protected void hook315(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+evictor.loadStats(config, stats);
+original(config, stats);
+}
+}
+//#endif

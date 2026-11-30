@@ -1,0 +1,39 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/features/MemoryBudget/com/sleepycat/je/dbi/INList.java
+*/
+//#if BerkeleyDB-FH-1
+package com.sleepycat.je.dbi;
+public class INList {
+private boolean updateMemoryUsage;
+INList(EnvironmentImpl envImpl) {
+updateMemoryUsage = true;
+}
+INList(INList orig, EnvironmentImpl envImpl) throws DatabaseException {
+updateMemoryUsage = false;
+}
+protected void hook346(IN in) throws DatabaseException {
+if (updateMemoryUsage) {
+envImpl.getMemoryBudget().updateTreeMemoryUsage(in.getAccumulatedDelta() - in.getInMemorySize());
+in.setInListResident(false);
+}
+original(in);
+}
+public void clear() throws DatabaseException {
+original();
+if (updateMemoryUsage) {
+envImpl.getMemoryBudget().refreshTreeMemoryUsage(0);
+}
+}
+@MethodObject
+static class INList_addAndSetMemory {
+void execute() {
+original();
+if (_this.updateMemoryUsage) {
+mb = _this.envImpl.getMemoryBudget();
+mb.updateTreeMemoryUsage(in.getInMemorySize());
+in.setInListResident(true);
+}
+}
+}
+}
+//#endif

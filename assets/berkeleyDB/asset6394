@@ -1,0 +1,11 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/Derivative_Statistics_MemoryBudget/com/sleepycat/je/dbi/MemoryBudget.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je.dbi;
+public class MemoryBudget {
+void loadStats(StatsConfig config, EnvironmentStats stats) {
+stats.setCacheDataBytes(getCacheMemoryUsage());
+}
+}
+//#endif

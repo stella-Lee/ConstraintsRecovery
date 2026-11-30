@@ -1,0 +1,29 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/latch/Latch.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/latch/Latch.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/latch/Latch.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/latch/Latch.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/latch/Latch.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/latch/Latch.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/latch/Latch.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+package com.sleepycat.je.latch;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.RunRecoveryException;
+import de.ovgu.cide.jakutil.*;
+public interface Latch {
+public void setName(String name);
+public void acquire() throws DatabaseException;
+public boolean acquireNoWait() throws LatchException;
+public void releaseIfOwner();
+public void release() throws LatchNotHeldException;
+public boolean isOwner();
+public Thread owner();
+public int nWaiters();
+public String toString();
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+public LatchStats getLatchStats();
+//#endif
+}
+//#endif

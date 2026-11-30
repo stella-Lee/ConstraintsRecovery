@@ -1,0 +1,58 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/JEVersion.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/JEVersion.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/JEVersion.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/JEVersion.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/JEVersion.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/JEVersion.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/JEVersion.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/JEVersion.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/je/JEVersion.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.je;
+import de.ovgu.cide.jakutil.*;
+public class JEVersion {
+public static final JEVersion CURRENT_VERSION = new JEVersion(2, 1, 30, null);
+private int majorNum;
+private int minorNum;
+private int patchNum;
+private String name;
+private JEVersion(int majorNum, int minorNum, int patchNum, String name) {
+this.majorNum = majorNum;
+this.minorNum = minorNum;
+this.patchNum = patchNum;
+this.name = name;
+}
+public String toString() {
+return getVersionString();
+}
+public int getMajor() {
+return majorNum;
+}
+public int getMinor() {
+return minorNum;
+}
+public int getPatch() {
+return patchNum;
+}
+public String getNumericVersionString() {
+StringBuffer version = new StringBuffer();
+version.append(majorNum).append(".");
+version.append(minorNum).append(".");
+version.append(patchNum);
+return version.toString();
+}
+public String getVersionString() {
+StringBuffer version = new StringBuffer();
+version.append(majorNum).append(".");
+version.append(minorNum).append(".");
+version.append(patchNum);
+if (name != null) {
+version.append(" (");
+version.append(name).append(")");
+}
+return version.toString();
+}
+}
+//#endif

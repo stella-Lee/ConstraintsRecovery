@@ -1,0 +1,11 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/features/Statistics/com/sleepycat/je/tree/DupCountLN.java
+*/
+//#if BerkeleyDB-FH-7
+package com.sleepycat.je.tree;
+public final class DupCountLN {
+public void accumulateStats(TreeWalkerStatsAccumulator acc) {
+acc.processDupCountLN(this, new Long(getNodeId()));
+}
+}
+//#endif

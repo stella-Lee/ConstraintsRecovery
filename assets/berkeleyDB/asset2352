@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/com/sleepycat/je/tree/DuplicateEntryException.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.tree;
+import com.sleepycat.je.DatabaseException;
+import de.ovgu.cide.jakutil.*;
+public class DuplicateEntryException extends DatabaseException {
+public DuplicateEntryException() {
+super();
+}
+public DuplicateEntryException(String message) {
+super(message);
+}
+}
+//#endif

@@ -1,0 +1,115 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/Latches/com/sleepycat/je/latch/Java5LatchImpl.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je.latch;
+import java.util.concurrent.locks.ReentrantLock;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import de.ovgu.cide.jakutil.*;
+class Java5LatchImpl implements Latch {
+private JEReentrantLock lock;
+private String name;
+Java5LatchImpl() {
+lock = new JEReentrantLock(EnvironmentImpl.getFairLatches());
+}
+public void setName(String name) {
+this.name = name;
+}
+public void acquire() throws DatabaseException {
+try {
+if (lock.isHeldByCurrentThread()) {
+this.hook417();
+throw new LatchException(name + " already held");
+}
+this.hook416();
+lock.lock();
+assert noteLatch();
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+}
+public boolean acquireNoWait() throws LatchException {
+try {
+if (lock.isHeldByCurrentThread()) {
+this.hook418();
+throw new LatchException(name + " already held");
+}
+boolean ret = lock.tryLock();
+if (ret) {
+assert noteLatch();
+this.hook419();
+} else {
+this.hook420();
+}
+return ret;
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+}
+public void releaseIfOwner() {
+doRelease(false);
+}
+public void release() throws LatchNotHeldException {
+if (doRelease(true)) {
+throw new LatchNotHeldException(name + " not held");
+}
+}
+private boolean doRelease(boolean checkHeld) {
+try {
+if (!lock.isHeldByCurrentThread()) {
+return true;
+}
+lock.unlock();
+this.hook421();
+assert unNoteLatch(checkHeld);
+} catch (IllegalMonitorStateException IMSE) {
+return true;
+}
+return false;
+}
+public boolean isOwner() {
+return lock.isHeldByCurrentThread();
+}
+public Thread owner() {
+return lock.getOwner();
+}
+public int nWaiters() {
+return lock.getQueueLength();
+}
+public String toString() {
+return lock.toString();
+}
+private boolean noteLatch() throws LatchException {
+return LatchSupport.latchTable.noteLatch(this);
+}
+private boolean unNoteLatch(boolean checkHeld) {
+if (checkHeld) {
+return LatchSupport.latchTable.unNoteLatch(this, name);
+} else {
+LatchSupport.latchTable.unNoteLatch(this, name);
+return true;
+}
+}
+protected void hook416() throws DatabaseException {
+}
+protected void hook417() throws DatabaseException {
+}
+protected void hook418() throws LatchException {
+}
+protected void hook419() throws LatchException {
+}
+protected void hook420() throws LatchException {
+}
+protected void hook421() throws IllegalMonitorStateException {
+}
+static private class JEReentrantLock extends ReentrantLock {
+JEReentrantLock(boolean fair) {
+super(fair);
+}
+protected Thread getOwner() {
+return super.getOwner();
+}
+}
+}
+//#endif

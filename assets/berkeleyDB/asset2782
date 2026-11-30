@@ -1,0 +1,78 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/features/EnvironmentLocking/com/sleepycat/je/log/FileManager.java
+*/
+//#if BerkeleyDB-FH-1
+package com.sleepycat.je.log;
+public class FileManager {
+private RandomAccessFile lockFile;
+private FileChannel channel;
+private FileLock envLock;
+private FileLock exclLock;
+public boolean lockEnvironment(boolean readOnly, boolean exclusive) throws DatabaseException {
+try {
+if (checkEnvHomePermissions(readOnly)) {
+return true;
+}
+if (lockFile == null) {
+lockFile = new RandomAccessFile(new File(dbEnvHome, "je" + LOCK_SUFFIX), "rw");
+}
+channel = lockFile.getChannel();
+boolean throwIt = false;
+try {
+if (exclusive) {
+exclLock = channel.tryLock(1, 2, false);
+if (exclLock == null) {
+return false;
+}
+return true;
+} else {
+if (readOnly) {
+envLock = channel.tryLock(1, 2, true);
+} else {
+envLock = channel.tryLock(0, 1, false);
+}
+if (envLock == null) {
+throwIt = true;
+}
+}
+} catch (OverlappingFileLockException e) {
+throwIt = true;
+}
+if (throwIt) {
+throw new LogException("A je" + LOCK_SUFFIX + "file exists in " + dbEnvHome + " The environment can not be locked for " + (readOnly ? "shared" : "single writer") + " access.");
+}
+} catch (IOException IOE) {
+throw new LogException(IOE.toString());
+}
+return true;
+}
+public void releaseExclusiveLock() throws DatabaseException {
+try {
+if (exclLock != null) {
+exclLock.release();
+}
+} catch (IOException IOE) {
+throw new DatabaseException(IOE);
+}
+}
+protected void hook467(boolean readOnly) throws DatabaseException {
+lockEnvironment(readOnly, false);
+original(readOnly);
+}
+public void close() throws IOException, DatabaseException {
+if (envLock != null) {
+envLock.release();
+}
+if (exclLock != null) {
+exclLock.release();
+}
+if (channel != null) {
+channel.close();
+}
+if (lockFile != null) {
+lockFile.close();
+}
+original();
+}
+}
+//#endif

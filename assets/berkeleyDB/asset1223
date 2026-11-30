@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Derivative_LoggingFine_INCompressor/com/sleepycat/je/incomp/INCompressor.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.incomp;
+public class INCompressor {
+protected void hook392(int binQueueSize) throws DatabaseException {
+Tracer.trace(Level.FINE, env, "InCompress.doCompress called, queue size: " + binQueueSize);
+original(binQueueSize);
+}
+}
+//#endif

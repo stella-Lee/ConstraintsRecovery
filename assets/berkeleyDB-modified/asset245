@@ -1,0 +1,91 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/log/SyncedLogManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/log/SyncedLogManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/log/SyncedLogManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/log/SyncedLogManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/log/SyncedLogManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/log/SyncedLogManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/log/SyncedLogManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/log/SyncedLogManager.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/je/log/SyncedLogManager.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.log;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.List;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.cleaner.TrackedFileSummary;
+import com.sleepycat.je.cleaner.UtilizationTracker;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import de.ovgu.cide.jakutil.*;
+public class SyncedLogManager extends LogManager {
+public SyncedLogManager(EnvironmentImpl envImpl, boolean readOnly) throws DatabaseException {
+super(envImpl, readOnly);
+}
+protected LogResult logItem(LoggableObject item, boolean isProvisional, boolean flushRequired, boolean forceNewLogFile, long oldNodeLsn, boolean marshallOutsideLatch, ByteBuffer marshalledBuffer, UtilizationTracker tracker) throws IOException, DatabaseException {
+{
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+synchronized (logWriteLatch) {
+//#endif
+return logInternal(item, isProvisional, flushRequired, forceNewLogFile, oldNodeLsn, marshallOutsideLatch, marshalledBuffer, tracker);
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+protected void flushInternal() throws LogException, DatabaseException {
+try {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+synchronized (logWriteLatch) {
+//#endif
+logBufferPool.writeBufferToFile(0);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+} catch (IOException e) {
+throw new LogException(e.getMessage());
+}
+}
+public TrackedFileSummary getUnflushableTrackedSummary(long file) throws DatabaseException {
+{
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+synchronized (logWriteLatch) {
+//#endif
+return getUnflushableTrackedSummaryInternal(file);
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+public void countObsoleteNode(long lsn, LogEntryType type) throws DatabaseException {
+UtilizationTracker tracker = envImpl.getUtilizationTracker();
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+synchronized (logWriteLatch) {
+//#endif
+countObsoleteNodeInternal(tracker, lsn, type);
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+public void countObsoleteNodes(TrackedFileSummary[] summaries) throws DatabaseException {
+UtilizationTracker tracker = envImpl.getUtilizationTracker();
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+synchronized (logWriteLatch) {
+//#endif
+countObsoleteNodesInternal(tracker, summaries);
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+public void countObsoleteINs(List lsnList) throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+synchronized (logWriteLatch) {
+//#endif
+countObsoleteINsInternal(lsnList);
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+//#endif

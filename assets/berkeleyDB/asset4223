@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/features/Evictor/com/sleepycat/je/recovery/Checkpointer.java
+*/
+//#if BerkeleyDB-FH-4
+package com.sleepycat.je.recovery;
+public class Checkpointer {
+@MethodObject
+static class Checkpointer_doCheckpoint {
+protected void hook547() throws DatabaseException {
+synchronized (_this.envImpl.getEvictor()) {
+original();
+}
+}
+}
+}
+//#endif

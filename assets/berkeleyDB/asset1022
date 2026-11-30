@@ -1,0 +1,20 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/features/Latches/com/sleepycat/je/latch/Latch.java
+*/
+//#if BerkeleyDB-FH-7
+package com.sleepycat.je.latch;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.RunRecoveryException;
+import de.ovgu.cide.jakutil.*;
+public interface Latch {
+public void setName(String name);
+public void acquire() throws DatabaseException;
+public boolean acquireNoWait() throws LatchException;
+public void releaseIfOwner();
+public void release() throws LatchNotHeldException;
+public boolean isOwner();
+public Thread owner();
+public int nWaiters();
+public String toString();
+}
+//#endif

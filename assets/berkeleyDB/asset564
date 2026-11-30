@@ -1,0 +1,15 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/features/LoggingConsoleHandler/com/sleepycat/je/util/DbRunAction.java
+*/
+//#if BerkeleyDB-FH-1
+package com.sleepycat.je.util;
+public class DbRunAction {
+@MethodObject
+static class DbRunAction_main {
+protected void hook848() throws Exception {
+envConfig.setConfigParam(EnvironmentParams.JE_LOGGING_CONSOLE.getName(), "true");
+original();
+}
+}
+}
+//#endif

@@ -1,0 +1,10 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/features/Statistics/com/sleepycat/je/dbi/MemoryBudget.java
+*/
+//#if BerkeleyDB-FH-4
+package com.sleepycat.je.dbi;
+import com.sleepycat.je.EnvironmentStats;
+import com.sleepycat.je.StatsConfig;
+public class MemoryBudget {
+}
+//#endif

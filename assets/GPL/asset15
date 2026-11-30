@@ -1,0 +1,65 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPLRoberto02/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test5/src/main/java/GPL/Neighbor.java
+*/
+//#if GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test5
+package GPL;
+import java.util.LinkedList;
+public class Neighbor implements EdgeIfc, NeighborIfc {
+public Vertex neighbor;
+//#if GPL-FH-Java_Test5
+public int weight;
+//#endif
+public Neighbor() {
+neighbor = null;
+}
+public Neighbor(Vertex theNeighbor) {
+NeighborConstructor(theNeighbor);
+}
+//#if GPL-FH-Java_Test5
+public Neighbor(Vertex theNeighbor, int theWeight) {
+NeighborConstructor(theNeighbor, theWeight);
+}
+//#endif
+public void setWeight(int weight) {
+//#if GPL-FH-Java_Test5
+this.weight = weight;
+//#endif
+}
+public int getWeight() {
+//#if GPL-FH-Java_Test5
+return this.weight;
+//#elif GPL-FH-Java_GPLRoberto02
+return 0;
+//#endif
+}
+public void NeighborConstructor(Vertex theNeighbor) {
+neighbor = theNeighbor;
+}
+public void display() {
+//#if GPL-FH-Java_Test5
+System.out.print(" Weight = " + weight + " ");
+//#endif
+System.out.print(neighbor.name + " ,");
+}
+public Vertex getStart() {
+return null;
+}
+public Vertex getEnd() {
+return null;
+}
+public Vertex getOtherVertex(Vertex vertex) {
+return neighbor;
+}
+public void adjustAdorns(EdgeIfc the_edge) {
+}
+//#if GPL-FH-Java_Test5
+public void NeighborConstructor(Vertex theNeighbor, int theWeight) {
+NeighborConstructor(theNeighbor);
+weight = theWeight;
+//#endif
+}
+//#if GPL-FH-Java_Test5
+}
+//#endif
+//#endif

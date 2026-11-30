@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/LoggingFinest/com/sleepycat/je/Environment.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je;
+public class Environment {
+protected void hook58(String databaseName, DatabaseConfig dbConfig) throws DatabaseException {
+Tracer.trace(Level.FINEST, environmentImpl, "Environment.open: " + " name=" + databaseName + " dbConfig=" + dbConfig);
+original(databaseName, dbConfig);
+}
+}
+//#endif

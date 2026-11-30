@@ -1,0 +1,29 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/features/Derivative_CheckpointerDaemon_CPBytes/com/sleepycat/je/log/CheckpointMonitor.java
+*/
+//#if BerkeleyDB-FH-4
+package com.sleepycat.je.log;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.config.EnvironmentParams;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import de.ovgu.cide.jakutil.*;
+class CheckpointMonitor {
+private int bytesWritten;
+private long periodInBytes;
+private EnvironmentImpl envImpl;
+CheckpointMonitor(EnvironmentImpl envImpl) throws DatabaseException {
+bytesWritten = 0;
+periodInBytes = envImpl.getConfigManager().getLong(EnvironmentParams.CHECKPOINTER_BYTES_INTERVAL);
+periodInBytes /= 10;
+this.envImpl = envImpl;
+}
+boolean recordLogWrite(int entrySize, LoggableObject item) {
+bytesWritten += entrySize;
+return (bytesWritten >= periodInBytes);
+}
+void activate() {
+envImpl.getCheckpointer().wakeup();
+bytesWritten = 0;
+}
+}
+//#endif

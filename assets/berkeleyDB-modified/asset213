@@ -1,0 +1,164 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/utilint/Tracer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/utilint/Tracer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/utilint/Tracer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/utilint/Tracer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/utilint/Tracer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/utilint/Tracer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/utilint/Tracer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/utilint/Tracer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/je/utilint/Tracer.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.utilint;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.ByteBuffer;
+import java.sql.Timestamp;
+import java.util.Calendar;
+import java.util.logging.Level;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.config.ConfigParam;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import com.sleepycat.je.log.LogEntryType;
+import com.sleepycat.je.log.LogReadable;
+import com.sleepycat.je.log.LogUtils;
+import com.sleepycat.je.log.LoggableObject;
+import de.ovgu.cide.jakutil.*;
+public class Tracer implements LoggableObject, LogReadable {
+public static final String INFO_FILES = "je.info";
+private Timestamp time;
+private String msg;
+public Tracer(String msg) {
+this.time = getCurrentTimestamp();
+this.msg = msg;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+Tracer() {
+}
+//#endif
+public static void trace(Level logLevel, EnvironmentImpl envImpl, String msg) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+envImpl.getLogger().log(logLevel, msg);
+//#endif
+}
+public static Level parseLevel(EnvironmentImpl envImpl, ConfigParam configParam) throws DatabaseException {
+Level level = null;
+try {
+String levelVal = envImpl.getConfigManager().get(configParam);
+level = Level.parse(levelVal);
+} catch (IllegalArgumentException e) {
+throw new DatabaseException("Problem parsing parameter " + configParam.getName() + ": " + e.getMessage(), e);
+}
+return level;
+}
+private Timestamp getCurrentTimestamp() {
+Calendar cal = Calendar.getInstance();
+return new Timestamp(cal.getTime().getTime());
+}
+public static String getStackTrace(Throwable t) {
+StringWriter s = new StringWriter();
+t.printStackTrace(new PrintWriter(s));
+String stackTrace = s.toString();
+stackTrace = stackTrace.replaceAll("<", "&lt;");
+stackTrace = stackTrace.replaceAll(">", "&gt;");
+return stackTrace;
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+public String getMessage() {
+return msg;
+}
+public static void trace(EnvironmentImpl envImpl, String sourceClass, String sourceMethod, String msg, Throwable t) {
+envImpl.getLogger().logp(Level.SEVERE, sourceClass, sourceMethod, msg + "\n" + Tracer.getStackTrace(t));
+}
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+public String getMessage() {
+return msg;
+}
+//#endif
+public LogEntryType getLogType() {
+return LogEntryType.LOG_TRACE;
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+public boolean marshallOutsideWriteLatch() {
+return true;
+}
+public boolean countAsObsoleteWhenLogged() {
+return false;
+}
+public void postLogWork(long justLoggedLsn) {
+}
+//#endif
+public int getLogSize() {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-7 | BerkeleyDB-FH-Java_Base
+return LogUtils.getTimestampLogSize() + LogUtils.getStringLogSize(msg);
+//#elif BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+return (LogUtils.getTimestampLogSize() + LogUtils.getStringLogSize(msg));
+//#endif
+}
+public void writeToLog(ByteBuffer logBuffer) {
+LogUtils.writeTimestamp(logBuffer, time);
+LogUtils.writeString(logBuffer, msg);
+}
+public void readFromLog(ByteBuffer itemBuffer, byte entryTypeVersion) {
+time = LogUtils.readTimestamp(itemBuffer);
+msg = LogUtils.readString(itemBuffer);
+}
+public void dumpLog(StringBuffer sb, boolean verbose) {
+sb.append("<Dbg time=\"");
+sb.append(time);
+sb.append("\">");
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+sb.append("<msg val=\"");
+//#endif
+sb.append(msg);
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+sb.append("\"/>");
+//#endif
+sb.append("</Dbg>");
+}
+public boolean logEntryIsTransactional() {
+return false;
+}
+public long getTransactionId() {
+return 0;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-7 | BerkeleyDB-FH-Java_Base
+public void postLogWork(long justLoggedLsn) {
+//#elif BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+public String toString() {
+return (time + "/" + msg);
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-7 | BerkeleyDB-FH-Java_Base
+public boolean marshallOutsideWriteLatch() {
+return false;
+//#elif BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+public int hashCode() {
+return toString().hashCode();
+//#endif
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+public boolean equals(Object obj) {
+if (this == obj) {
+return true;
+}
+if (!(obj instanceof Tracer)) {
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-7 | BerkeleyDB-FH-Java_Base
+public boolean countAsObsoleteWhenLogged() {
+//#endif
+return false;
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+return (toString().equals(obj.toString()));
+//#endif
+}
+//#if BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+public static void trace(EnvironmentImpl envImpl, String sourceClass, String sourceMethod, String msg, Throwable t) {
+envImpl.getLogger().logp(Level.SEVERE, sourceClass, sourceMethod, msg + "\n" + Tracer.getStackTrace(t));
+}
+}
+//#elif BerkeleyDB-FH-4 | BerkeleyDB-FH-6
+}
+//#endif
+//#endif

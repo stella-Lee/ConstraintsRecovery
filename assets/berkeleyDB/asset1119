@@ -1,0 +1,39 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/features/DeleteOp/com/sleepycat/je/cleaner/FileSelector.java
+*/
+//#if BerkeleyDB-FH-1
+package com.sleepycat.je.cleaner;
+class FileSelector {
+private Set pendingDBs;
+synchronized boolean addPendingDB(DatabaseId dbId) {
+boolean added = pendingDBs.add(dbId);
+anyPendingDuringCheckpoint = true;
+return added;
+}
+synchronized DatabaseId[] getPendingDBs() {
+if (pendingDBs.size() > 0) {
+DatabaseId[] dbs = new DatabaseId[pendingDBs.size()];
+pendingDBs.toArray(dbs);
+return dbs;
+} else {
+return null;
+}
+}
+synchronized void removePendingDB(DatabaseId dbId) {
+pendingDBs.remove(dbId);
+updateProcessedFiles();
+}
+protected void hook163() {
+pendingDBs = new HashSet();
+original();
+}
+protected void hook164() {
+anyPendingDuringCheckpoint |= !pendingDBs.isEmpty();
+original();
+}
+protected boolean hook165(boolean b) {
+b &= pendingDBs.isEmpty();
+return original(b);
+}
+}
+//#endif

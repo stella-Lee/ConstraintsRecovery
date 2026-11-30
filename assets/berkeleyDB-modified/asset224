@@ -1,0 +1,37 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/bind/tuple/LongBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/bind/tuple/LongBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/bind/tuple/LongBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/bind/tuple/LongBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/bind/tuple/LongBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/bind/tuple/LongBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/bind/tuple/LongBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/bind/tuple/LongBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/bind/tuple/LongBinding.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.bind.tuple;
+import com.sleepycat.je.DatabaseEntry;
+import de.ovgu.cide.jakutil.*;
+public class LongBinding extends TupleBinding {
+private static final int LONG_SIZE = 8;
+public Object entryToObject(TupleInput input) {
+return new Long(input.readLong());
+}
+public void objectToEntry(Object object, TupleOutput output) {
+output.writeLong(((Number) object).longValue());
+}
+protected TupleOutput getTupleOutput(Object object) {
+return sizedOutput();
+}
+public static long entryToLong(DatabaseEntry entry) {
+return entryToInput(entry).readLong();
+}
+public static void longToEntry(long val, DatabaseEntry entry) {
+outputToEntry(sizedOutput().writeLong(val), entry);
+}
+private static TupleOutput sizedOutput() {
+return new TupleOutput(new byte[LONG_SIZE]);
+}
+}
+//#endif

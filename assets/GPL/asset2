@@ -1,0 +1,428 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPL/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPLRoberto01/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPLRoberto02/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test2/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test3/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test5/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test6/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test7/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test9/src/main/java/GPL/Vertex.java
+*/
+//#if GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9
+package GPL;
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3 | GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9
+import java.util.Iterator;
+//#endif
+import java.util.LinkedList;
+//#if GPL-FH-Java_Test5
+import java.util.Iterator;
+import java.lang.Integer;
+import java.util.Collections;
+import java.util.Comparator;
+public class Vertex {
+public LinkedList adjacentNeighbors;
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_Test3
+import java.lang.Integer;
+import java.util.Collections;
+import java.util.Comparator;
+public class Vertex {
+public LinkedList neighbors;
+//#elif GPL-FH-Java_Test2
+import java.util.Iterator;
+import java.util.Collections;
+import java.util.Comparator;
+import java.lang.Integer;
+public class Vertex {
+public LinkedList neighbors;
+//#elif GPL-FH-Java_GPLRoberto01
+import java.util.Iterator;
+public class Vertex {
+public LinkedList neighbors;
+//#elif GPL-FH-Java_Test6
+public class Vertex implements EdgeIfc, NeighborIfc {
+public LinkedList adjacentVertices;
+//#elif GPL-FH-Java_Test9
+import java.lang.Integer;
+import java.util.Collections;
+import java.util.Comparator;
+public class Vertex implements EdgeIfc, NeighborIfc {
+public LinkedList adjacentVertices;
+//#elif GPL-FH-Java_GPLRoberto02
+import java.util.Iterator;
+import java.lang.Integer;
+public class Vertex {
+public LinkedList adjacentNeighbors;
+//#elif GPL-FH-Java_Test7
+import java.util.Collections;
+import java.util.Comparator;
+import java.lang.Integer;
+public class Vertex implements EdgeIfc, NeighborIfc {
+public LinkedList adjacentVertices;
+//#endif
+public String name;
+public int VertexNumber;
+//#if GPL-FH-Java_GPL
+public int componentNumber;
+public int VertexCycle;
+public int VertexColor;
+public Vertex representative;
+public LinkedList members;
+//#elif GPL-FH-Java_GPLRoberto02
+public int componentNumber;
+public int VertexCycle;
+public int VertexColor;
+//#elif GPL-FH-Java_Test2 | GPL-FH-Java_Test7
+public int finishTime;
+public int strongComponentNumber;
+public int VertexCycle;
+public int VertexColor;
+//#elif GPL-FH-Java_Test3 | GPL-FH-Java_Test9
+public int componentNumber;
+public int VertexCycle;
+public int VertexColor;
+public String pred;
+public int key;
+//#elif GPL-FH-Java_Test5
+public int componentNumber;
+public String pred;
+public int key;
+//#endif
+public boolean visited;
+//#if GPL-FH-Java_Test9
+public LinkedList weightsList;
+//#endif
+public Vertex() {
+VertexConstructor();
+}
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+public String getName() {
+return name;
+}
+//#endif
+public void VertexConstructor() {
+name = null;
+//#if GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test5
+adjacentNeighbors = new LinkedList();
+//#elif GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9
+adjacentVertices = new LinkedList();
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3
+neighbors = new LinkedList();
+//#endif
+visited = false;
+//#if GPL-FH-Java_Test9
+weightsList = new LinkedList();
+//#endif
+}
+public Vertex assignName(String name) {
+this.name = name;
+return (Vertex) this;
+}
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+public String getName() {
+return this.name;
+}
+public LinkedList getNeighborsObj() {
+return neighbors;
+}
+//#elif GPL-FH-Java_Test6 | GPL-FH-Java_Test7
+public String getName() {
+return name;
+}
+public void addAdjacent(Vertex n) {
+adjacentVertices.add(n);
+}
+public void adjustAdorns(Vertex the_vertex, int index) {
+}
+//#elif GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+public void addNeighbor(Neighbor n) {
+neighbors.add(n);
+}
+//#elif GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test5
+public String getName() {
+return this.name;
+}
+public LinkedList getNeighborsObj() {
+return adjacentNeighbors;
+}
+//#endif
+public VertexIter getNeighbors() {
+return new VertexIter() {
+//#if GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9
+private Iterator iter = adjacentVertices.iterator();
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3
+private Iterator iter = neighbors.iterator();
+//#elif GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test5
+private Iterator iter = adjacentNeighbors.iterator();
+//#endif
+public Vertex next() {
+//#if GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test5
+return ((Neighbor) iter.next()).neighbor;
+//#elif GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9
+return (Vertex) iter.next();
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3
+return ((Neighbor) iter.next()).end;
+//#endif
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+public EdgeIter getEdges() {
+return new EdgeIter() {
+private Iterator iter = neighbors.iterator();
+public EdgeIfc next() {
+return ((EdgeIfc) ((Neighbor) iter.next()).edge);
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+//#endif
+public void display() {
+//#if GPL-FH-Java_Test9
+int s = weightsList.size();
+int i;
+System.out.print(" Weights : ");
+for (i = 0; i < s; i++) {
+System.out.print(((Integer) weightsList.get(i)).intValue() + ", ");
+}
+//#endif
+if (visited)
+//#if GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9
+System.out.print("  visited");
+//#elif GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6
+System.out.print("  visited ");
+//#endif
+else
+System.out.println(" !visited ");
+//#if GPL-FH-Java_Test5
+System.out.print(" Pred " + pred + " Key " + key + " ");
+System.out.print(" comp# " + componentNumber + " ");
+//#elif GPL-FH-Java_Test3 | GPL-FH-Java_Test9
+System.out.print(" Pred " + pred + " Key " + key + " ");
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" comp# " + componentNumber + " ");
+//#elif GPL-FH-Java_GPL
+if (representative == null)
+System.out.print("Rep null ");
+else
+System.out.print(" Rep " + representative.getName() + " ");
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" comp# " + componentNumber + " ");
+//#elif GPL-FH-Java_GPLRoberto02
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" comp# " + componentNumber + " ");
+//#elif GPL-FH-Java_Test2 | GPL-FH-Java_Test7
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" FinishTime -> " + finishTime + " SCCNo -> " + strongComponentNumber);
+//#endif
+System.out.print(" # " + VertexNumber + " ");
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+System.out.print(" Node " + getName() + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+System.out.print(v.getName() + ", ");
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_Test3
+System.out.print(" Node " + name + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+System.out.print(vxiter.next().getName() + ", ");
+//#elif GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test5
+System.out.print("Node " + name + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+System.out.print(vxiter.next().getName() + ", ");
+//#elif GPL-FH-Java_Test6 | GPL-FH-Java_Test7
+int s = adjacentVertices.size();
+int i;
+System.out.print("Vertex " + name + " connected to: ");
+for (i = 0; i < s; i++) System.out.print(((Vertex) adjacentVertices.get(i)).name + ", ");
+System.out.println();
+//#elif GPL-FH-Java_Test9
+s = adjacentVertices.size();
+System.out.print("Vertex " + name + " connected to: ");
+for (i = 0; i < s; i++) System.out.print(((Vertex) adjacentVertices.get(i)).name + ", ");
+System.out.println();
+//#endif
+}
+//#if GPL-FH-Java_Test9
+public void addAdjacent(Vertex n) {
+adjacentVertices.add(n);
+//#elif GPL-FH-Java_Test6 | GPL-FH-Java_Test7
+public Vertex getStart() {
+return null;
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test5
+System.out.println();
+//#endif
+}
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+public void addNeighbor(Neighbor n) {
+neighbors.add(n);
+}
+public EdgeIter getEdges() {
+return new EdgeIter() {
+private Iterator iter = neighbors.iterator();
+public EdgeIfc next() {
+return ((EdgeIfc) ((Neighbor) iter.next()).edge);
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+//#elif GPL-FH-Java_Test9
+public void adjustAdorns(Vertex the_vertex, int index) {
+int the_weight = ((Integer) the_vertex.weightsList.get(index)).intValue();
+weightsList.add(new Integer(the_weight));
+}
+public LinkedList getNeighborsObj() {
+return adjacentVertices;
+}
+public EdgeIter getEdges() {
+return new EdgeIter() {
+private Iterator iter = adjacentVertices.iterator();
+public EdgeIfc next() {
+return (EdgeIfc) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+public String getName() {
+return this.name;
+}
+public Vertex getStart() {
+return null;
+}
+public Vertex getEnd() {
+return null;
+}
+public void setWeight(int weight) {
+}
+public int getWeight() {
+return 0;
+}
+public Vertex getOtherVertex(Vertex vertex) {
+return this;
+}
+public void adjustAdorns(EdgeIfc the_edge) {
+}
+//#elif GPL-FH-Java_Test6 | GPL-FH-Java_Test7
+public Vertex getEnd() {
+return null;
+}
+public void setWeight(int weight) {
+}
+public int getWeight() {
+return 0;
+}
+public Vertex getOtherVertex(Vertex vertex) {
+return this;
+}
+public void adjustAdorns(EdgeIfc the_edge) {
+}
+//#elif GPL-FH-Java_GPLRoberto02
+public void addEdge(Neighbor n) {
+adjacentNeighbors.add(n);
+}
+public void adjustAdorns(Neighbor sourceNeighbor) {
+}
+public EdgeIter getEdges() {
+return new EdgeIter() {
+private Iterator iter = adjacentNeighbors.iterator();
+public EdgeIfc next() {
+return (Neighbor) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+//#elif GPL-FH-Java_Test5
+public void addEdge(Neighbor n) {
+adjacentNeighbors.add(n);
+}
+public void adjustAdorns(Neighbor sourceNeighbor) {
+Neighbor targetNeighbor = (Neighbor) adjacentNeighbors.getLast();
+targetNeighbor.weight = sourceNeighbor.weight;
+}
+public EdgeIter getEdges() {
+return new EdgeIter() {
+private Iterator iter = adjacentNeighbors.iterator();
+public EdgeIfc next() {
+return (Neighbor) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+//#endif
+public void init_vertex(WorkSpace w) {
+visited = false;
+w.init_vertex((Vertex) this);
+}
+public void nodeSearch(WorkSpace w) {
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6
+int s, c;
+//#endif
+Vertex v;
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6
+Vertex header;
+//#endif
+w.preVisitAction((Vertex) this);
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6
+if (visited) {
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9
+if (visited)
+//#endif
+return;
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6
+}
+//#endif
+visited = true;
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6
+w.postVisitAction((Vertex) this);
+//#endif
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+v = vxiter.next();
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6
+if (!v.visited) {
+GlobalVarsWrapper.Queue.add(v);
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9
+w.checkNeighborAction((Vertex) this, v);
+v.nodeSearch(w);
+//#endif
+}
+//#if GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9
+w.postVisitAction((Vertex) this);
+//#endif
+}
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6
+while (GlobalVarsWrapper.Queue.size() != 0) {
+header = (Vertex) GlobalVarsWrapper.Queue.get(0);
+GlobalVarsWrapper.Queue.remove(0);
+header.nodeSearch(w);
+//#elif GPL-FH-Java_Test9
+public void addWeight(int weight) {
+weightsList.add(new Integer(weight));
+//#endif
+}
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test6
+}
+}
+//#elif GPL-FH-Java_Test5
+}
+public void addWeight(Vertex end, int theWeight) {
+Neighbor the_neighbor = (Neighbor) (end.adjacentNeighbors).removeLast();
+the_neighbor.weight = theWeight;
+(end.adjacentNeighbors).add(the_neighbor);
+}
+}
+//#elif GPL-FH-Java_Test9
+}
+//#endif
+//#endif

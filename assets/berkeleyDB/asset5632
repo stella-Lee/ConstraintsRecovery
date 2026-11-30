@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/com/sleepycat/je/latch/LatchException.java
+*/
+//#if BerkeleyDB-FH-1
+package com.sleepycat.je.latch;
+import com.sleepycat.je.DatabaseException;
+import de.ovgu.cide.jakutil.*;
+public class LatchException extends DatabaseException {
+public LatchException() {
+super();
+}
+public LatchException(String message) {
+super(message);
+}
+}
+//#endif

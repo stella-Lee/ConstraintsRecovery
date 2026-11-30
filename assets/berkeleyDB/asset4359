@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/features/Latches/com/sleepycat/je/recovery/RootFlusher.java
+*/
+//#if BerkeleyDB-FH-4
+package com.sleepycat.je.recovery;
+class RootFlusher {
+protected void hook599(ChildReference root, IN rootIN) throws DatabaseException {
+rootIN.latch(false);
+try {
+original(root, rootIN);
+} finally {
+rootIN.releaseLatch();
+}
+}
+}
+//#endif

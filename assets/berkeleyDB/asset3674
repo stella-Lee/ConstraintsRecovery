@@ -1,0 +1,53 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/Evictor/com/sleepycat/je/tree/BIN.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.tree;
+public class BIN {
+int getChildEvictionType() {
+Cleaner cleaner = getDatabase().getDbEnvironment().getCleaner();
+for (int i = 0; i < getNEntries(); i++) {
+Node node = getTarget(i);
+if (node != null) {
+if (node instanceof LN) {
+if (cleaner.isEvictable(this, i)) {
+return MAY_EVICT_LNS;
+}
+} else {
+return MAY_NOT_EVICT;
+}
+}
+}
+return MAY_EVICT_NODE;
+}
+public long evictLNs() throws DatabaseException {
+Cleaner cleaner = getDatabase().getDbEnvironment().getCleaner();
+long removed = 0;
+if (nCursors() == 0) {
+for (int i = 0; i < getNEntries(); i++) {
+removed += evictInternal(i, cleaner);
+}
+this.hook601(removed);
+}
+return removed;
+}
+public void evictLN(int index) throws DatabaseException {
+Cleaner cleaner = getDatabase().getDbEnvironment().getCleaner();
+long removed = evictInternal(index, cleaner);
+this.hook602(removed);
+}
+private long evictInternal(int index, Cleaner cleaner) throws DatabaseException {
+Node n = getTarget(index);
+if (n instanceof LN && cleaner.isEvictable(this, index)) {
+setTarget(index, null);
+return n.getMemorySizeIncludedByParent();
+} else {
+return 0;
+}
+}
+protected void hook601(long removed) throws DatabaseException {
+}
+protected void hook602(long removed) throws DatabaseException {
+}
+}
+//#endif

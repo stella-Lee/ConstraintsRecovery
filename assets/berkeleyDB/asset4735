@@ -1,0 +1,15 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/CPBytes/com/sleepycat/je/CheckpointConfig.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je;
+public class CheckpointConfig {
+private int kbytes = 0;
+public void setKBytes(int kbytes) {
+this.kbytes = kbytes;
+}
+public int getKBytes() {
+return kbytes;
+}
+}
+//#endif

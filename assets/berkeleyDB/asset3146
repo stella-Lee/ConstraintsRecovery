@@ -1,0 +1,33 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/Evictor/com/sleepycat/je/tree/IN.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.tree;
+public class IN {
+public static final int MAY_NOT_EVICT = 0;
+public static final int MAY_EVICT_LNS = 1;
+public static final int MAY_EVICT_NODE = 2;
+public boolean isEvictable() {
+if (isEvictionProhibited()) {
+return false;
+}
+if (hasNonLNChildren()) {
+return false;
+}
+return true;
+}
+public int getEvictionType() {
+if (isEvictionProhibited()) {
+return MAY_NOT_EVICT;
+} else {
+return getChildEvictionType();
+}
+}
+boolean isEvictionProhibited() {
+return isDbRoot();
+}
+int getChildEvictionType() {
+return hasResidentChildren() ? MAY_NOT_EVICT : MAY_EVICT_NODE;
+}
+}
+//#endif

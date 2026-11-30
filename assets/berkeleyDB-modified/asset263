@@ -1,0 +1,100 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/LockStats.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/LockStats.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/LockStats.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/LockStats.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/LockStats.java
+*/
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+package com.sleepycat.je;
+import java.io.Serializable;
+import de.ovgu.cide.jakutil.*;
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+import com.sleepycat.je.latch.LatchStats;
+//#endif
+public class LockStats implements Serializable {
+private int nTotalLocks;
+private int nReadLocks;
+private int nWriteLocks;
+private int nWaiters;
+private int nOwners;
+private long nRequests;
+private long nWaits;
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+private LatchStats lockTableLatchStats;
+//#endif
+public int getNOwners() {
+return nOwners;
+}
+public int getNReadLocks() {
+return nReadLocks;
+}
+public int getNTotalLocks() {
+return nTotalLocks;
+}
+public int getNWaiters() {
+return nWaiters;
+}
+public int getNWriteLocks() {
+return nWriteLocks;
+}
+public long getNRequests() {
+return nRequests;
+}
+public long getNWaits() {
+return nWaits;
+}
+public void setNOwners(int val) {
+nOwners = val;
+}
+public void setNReadLocks(int val) {
+nReadLocks = val;
+}
+public void accumulateNTotalLocks(int val) {
+nTotalLocks += val;
+}
+public void setNWaiters(int val) {
+nWaiters = val;
+}
+public void setNWriteLocks(int val) {
+nWriteLocks = val;
+}
+public void setNRequests(long requests) {
+this.nRequests = requests;
+}
+public void setNWaits(long waits) {
+this.nWaits = waits;
+}
+public String toString() {
+StringBuffer sb = new StringBuffer();
+sb.append("nTotalLocks=").append(nTotalLocks).append('\n');
+sb.append("nReadLocks=").append(nReadLocks).append('\n');
+sb.append("nWriteLocks=").append(nWriteLocks).append('\n');
+sb.append("nWaiters=").append(nWaiters).append('\n');
+sb.append("nOwners=").append(nOwners).append('\n');
+sb.append("nRequests=").append(nRequests).append('\n');
+sb.append("nWaits=").append(nWaits).append('\n');
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+sb.append("lockTableLatch:\n").append(lockTableLatchStats);
+//#endif
+return sb.toString();
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+public void accumulateLockTableLatchStats(LatchStats latchStats) {
+if (lockTableLatchStats == null) {
+lockTableLatchStats = latchStats;
+return;
+//#endif
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+lockTableLatchStats.nAcquiresNoWaiters += latchStats.nAcquiresNoWaiters;
+lockTableLatchStats.nAcquiresSelfOwned += latchStats.nAcquiresSelfOwned;
+lockTableLatchStats.nAcquiresUpgrade += latchStats.nAcquiresUpgrade;
+lockTableLatchStats.nAcquiresWithContention += latchStats.nAcquiresWithContention;
+lockTableLatchStats.nAcquireNoWaitSuccessful += latchStats.nAcquireNoWaitSuccessful;
+lockTableLatchStats.nAcquireNoWaitUnsuccessful += latchStats.nAcquireNoWaitUnsuccessful;
+lockTableLatchStats.nAcquireSharedSuccessful += latchStats.nAcquireSharedSuccessful;
+}
+}
+//#endif
+//#endif

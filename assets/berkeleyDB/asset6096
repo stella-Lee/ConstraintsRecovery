@@ -1,0 +1,73 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/com/sleepycat/je/latch/Java5SharedLatchImpl.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je.latch;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import de.ovgu.cide.jakutil.*;
+class Java5SharedLatchImpl extends ReentrantReadWriteLock implements SharedLatch {
+private String name;
+private boolean noteLatch;
+Java5SharedLatchImpl() {
+super(EnvironmentImpl.getFairLatches());
+}
+public void setName(String name) {
+this.name = name;
+}
+public void setNoteLatch(boolean noteLatch) {
+this.noteLatch = noteLatch;
+}
+public void acquireExclusive() throws DatabaseException {
+try {
+if (isWriteLockedByCurrentThread()) {
+throw new LatchException(name + " already held");
+}
+writeLock().lock();
+assert (noteLatch ? noteLatch() : true);
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+}
+public boolean acquireExclusiveNoWait() throws DatabaseException {
+try {
+if (isWriteLockedByCurrentThread()) {
+throw new LatchException(name + " already held");
+}
+boolean ret = writeLock().tryLock();
+assert (noteLatch ? noteLatch() : true);
+return ret;
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+}
+public void acquireShared() throws DatabaseException {
+try {
+readLock().lock();
+assert (noteLatch ? noteLatch() : true);
+} finally {
+assert EnvironmentImpl.maybeForceYield();
+}
+}
+public void release() throws LatchNotHeldException {
+try {
+if (isWriteLockedByCurrentThread()) {
+writeLock().unlock();
+return;
+}
+readLock().unlock();
+} catch (IllegalMonitorStateException IMSE) {
+return;
+} finally {
+assert (noteLatch ? unNoteLatch() : true);
+}
+}
+private boolean noteLatch() throws LatchException {
+return LatchSupport.latchTable.noteLatch(this);
+}
+private boolean unNoteLatch() {
+return LatchSupport.latchTable.unNoteLatch(this, name);
+}
+}
+//#endif

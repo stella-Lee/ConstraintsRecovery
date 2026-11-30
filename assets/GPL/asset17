@@ -1,0 +1,23 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test2/src/main/java/GPL/FinishTimeWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test7/src/main/java/GPL/FinishTimeWorkSpace.java
+*/
+//#if GPL-FH-Java_Test2 | GPL-FH-Java_Test7
+package GPL;
+import java.util.LinkedList;
+import java.util.Collections;
+import java.util.Comparator;
+public class FinishTimeWorkSpace extends WorkSpace {
+int FinishCounter;
+public FinishTimeWorkSpace() {
+FinishCounter = 1;
+}
+public void preVisitAction(Vertex v) {
+if (v.visited != true)
+FinishCounter++;
+}
+public void postVisitAction(Vertex v) {
+v.finishTime = FinishCounter++;
+}
+}
+//#endif

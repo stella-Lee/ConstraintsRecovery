@@ -1,0 +1,25 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/RenameOp/com/sleepycat/je/Environment.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je;
+public class Environment {
+public void renameDatabase(Transaction txn, String databaseName, String newName) throws DatabaseException {
+DatabaseUtil.checkForNullParam(databaseName, "databaseName");
+DatabaseUtil.checkForNullParam(newName, "newName");
+checkHandleIsValid();
+checkEnv();
+Locker locker = null;
+boolean operationOk = false;
+try {
+locker = LockerFactory.getWritableLocker(this, txn, environmentImpl.isTransactional(), true, null);
+environmentImpl.dbRename(locker, databaseName, newName);
+operationOk = true;
+} finally {
+if (locker != null) {
+locker.operationEnd(operationOk);
+}
+}
+}
+}
+//#endif

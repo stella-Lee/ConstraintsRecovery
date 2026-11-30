@@ -1,0 +1,44 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/txn/BuddyLocker.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/txn/BuddyLocker.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/txn/BuddyLocker.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/txn/BuddyLocker.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/txn/BuddyLocker.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/txn/BuddyLocker.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/txn/BuddyLocker.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/txn/BuddyLocker.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/je/txn/BuddyLocker.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.txn;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import de.ovgu.cide.jakutil.*;
+public class BuddyLocker extends BasicLocker {
+private Locker buddy;
+public BuddyLocker(EnvironmentImpl env, Locker buddy) throws DatabaseException {
+super(env);
+this.buddy = buddy;
+}
+Locker getBuddy() {
+return buddy;
+}
+public Txn getTxnLocker() {
+return buddy.getTxnLocker();
+}
+public Locker newNonTxnLocker() throws DatabaseException {
+return new BuddyLocker(envImpl, buddy.newNonTxnLocker());
+}
+public void releaseNonTxnLocks() throws DatabaseException {
+super.releaseNonTxnLocks();
+buddy.releaseNonTxnLocks();
+}
+public boolean sharesLocksWith(Locker other) {
+if (super.sharesLocksWith(other)) {
+return true;
+} else {
+return buddy == other;
+}
+}
+}
+//#endif

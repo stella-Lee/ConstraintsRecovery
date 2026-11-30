@@ -1,0 +1,11 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/features/base/com/sleepycat/je/tree/WithRootLatched.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je.tree;
+import com.sleepycat.je.DatabaseException;
+import de.ovgu.cide.jakutil.*;
+public interface WithRootLatched {
+public IN doWork(ChildReference root) throws DatabaseException;
+}
+//#endif

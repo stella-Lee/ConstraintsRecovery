@@ -1,0 +1,13 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/base/com/sleepycat/je/dbi/RangeRestartException.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je.dbi;
+import com.sleepycat.je.DatabaseException;
+import de.ovgu.cide.jakutil.*;
+public class RangeRestartException extends DatabaseException {
+public RangeRestartException() {
+super();
+}
+}
+//#endif

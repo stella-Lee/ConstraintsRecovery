@@ -1,0 +1,54 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Statistics/com/sleepycat/je/SequenceStats.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je;
+import de.ovgu.cide.jakutil.*;
+public class SequenceStats {
+private int nGets;
+private int nCachedGets;
+private long current;
+private long value;
+private long lastValue;
+private long min;
+private long max;
+private int cacheSize;
+SequenceStats(int nGets, int nCachedGets, long current, long value, long lastValue, long min, long max, int cacheSize) {
+this.nGets = nGets;
+this.nCachedGets = nCachedGets;
+this.current = current;
+this.value = value;
+this.lastValue = lastValue;
+this.min = min;
+this.max = max;
+this.cacheSize = cacheSize;
+}
+public int getNGets() {
+return nGets;
+}
+public int getNCachedGets() {
+return nCachedGets;
+}
+public long getCurrent() {
+return current;
+}
+public long getValue() {
+return value;
+}
+public long getLastValue() {
+return lastValue;
+}
+public long getMin() {
+return min;
+}
+public long getMax() {
+return max;
+}
+public int getCacheSize() {
+return cacheSize;
+}
+public String toString() {
+return "nGets=" + nGets + "\nnCachedGets=" + nCachedGets + "\ncurrent=" + current + "\nvalue=" + value + "\nlastValue=" + lastValue + "\nmin=" + min + "\nmax=" + max + "\ncacheSize=" + cacheSize;
+}
+}
+//#endif

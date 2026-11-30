@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/base/com/sleepycat/je/tree/InconsistentNodeException.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.tree;
+import com.sleepycat.je.DatabaseException;
+import de.ovgu.cide.jakutil.*;
+public class InconsistentNodeException extends DatabaseException {
+public InconsistentNodeException() {
+super();
+}
+public InconsistentNodeException(String message) {
+super(message);
+}
+}
+//#endif

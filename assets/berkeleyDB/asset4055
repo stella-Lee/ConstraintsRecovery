@@ -1,0 +1,15 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/Derivative_LoggingFinest_CPBytes/com/sleepycat/je/recovery/Checkpointer.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je.recovery;
+public class Checkpointer {
+@MethodObject
+static class Checkpointer_isRunnable {
+protected void hook517() throws DatabaseException {
+sb.append("size interval=").append(useBytesInterval);
+original();
+}
+}
+}
+//#endif

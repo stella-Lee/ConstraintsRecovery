@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/com/sleepycat/bind/EntryBinding.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.bind;
+import com.sleepycat.je.DatabaseEntry;
+import de.ovgu.cide.jakutil.*;
+public interface EntryBinding {
+Object entryToObject(DatabaseEntry entry);
+void objectToEntry(Object object, DatabaseEntry entry);
+}
+//#endif

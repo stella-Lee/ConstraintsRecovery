@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/features/Derivative_LoggingDbLogHandler_LoggingBase/com/sleepycat/je/recovery/RecoveryManager.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je.recovery;
+public class RecoveryManager {
+protected void hook556() throws DatabaseException, IOException {
+env.enableDebugLoggingToDbLog();
+original();
+}
+private void findEndOfLog(boolean readOnly) throws IOException, DatabaseException {
+original(readOnly);
+env.enableDebugLoggingToDbLog();
+}
+}
+//#endif

@@ -1,0 +1,2262 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/tree/Tree.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/tree/Tree.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/tree/Tree.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/tree/Tree.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/tree/Tree.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/tree/Tree.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/tree/Tree.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/tree/Tree.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/je/tree/Tree.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.tree;
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ListIterator;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.cleaner.UtilizationTracker;
+import com.sleepycat.je.config.EnvironmentParams;
+import com.sleepycat.je.dbi.CursorImpl;
+import com.sleepycat.je.dbi.DatabaseImpl;
+import com.sleepycat.je.dbi.DbConfigManager;
+import com.sleepycat.je.dbi.DbTree;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import com.sleepycat.je.dbi.INList;
+import com.sleepycat.je.log.LogManager;
+import com.sleepycat.je.log.LogReadable;
+import com.sleepycat.je.log.LogUtils;
+import com.sleepycat.je.log.LogWritable;
+import com.sleepycat.je.recovery.RecoveryManager;
+import com.sleepycat.je.txn.BasicLocker;
+import com.sleepycat.je.txn.LockGrantType;
+import com.sleepycat.je.txn.LockResult;
+import com.sleepycat.je.txn.LockType;
+import com.sleepycat.je.txn.Locker;
+import com.sleepycat.je.txn.WriteLockInfo;
+import com.sleepycat.je.utilint.DbLsn;
+import com.sleepycat.je.utilint.TestHook;
+import com.sleepycat.je.utilint.TestHookExecute;
+import com.sleepycat.je.utilint.Tracer;
+import de.ovgu.cide.jakutil.*;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+import com.sleepycat.je.latch.LatchSupport;
+import com.sleepycat.je.latch.SharedLatch;
+//#endif
+public final class Tree implements LogWritable, LogReadable {
+private static final String TRACE_ROOT_SPLIT = "RootSplit:";
+private static final String TRACE_DUP_ROOT_SPLIT = "DupRootSplit:";
+private static final String TRACE_MUTATE = "Mut:";
+private static final String TRACE_INSERT = "Ins:";
+private static final String TRACE_INSERT_DUPLICATE = "InsD:";
+private DatabaseImpl database;
+private ChildReference root;
+private int maxMainTreeEntriesPerNode;
+private int maxDupTreeEntriesPerNode;
+private boolean purgeRoot;
+private TreeStats treeStats;
+private ThreadLocal treeStatsAccumulatorTL = new ThreadLocal();
+private static SplitRequiredException splitRequiredException = new SplitRequiredException();
+private TestHook waitHook;
+private TestHook searchHook;
+private TestHook ckptHook;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+private SharedLatch rootLatch;
+//#endif
+public Tree(DatabaseImpl database) throws DatabaseException {
+init(database);
+setDatabase(database);
+}
+public Tree() throws DatabaseException {
+init(null);
+maxMainTreeEntriesPerNode = 0;
+maxDupTreeEntriesPerNode = 0;
+}
+private void init(DatabaseImpl database) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+rootLatch = LatchSupport.makeSharedLatch("RootLatch", (database != null) ? database.getDbEnvironment() : null);
+//#endif
+treeStats = new TreeStats();
+this.root = null;
+this.database = database;
+}
+public void setDatabase(DatabaseImpl database) throws DatabaseException {
+this.database = database;
+maxMainTreeEntriesPerNode = database.getNodeMaxEntries();
+maxDupTreeEntriesPerNode = database.getNodeMaxDupTreeEntries();
+DbConfigManager configManager = database.getDbEnvironment().getConfigManager();
+purgeRoot = configManager.getBoolean(EnvironmentParams.COMPRESSOR_PURGE_ROOT);
+}
+public DatabaseImpl getDatabase() {
+return database;
+}
+public void setRoot(ChildReference newRoot, boolean notLatched) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert (notLatched || rootLatch.isWriteLockedByCurrentThread());
+//#endif
+root = newRoot;
+}
+public ChildReference makeRootChildReference(Node target, byte[] key, long lsn) {
+return new RootChildReference(target, key, lsn);
+}
+private ChildReference makeRootChildReference() {
+return new RootChildReference();
+}
+public long getRootLsn() {
+if (root == null) {
+return DbLsn.NULL_LSN;
+} else {
+return root.getLsn();
+}
+}
+TreeStats getTreeStats() {
+return treeStats;
+}
+private TreeWalkerStatsAccumulator getTreeStatsAccumulator() {
+if (EnvironmentImpl.getThreadLocalReferenceCount() > 0) {
+return (TreeWalkerStatsAccumulator) treeStatsAccumulatorTL.get();
+} else {
+return null;
+}
+}
+public void setTreeStatsAccumulator(TreeWalkerStatsAccumulator tSA) {
+treeStatsAccumulatorTL.set(tSA);
+}
+public IN withRootLatchedExclusive(WithRootLatched wrl) throws DatabaseException {
+{
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+rootLatch.acquireExclusive();
+//#endif
+return wrl.doWork(root);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+rootLatch.release();
+//#endif
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+public IN withRootLatchedShared(WithRootLatched wrl) throws DatabaseException {
+{
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+rootLatch.acquireShared();
+//#endif
+return wrl.doWork(root);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+rootLatch.release();
+//#endif
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+public void delete(byte[] idKey, UtilizationTracker tracker) throws DatabaseException, NodeNotEmptyException, CursorsExistException {
+{
+IN subtreeRootIN = null;
+ArrayList nodeLadder = new ArrayList();
+IN rootIN = null;
+boolean rootNeedsUpdating = false;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+rootLatch.acquireExclusive();
+try {
+//#endif
+if (root == null) {
+return;
+}
+rootIN = (IN) root.fetchTarget(database, null);
+rootIN.latch(false);
+searchDeletableSubTree(rootIN, idKey, nodeLadder);
+if (nodeLadder.size() == 0) {
+if (purgeRoot) {
+subtreeRootIN = logTreeRemoval(rootIN, tracker);
+if (subtreeRootIN != null) {
+rootNeedsUpdating = true;
+}
+}
+} else {
+SplitInfo detachPoint = (SplitInfo) nodeLadder.get(nodeLadder.size() - 1);
+boolean deleteOk = detachPoint.parent.deleteEntry(detachPoint.index, true);
+assert deleteOk;
+rootNeedsUpdating = cascadeUpdates(nodeLadder, null, -1);
+subtreeRootIN = detachPoint.child;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+releaseNodeLadderLatches(nodeLadder);
+if (rootIN != null) {
+rootIN.releaseLatch();
+}
+rootLatch.release();
+}
+//#endif
+if (subtreeRootIN != null) {
+EnvironmentImpl envImpl = database.getDbEnvironment();
+if (rootNeedsUpdating) {
+DbTree dbTree = envImpl.getDbMapTree();
+dbTree.modifyDbRoot(database);
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+RecoveryManager.traceRootDeletion(Level.FINE, database);
+//#endif
+}
+INList inList = envImpl.getInMemoryINs();
+accountForSubtreeRemoval(inList, subtreeRootIN, tracker);
+}
+}
+}
+private IN logTreeRemoval(IN rootIN, UtilizationTracker tracker) throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert rootLatch.isWriteLockedByCurrentThread();
+//#endif
+IN detachedRootIN = null;
+if ((rootIN.getNEntries() <= 1) && (rootIN.validateSubtreeBeforeDelete(0))) {
+root = null;
+EnvironmentImpl envImpl = database.getDbEnvironment();
+LogManager logManager = envImpl.getLogManager();
+logManager.log(new INDeleteInfo(rootIN.getNodeId(), rootIN.getIdentifierKey(), database.getId()));
+detachedRootIN = rootIN;
+}
+return detachedRootIN;
+}
+private boolean cascadeUpdates(ArrayList nodeLadder, BIN binRoot, int index) throws DatabaseException {
+ListIterator iter = nodeLadder.listIterator(nodeLadder.size());
+EnvironmentImpl envImpl = database.getDbEnvironment();
+LogManager logManager = envImpl.getLogManager();
+long newLsn = DbLsn.NULL_LSN;
+SplitInfo info4 = null;
+while (iter.hasPrevious()) {
+info4 = (SplitInfo) iter.previous();
+if (newLsn != DbLsn.NULL_LSN) {
+info4.parent.updateEntry(info4.index, newLsn);
+}
+newLsn = info4.parent.log(logManager);
+}
+boolean rootNeedsUpdating = false;
+if (info4 != null) {
+if (info4.parent.isDbRoot()) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert rootLatch.isWriteLockedByCurrentThread();
+//#endif
+root.setLsn(newLsn);
+rootNeedsUpdating = true;
+} else if ((binRoot != null) && info4.parent.isRoot()) {
+binRoot.updateEntry(index, newLsn);
+} else {
+assert false;
+}
+}
+return rootNeedsUpdating;
+}
+public void deleteDup(byte[] idKey, byte[] mainKey, UtilizationTracker tracker) throws DatabaseException, NodeNotEmptyException, CursorsExistException {
+IN in = search(mainKey, SearchType.NORMAL, -1, null, false);
+IN deletedSubtreeRoot = null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+assert in.isLatchOwner();
+//#endif
+assert in instanceof BIN;
+assert in.getNEntries() > 0;
+int index = in.findEntry(mainKey, false, true);
+if (index >= 0) {
+deletedSubtreeRoot = deleteDupSubtree(idKey, (BIN) in, index);
+}
+deletedSubtreeRoot = deletedSubtreeRoot;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+in.releaseLatch();
+}
+deletedSubtreeRoot = deletedSubtreeRoot;
+//#endif
+if (deletedSubtreeRoot != null) {
+EnvironmentImpl envImpl = database.getDbEnvironment();
+accountForSubtreeRemoval(envImpl.getInMemoryINs(), deletedSubtreeRoot, tracker);
+}
+}
+private IN deleteDupSubtree(byte[] idKey, BIN bin, int index) throws DatabaseException, NodeNotEmptyException, CursorsExistException {
+EnvironmentImpl envImpl = database.getDbEnvironment();
+boolean dupCountLNLocked = false;
+DupCountLN dcl = null;
+BasicLocker locker = new BasicLocker(envImpl);
+DIN duplicateRoot = (DIN) bin.fetchTarget(index);
+duplicateRoot.latch(false);
+ArrayList nodeLadder = new ArrayList();
+IN subtreeRootIN = null;
+try {
+ChildReference dclRef = duplicateRoot.getDupCountLNRef();
+dcl = (DupCountLN) dclRef.fetchTarget(database, duplicateRoot);
+LockResult lockResult = locker.nonBlockingLock(dcl.getNodeId(), LockType.READ, database);
+if (lockResult.getLockGrant() == LockGrantType.DENIED) {
+throw CursorsExistException.CURSORS_EXIST;
+} else {
+dupCountLNLocked = true;
+}
+searchDeletableSubTree(duplicateRoot, idKey, nodeLadder);
+LogManager logManager = envImpl.getLogManager();
+if (nodeLadder.size() == 0) {
+if (bin.nCursors() == 0) {
+boolean deleteOk = bin.deleteEntry(index, true);
+assert deleteOk;
+logManager.log(new INDupDeleteInfo(duplicateRoot.getNodeId(), duplicateRoot.getMainTreeKey(), duplicateRoot.getDupTreeKey(), database.getId()));
+subtreeRootIN = duplicateRoot;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8
+if (bin.getNEntries() == 0) {
+database.getDbEnvironment().addToCompressorQueue(bin, null, false);
+}
+//#endif
+} else {
+throw CursorsExistException.CURSORS_EXIST;
+}
+} else {
+SplitInfo detachPoint = (SplitInfo) nodeLadder.get(nodeLadder.size() - 1);
+boolean deleteOk = detachPoint.parent.deleteEntry(detachPoint.index, true);
+assert deleteOk;
+cascadeUpdates(nodeLadder, bin, index);
+subtreeRootIN = detachPoint.child;
+}
+} finally {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+releaseNodeLadderLatches(nodeLadder);
+//#endif
+if (dupCountLNLocked) {
+locker.releaseLock(dcl.getNodeId());
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+if (duplicateRoot != null) {
+duplicateRoot.releaseLatch();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+return subtreeRootIN;
+}
+public IN getFirstNode() throws DatabaseException {
+return search(null, SearchType.LEFT, -1, null, true);
+}
+public IN getLastNode() throws DatabaseException {
+return search(null, SearchType.RIGHT, -1, null, true);
+}
+public DBIN getFirstNode(DIN dupRoot) throws DatabaseException {
+if (dupRoot == null) {
+throw new IllegalArgumentException("getFirstNode passed null root");
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert dupRoot.isLatchOwner();
+//#endif
+IN ret = searchSubTree(dupRoot, null, SearchType.LEFT, -1, null, true);
+return (DBIN) ret;
+}
+public DBIN getLastNode(DIN dupRoot) throws DatabaseException {
+if (dupRoot == null) {
+throw new IllegalArgumentException("getLastNode passed null root");
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert dupRoot.isLatchOwner();
+//#endif
+IN ret = searchSubTree(dupRoot, null, SearchType.RIGHT, -1, null, true);
+return (DBIN) ret;
+}
+public SearchResult getParentINForChildIN(IN child, boolean requireExactMatch, boolean updateGeneration) throws DatabaseException {
+return getParentINForChildIN(child, requireExactMatch, updateGeneration, -1, null);
+}
+public SearchResult getParentINForChildIN(IN child, boolean requireExactMatch, boolean updateGeneration, int targetLevel, List trackingList) throws DatabaseException {
+if (child == null) {
+throw new IllegalArgumentException("getParentNode passed null");
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert child.isLatchOwner();
+//#endif
+byte[] mainTreeKey = child.getMainTreeKey();
+byte[] dupTreeKey = child.getDupTreeKey();
+boolean isRoot = child.isRoot();
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+child.releaseLatch();
+//#endif
+return getParentINForChildIN(child.getNodeId(), child.containsDuplicates(), isRoot, mainTreeKey, dupTreeKey, requireExactMatch, updateGeneration, targetLevel, trackingList, true);
+}
+public SearchResult getParentINForChildIN(long targetNodeId, boolean targetContainsDuplicates, boolean targetIsRoot, byte[] targetMainTreeKey, byte[] targetDupTreeKey, boolean requireExactMatch, boolean updateGeneration, int targetLevel, List trackingList, boolean doFetch) throws DatabaseException {
+IN rootIN = getRootIN(updateGeneration);
+SearchResult result = new SearchResult();
+if (rootIN != null) {
+if (trackingList != null) {
+trackingList.add(new TrackingInfo(root.getLsn(), rootIN.getNodeId()));
+}
+IN potentialParent = rootIN;
+try {
+while (result.keepSearching) {
+assert TestHookExecute.doHookIfSet(searchHook);
+potentialParent.findParent(SearchType.NORMAL, targetNodeId, targetContainsDuplicates, targetIsRoot, targetMainTreeKey, targetDupTreeKey, result, requireExactMatch, updateGeneration, targetLevel, trackingList, doFetch);
+potentialParent = result.parent;
+}
+} catch (Exception e) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+potentialParent.releaseLatchIfOwner();
+//#endif
+throw new DatabaseException(e);
+}
+}
+return result;
+}
+public boolean getParentBINForChildLN(TreeLocation location, byte[] mainKey, byte[] dupKey, LN ln, boolean splitsAllowed, boolean findDeletedEntries, boolean searchDupTree, boolean updateGeneration) throws DatabaseException {
+{
+IN searchResult = null;
+try {
+if (splitsAllowed) {
+searchResult = searchSplitsAllowed(mainKey, -1, updateGeneration);
+} else {
+searchResult = search(mainKey, SearchType.NORMAL, -1, null, updateGeneration);
+}
+location.bin = (BIN) searchResult;
+} catch (Exception e) {
+StringBuffer msg = new StringBuffer();
+if (searchResult != null) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+searchResult.releaseLatchIfOwner();
+//#endif
+msg.append("searchResult=" + searchResult.getClass() + " nodeId=" + searchResult.getNodeId() + " nEntries=" + searchResult.getNEntries());
+}
+throw new DatabaseException(msg.toString(), e);
+}
+if (location.bin == null) {
+return false;
+}
+boolean exactSearch = false;
+boolean indicateIfExact = true;
+if (!findDeletedEntries) {
+exactSearch = true;
+indicateIfExact = false;
+}
+location.index = location.bin.findEntry(mainKey, indicateIfExact, exactSearch);
+boolean match = false;
+if (findDeletedEntries) {
+match = (location.index >= 0 && (location.index & IN.EXACT_MATCH) != 0);
+location.index &= ~IN.EXACT_MATCH;
+} else {
+match = (location.index >= 0);
+}
+if (match) {
+if (!location.bin.isEntryKnownDeleted(location.index)) {
+if (database.getSortedDuplicates()) {
+Node childNode = location.bin.fetchTarget(location.index);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+if (childNode == null) {
+} else if (ln.containsDuplicates()) {
+return searchDupTreeForDupCountLNParent(location, mainKey, childNode);
+} else {
+if (childNode.containsDuplicates()) {
+if (dupKey == null) {
+return searchDupTreeByNodeId(location, childNode, ln, searchDupTree, updateGeneration);
+} else {
+return searchDupTreeForDBIN(location, dupKey, (DIN) childNode, ln, findDeletedEntries, indicateIfExact, exactSearch, splitsAllowed, updateGeneration);
+}
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} catch (DatabaseException e) {
+location.bin.releaseLatchIfOwner();
+throw e;
+//#endif
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+location.childLsn = location.bin.getLsn(location.index);
+} else {
+location.lnKey = mainKey;
+}
+return match;
+}
+}
+private boolean searchDupTreeByNodeId(TreeLocation location, Node childNode, LN ln, boolean searchDupTree, boolean updateGeneration) throws DatabaseException {
+if (searchDupTree) {
+BIN oldBIN = location.bin;
+if (childNode.matchLNByNodeId(location, ln.getNodeId())) {
+location.index &= ~IN.EXACT_MATCH;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+if (oldBIN != null) {
+oldBIN.releaseLatch();
+}
+//#endif
+location.bin.latch(updateGeneration);
+return true;
+} else {
+return false;
+}
+} else {
+return false;
+}
+}
+private boolean searchDupTreeForDupCountLNParent(TreeLocation location, byte[] mainKey, Node childNode) throws DatabaseException {
+location.lnKey = mainKey;
+if (childNode instanceof DIN) {
+DIN dupRoot = (DIN) childNode;
+location.childLsn = dupRoot.getDupCountLNRef().getLsn();
+return true;
+} else {
+return false;
+}
+}
+private boolean searchDupTreeForDBIN(TreeLocation location, byte[] dupKey, DIN dupRoot, LN ln, boolean findDeletedEntries, boolean indicateIfExact, boolean exactSearch, boolean splitsAllowed, boolean updateGeneration) throws DatabaseException {
+{
+assert dupKey != null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+dupRoot.latch();
+try {
+//#endif
+if (maybeSplitDuplicateRoot(location.bin, location.index)) {
+dupRoot = (DIN) location.bin.fetchTarget(location.index);
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+location.bin.releaseLatch();
+//#endif
+location.lnKey = dupKey;
+if (splitsAllowed) {
+try {
+location.bin = (BIN) searchSubTreeSplitsAllowed(dupRoot, location.lnKey, ln.getNodeId(), updateGeneration);
+} catch (SplitRequiredException e) {
+throw new DatabaseException(e);
+}
+} else {
+location.bin = (BIN) searchSubTree(dupRoot, location.lnKey, SearchType.NORMAL, ln.getNodeId(), null, updateGeneration);
+}
+location.index = location.bin.findEntry(location.lnKey, indicateIfExact, exactSearch);
+boolean match;
+if (findDeletedEntries) {
+match = (location.index >= 0 && (location.index & IN.EXACT_MATCH) != 0);
+location.index &= ~IN.EXACT_MATCH;
+} else {
+match = (location.index >= 0);
+}
+if (match) {
+location.childLsn = location.bin.getLsn(location.index);
+return true;
+} else {
+return false;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} catch (DatabaseException e) {
+dupRoot.releaseLatchIfOwner();
+throw e;
+//#endif
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+public BIN getNextBin(BIN bin, boolean traverseWithinDupTree) throws DatabaseException {
+return getNextBinInternal(traverseWithinDupTree, bin, true);
+}
+public BIN getPrevBin(BIN bin, boolean traverseWithinDupTree) throws DatabaseException {
+return getNextBinInternal(traverseWithinDupTree, bin, false);
+}
+private BIN getNextBinInternal(boolean traverseWithinDupTree, BIN bin, boolean forward) throws DatabaseException {
+{
+byte[] idKey = null;
+if (bin.getNEntries() == 0) {
+idKey = bin.getIdentifierKey();
+} else if (forward) {
+idKey = bin.getKey(bin.getNEntries() - 1);
+} else {
+idKey = bin.getKey(0);
+}
+IN next = bin;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert LatchSupport.countLatchesHeld() == 1 : LatchSupport.latchesHeldToString();
+//#endif
+IN parent = null;
+IN nextIN = null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+while (true) {
+SearchResult result = null;
+if (!traverseWithinDupTree) {
+result = getParentINForChildIN(next, true, true);
+if (result.exactParentFound) {
+parent = result.parent;
+} else {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert (LatchSupport.countLatchesHeld() == 0) : LatchSupport.latchesHeldToString();
+//#endif
+return null;
+}
+} else {
+if (next.isRoot()) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+next.releaseLatch();
+//#endif
+return null;
+} else {
+result = getParentINForChildIN(next, true, true);
+if (result.exactParentFound) {
+parent = result.parent;
+} else {
+return null;
+}
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert (LatchSupport.countLatchesHeld() == 1) : LatchSupport.latchesHeldToString();
+//#endif
+int index = parent.findEntry(idKey, false, false);
+boolean moreEntriesThisBin = false;
+if (forward) {
+index++;
+if (index < parent.getNEntries()) {
+moreEntriesThisBin = true;
+}
+} else {
+if (index > 0) {
+moreEntriesThisBin = true;
+}
+index--;
+}
+if (moreEntriesThisBin) {
+nextIN = (IN) parent.fetchTarget(index);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+nextIN.latch();
+assert (LatchSupport.countLatchesHeld() == 2) : LatchSupport.latchesHeldToString();
+//#endif
+if (nextIN instanceof BIN) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+parent.releaseLatch();
+//#endif
+TreeWalkerStatsAccumulator treeStatsAccumulator = getTreeStatsAccumulator();
+if (treeStatsAccumulator != null) {
+nextIN.accumulateStats(treeStatsAccumulator);
+}
+return (BIN) nextIN;
+} else {
+IN ret = searchSubTree(nextIN, null, (forward ? SearchType.LEFT : SearchType.RIGHT), -1, null, true);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+parent.releaseLatch();
+assert LatchSupport.countLatchesHeld() == 1 : LatchSupport.latchesHeldToString();
+//#endif
+if (ret instanceof BIN) {
+return (BIN) ret;
+} else {
+throw new InconsistentNodeException("subtree did not have a BIN for leaf");
+}
+}
+}
+next = parent;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} catch (DatabaseException e) {
+next.releaseLatchIfOwner();
+if (parent != null) {
+parent.releaseLatchIfOwner();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+if (nextIN != null) {
+nextIN.releaseLatchIfOwner();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+throw e;
+}
+}
+}
+//#endif
+private void splitRoot() throws DatabaseException {
+EnvironmentImpl env = database.getDbEnvironment();
+LogManager logManager = env.getLogManager();
+INList inMemoryINs = env.getInMemoryINs();
+IN curRoot = null;
+curRoot = (IN) root.fetchTarget(database, null);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+curRoot.latch();
+//#endif
+long curRootLsn = 0;
+long logLsn = 0;
+IN newRoot = null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+byte[] rootIdKey = curRoot.getKey(0);
+newRoot = new IN(database, rootIdKey, maxMainTreeEntriesPerNode, curRoot.getLevel() + 1);
+newRoot.setIsRoot(true);
+curRoot.setIsRoot(false);
+try {
+curRootLsn = curRoot.logProvisional(logManager, newRoot);
+boolean insertOk = newRoot.insertEntry(new ChildReference(curRoot, rootIdKey, curRootLsn));
+assert insertOk;
+logLsn = newRoot.log(logManager);
+} catch (DatabaseException e) {
+curRoot.setIsRoot(true);
+throw e;
+}
+inMemoryINs.add(newRoot);
+root.setTarget(newRoot);
+root.setLsn(logLsn);
+curRoot.split(newRoot, 0, maxMainTreeEntriesPerNode);
+root.setLsn(newRoot.getLastFullVersion());
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+curRoot.releaseLatch();
+}
+//#endif
+treeStats.nRootSplits++;
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+traceSplitRoot(Level.FINE, TRACE_ROOT_SPLIT, newRoot, logLsn, curRoot, curRootLsn);
+//#endif
+}
+public IN search(byte[] key, SearchType searchType, long nid, BINBoundary binBoundary, boolean updateGeneration) throws DatabaseException {
+IN rootIN = getRootIN(true);
+if (rootIN != null) {
+return searchSubTree(rootIN, key, searchType, nid, binBoundary, updateGeneration);
+} else {
+return null;
+}
+}
+public IN searchSplitsAllowed(byte[] key, long nid, boolean updateGeneration) throws DatabaseException {
+return new Tree_searchSplitsAllowed(this, key, nid, updateGeneration).execute();
+}
+public IN searchSubTree(IN parent, byte[] key, SearchType searchType, long nid, BINBoundary binBoundary, boolean updateGeneration) throws DatabaseException {
+if (parent == null) {
+return null;
+}
+if ((searchType == SearchType.LEFT || searchType == SearchType.RIGHT) && key != null) {
+throw new IllegalArgumentException("searchSubTree passed key and left/right search");
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert parent.isLatchOwner();
+//#endif
+if (parent.getNodeId() == nid) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+parent.releaseLatch();
+//#endif
+return null;
+}
+if (binBoundary != null) {
+binBoundary.isLastBin = true;
+binBoundary.isFirstBin = true;
+}
+int index;
+IN child = null;
+TreeWalkerStatsAccumulator treeStatsAccumulator = getTreeStatsAccumulator();
+try {
+do {
+if (treeStatsAccumulator != null) {
+parent.accumulateStats(treeStatsAccumulator);
+}
+if (parent.getNEntries() == 0) {
+return parent;
+} else if (searchType == SearchType.NORMAL) {
+index = parent.findEntry(key, false, false);
+} else if (searchType == SearchType.LEFT) {
+index = 0;
+} else if (searchType == SearchType.RIGHT) {
+index = parent.getNEntries() - 1;
+} else {
+throw new IllegalArgumentException("Invalid value of searchType: " + searchType);
+}
+assert index >= 0;
+if (binBoundary != null) {
+if (index != parent.getNEntries() - 1) {
+binBoundary.isLastBin = false;
+}
+if (index != 0) {
+binBoundary.isFirstBin = false;
+}
+}
+child = (IN) parent.fetchTarget(index);
+child.latch(updateGeneration);
+if (treeStatsAccumulator != null) {
+child.accumulateStats(treeStatsAccumulator);
+}
+if (child.getNodeId() == nid) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+child.releaseLatch();
+//#endif
+return parent;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+parent.releaseLatch();
+//#endif
+parent = child;
+} while (!(parent instanceof BIN));
+return child;
+} catch (Throwable t) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+if (child != null) {
+child.releaseLatchIfOwner();
+}
+parent.releaseLatchIfOwner();
+//#endif
+if (t instanceof DatabaseException) {
+throw (DatabaseException) t;
+} else {
+throw new DatabaseException(t);
+}
+}
+}
+public void searchDeletableSubTree(IN parent, byte[] key, ArrayList nodeLadder) throws DatabaseException, NodeNotEmptyException, CursorsExistException {
+assert (parent != null);
+assert (key != null);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert parent.isLatchOwner();
+//#endif
+int index;
+IN child = null;
+IN lowestMultipleEntryIN = null;
+do {
+if (parent.getNEntries() == 0) {
+break;
+}
+if (parent.getNEntries() > 1) {
+lowestMultipleEntryIN = parent;
+}
+index = parent.findEntry(key, false, false);
+assert index >= 0;
+child = (IN) parent.fetchTarget(index);
+child.latch(false);
+nodeLadder.add(new SplitInfo(parent, child, index));
+parent = child;
+} while (!(parent instanceof BIN));
+if ((child != null) && (child instanceof BIN)) {
+if (child.getNEntries() != 0) {
+throw NodeNotEmptyException.NODE_NOT_EMPTY;
+}
+if (((BIN) child).nCursors() > 0) {
+throw CursorsExistException.CURSORS_EXIST;
+}
+}
+if (lowestMultipleEntryIN != null) {
+ListIterator iter = nodeLadder.listIterator(nodeLadder.size());
+while (iter.hasPrevious()) {
+SplitInfo info5 = (SplitInfo) iter.previous();
+if (info5.parent == lowestMultipleEntryIN) {
+break;
+} else {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+info5.child.releaseLatch();
+//#endif
+iter.remove();
+}
+}
+} else {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+releaseNodeLadderLatches(nodeLadder);
+//#endif
+nodeLadder.clear();
+}
+}
+private IN searchSubTreeSplitsAllowed(IN parent, byte[] key, long nid, boolean updateGeneration) throws DatabaseException, SplitRequiredException {
+if (parent != null) {
+while (true) {
+try {
+return searchSubTreeUntilSplit(parent, key, nid, updateGeneration);
+} catch (SplitRequiredException e) {
+if (waitHook != null) {
+waitHook.doHook();
+}
+forceSplit(parent, key);
+}
+}
+} else {
+return null;
+}
+}
+private IN searchSubTreeUntilSplit(IN parent, byte[] key, long nid, boolean updateGeneration) throws DatabaseException, SplitRequiredException {
+{
+if (parent == null) {
+return null;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert parent.isLatchOwner();
+//#endif
+if (parent.getNodeId() == nid) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+parent.releaseLatch();
+//#endif
+return null;
+}
+int index = 0;
+IN child = null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+do {
+if (parent.getNEntries() == 0) {
+return parent;
+} else {
+index = parent.findEntry(key, false, false);
+}
+assert index >= 0;
+child = (IN) parent.fetchTarget(index);
+child.latch(updateGeneration);
+if (child.needsSplitting()) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+child.releaseLatch();
+parent.releaseLatch();
+//#endif
+throw splitRequiredException;
+}
+if (child.getNodeId() == nid) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+child.releaseLatch();
+//#endif
+return parent;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+parent.releaseLatch();
+//#endif
+parent = child;
+} while (!(parent instanceof BIN));
+return parent;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} catch (DatabaseException e) {
+if (child != null) {
+child.releaseLatchIfOwner();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+parent.releaseLatchIfOwner();
+throw e;
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+}
+//#endif
+private void forceSplit(IN parent, byte[] key) throws DatabaseException, SplitRequiredException {
+new Tree_forceSplit(this, parent, key).execute();
+}
+public IN getRootIN(boolean updateGeneration) throws DatabaseException {
+{
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+rootLatch.acquireShared();
+//#endif
+IN rootIN = null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+if (root != null) {
+rootIN = (IN) root.fetchTarget(database, null);
+rootIN.latch(updateGeneration);
+}
+return rootIN;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+rootLatch.release();
+//#endif
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+public boolean insert(LN ln, byte[] key, boolean allowDuplicates, CursorImpl cursor, LockResult lnLock) throws DatabaseException {
+{
+validateInsertArgs(allowDuplicates);
+EnvironmentImpl env = database.getDbEnvironment();
+LogManager logManager = env.getLogManager();
+INList inMemoryINs = env.getInMemoryINs();
+BIN bin = null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+bin = findBinForInsert(key, logManager, inMemoryINs, cursor);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert bin.isLatchOwner();
+//#endif
+ChildReference newLNRef = new ChildReference(ln, key, DbLsn.NULL_LSN);
+cursor.setBIN(bin);
+int index = bin.insertEntry1(newLNRef);
+if ((index & IN.INSERT_SUCCESS) != 0) {
+index &= ~IN.INSERT_SUCCESS;
+cursor.updateBin(bin, index);
+long newLsn = DbLsn.NULL_LSN;
+try {
+newLsn = ln.log(env, database.getId(), key, DbLsn.NULL_LSN, cursor.getLocker());
+} finally {
+if (newLsn == DbLsn.NULL_LSN) {
+bin.setKnownDeleted(index);
+}
+}
+lnLock.setAbortLsn(DbLsn.NULL_LSN, true, true);
+bin.updateEntry(index, newLsn);
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-9
+traceInsert(Level.FINER, env, bin, ln, newLsn, index);
+//#endif
+return true;
+} else {
+index &= ~IN.EXACT_MATCH;
+cursor.updateBin(bin, index);
+LN currentLN = null;
+boolean isDup = false;
+Node n = bin.fetchTarget(index);
+if (n == null || n instanceof LN) {
+currentLN = (LN) n;
+} else {
+isDup = true;
+}
+boolean isDeleted = false;
+LockResult currentLock = null;
+if (!isDup) {
+if (currentLN == null) {
+isDeleted = true;
+} else {
+currentLock = cursor.lockLNDeletedAllowed(currentLN, LockType.WRITE);
+currentLN = currentLock.getLN();
+bin = cursor.getBIN();
+index = cursor.getIndex();
+if (cursor.getDupBIN() != null) {
+cursor.clearDupBIN(true);
+isDup = true;
+} else if (bin.isEntryKnownDeleted(index) || currentLN == null || currentLN.isDeleted()) {
+isDeleted = true;
+}
+}
+}
+if (isDeleted) {
+long abortLsn = bin.getLsn(index);
+boolean abortKnownDeleted = true;
+if (currentLN != null && currentLock.getLockGrant() == LockGrantType.EXISTING) {
+long nodeId = currentLN.getNodeId();
+Locker locker = cursor.getLocker();
+WriteLockInfo info6 = locker.getWriteLockInfo(nodeId);
+abortLsn = info6.getAbortLsn();
+abortKnownDeleted = info6.getAbortKnownDeleted();
+}
+lnLock.setAbortLsn(abortLsn, abortKnownDeleted);
+long newLsn = ln.log(env, database.getId(), key, DbLsn.NULL_LSN, cursor.getLocker());
+bin.updateEntry(index, ln, newLsn, key);
+bin.clearKnownDeleted(index);
+bin.clearPendingDeleted(index);
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-9
+traceInsert(Level.FINER, env, bin, ln, newLsn, index);
+//#endif
+return true;
+} else {
+return insertDuplicate(key, bin, ln, logManager, inMemoryINs, cursor, lnLock, allowDuplicates);
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+cursor.releaseBIN();
+//#endif
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+private boolean insertDuplicate(byte[] key, BIN bin, LN newLN, LogManager logManager, INList inMemoryINs, CursorImpl cursor, LockResult lnLock, boolean allowDuplicates) throws DatabaseException {
+{
+EnvironmentImpl env = database.getDbEnvironment();
+int index = cursor.getIndex();
+boolean successfulInsert = false;
+DIN dupRoot = null;
+Node n = bin.fetchTarget(index);
+long binNid = bin.getNodeId();
+if (n instanceof DIN) {
+DBIN dupBin = null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+dupRoot = (DIN) n;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+dupRoot.latch();
+//#endif
+LockResult dclLockResult = cursor.lockDupCountLN(dupRoot, LockType.WRITE);
+bin = cursor.getBIN();
+index = cursor.getIndex();
+if (!allowDuplicates) {
+DupCountLN dcl = (DupCountLN) dclLockResult.getLN();
+if (dcl.getDupCount() > 0) {
+return false;
+}
+}
+maybeSplitDuplicateRoot(bin, index);
+dupRoot = (DIN) bin.fetchTarget(index);
+byte[] newLNKey = newLN.getData();
+long previousLsn = dupRoot.getLastFullVersion();
+try {
+dupBin = (DBIN) searchSubTreeSplitsAllowed(dupRoot, newLNKey, -1, true);
+} catch (SplitRequiredException e) {
+throw new DatabaseException(e);
+}
+long currentLsn = dupRoot.getLastFullVersion();
+if (currentLsn != previousLsn) {
+bin.updateEntry(index, currentLsn);
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+cursor.releaseBIN();
+//#endif
+bin = null;
+dupRoot = null;
+ChildReference newLNRef = new ChildReference(newLN, newLNKey, DbLsn.NULL_LSN);
+int dupIndex = dupBin.insertEntry1(newLNRef);
+if ((dupIndex & IN.INSERT_SUCCESS) != 0) {
+dupIndex &= ~IN.INSERT_SUCCESS;
+cursor.updateDBin(dupBin, dupIndex);
+long newLsn = DbLsn.NULL_LSN;
+try {
+newLsn = newLN.log(env, database.getId(), key, DbLsn.NULL_LSN, cursor.getLocker());
+} finally {
+if (newLsn == DbLsn.NULL_LSN) {
+dupBin.setKnownDeleted(dupIndex);
+}
+}
+lnLock.setAbortLsn(DbLsn.NULL_LSN, true, true);
+dupBin.setLsn(dupIndex, newLsn);
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-9
+traceInsertDuplicate(Level.FINER, database.getDbEnvironment(), dupBin, newLN, newLsn, binNid);
+//#endif
+successfulInsert = true;
+} else {
+dupIndex &= ~IN.EXACT_MATCH;
+cursor.updateDBin(dupBin, dupIndex);
+LN currentLN = (LN) dupBin.fetchTarget(dupIndex);
+boolean isDeleted = false;
+LockResult currentLock = null;
+if (currentLN == null) {
+isDeleted = true;
+} else {
+currentLock = cursor.lockLNDeletedAllowed(currentLN, LockType.WRITE);
+currentLN = currentLock.getLN();
+dupBin = cursor.getDupBIN();
+dupIndex = cursor.getDupIndex();
+if (dupBin.isEntryKnownDeleted(dupIndex) || currentLN == null || currentLN.isDeleted()) {
+isDeleted = true;
+}
+}
+if (isDeleted) {
+long abortLsn = dupBin.getLsn(dupIndex);
+boolean abortKnownDeleted = true;
+if (currentLN != null && currentLock.getLockGrant() == LockGrantType.EXISTING) {
+long nodeId = currentLN.getNodeId();
+Locker locker = cursor.getLocker();
+WriteLockInfo info7 = locker.getWriteLockInfo(nodeId);
+abortLsn = info7.getAbortLsn();
+abortKnownDeleted = info7.getAbortKnownDeleted();
+}
+lnLock.setAbortLsn(abortLsn, abortKnownDeleted);
+long newLsn = newLN.log(env, database.getId(), key, DbLsn.NULL_LSN, cursor.getLocker());
+dupBin.updateEntry(dupIndex, newLN, newLsn, newLNKey);
+dupBin.clearKnownDeleted(dupIndex);
+dupBin.clearPendingDeleted(dupIndex);
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-9
+traceInsertDuplicate(Level.FINER, database.getDbEnvironment(), dupBin, newLN, newLsn, binNid);
+//#endif
+successfulInsert = true;
+} else {
+successfulInsert = false;
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+dupBin.releaseLatch();
+//#endif
+dupBin = null;
+if (successfulInsert) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+cursor.latchBIN();
+//#endif
+dupRoot = cursor.getLatchedDupRoot(false);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+cursor.releaseBIN();
+//#endif
+dupRoot.incrementDuplicateCount(dclLockResult, key, cursor.getLocker(), true);
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+if (dupBin != null) {
+dupBin.releaseLatchIfOwner();
+}
+if (dupRoot != null) {
+dupRoot.releaseLatchIfOwner();
+}
+}
+//#endif
+} else if (n instanceof LN) {
+if (!allowDuplicates) {
+return false;
+}
+try {
+lnLock.setAbortLsn(DbLsn.NULL_LSN, true, true);
+dupRoot = createDuplicateTree(key, logManager, inMemoryINs, newLN, cursor);
+} finally {
+if (dupRoot != null) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+dupRoot.releaseLatch();
+//#endif
+successfulInsert = true;
+} else {
+successfulInsert = false;
+}
+}
+} else {
+throw new InconsistentNodeException("neither LN or DIN found in BIN");
+}
+return successfulInsert;
+}
+}
+private boolean maybeSplitDuplicateRoot(BIN bin, int index) throws DatabaseException {
+DIN curRoot = (DIN) bin.fetchTarget(index);
+if (curRoot.needsSplitting()) {
+EnvironmentImpl env = database.getDbEnvironment();
+LogManager logManager = env.getLogManager();
+INList inMemoryINs = env.getInMemoryINs();
+byte[] rootIdKey = curRoot.getKey(0);
+DIN newRoot = new DIN(database, rootIdKey, maxDupTreeEntriesPerNode, curRoot.getDupKey(), curRoot.getDupCountLNRef(), curRoot.getLevel() + 1);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+newRoot.latch();
+//#endif
+long curRootLsn = 0;
+long logLsn = 0;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+newRoot.setIsRoot(true);
+curRoot.setDupCountLN(null);
+curRoot.setIsRoot(false);
+try {
+curRootLsn = curRoot.logProvisional(logManager, newRoot);
+boolean insertOk = newRoot.insertEntry(new ChildReference(curRoot, rootIdKey, bin.getLsn(index)));
+assert insertOk;
+logLsn = newRoot.log(logManager);
+} catch (DatabaseException e) {
+curRoot.setIsRoot(true);
+throw e;
+}
+inMemoryINs.add(newRoot);
+bin.updateEntry(index, newRoot, logLsn);
+curRoot.split(newRoot, 0, maxDupTreeEntriesPerNode);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+} finally {
+curRoot.releaseLatch();
+}
+//#elif BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+} finally {
+curRoot.releaseLatch();
+}
+traceSplitRoot(Level.FINE, TRACE_DUP_ROOT_SPLIT, newRoot, logLsn, curRoot, curRootLsn);
+//#endif
+return true;
+} else {
+return false;
+}
+}
+private DIN createDuplicateTree(byte[] key, LogManager logManager, INList inMemoryINs, LN newLN, CursorImpl cursor) throws DatabaseException {
+EnvironmentImpl env = database.getDbEnvironment();
+DIN dupRoot = null;
+DBIN dupBin = null;
+BIN bin = cursor.getBIN();
+int index = cursor.getIndex();
+LN existingLN = (LN) bin.fetchTarget(index);
+boolean existingLNIsDeleted = bin.isEntryKnownDeleted(index) || existingLN.isDeleted();
+assert existingLN != null;
+byte[] existingKey = existingLN.getData();
+byte[] newLNKey = newLN.getData();
+boolean keysEqual = Key.compareKeys(newLNKey, existingKey, database.getDuplicateComparator()) == 0;
+if (keysEqual) {
+return null;
+}
+Locker locker = cursor.getLocker();
+long nodeId = existingLN.getNodeId();
+int startingCount = (locker.createdNode(nodeId) || existingLNIsDeleted || locker.getWriteLockInfo(nodeId).getAbortKnownDeleted()) ? 0 : 1;
+DupCountLN dupCountLN = new DupCountLN(startingCount);
+long firstDupCountLNLsn = dupCountLN.logProvisional(env, database.getId(), key, DbLsn.NULL_LSN);
+dupRoot = new DIN(database, existingKey, maxDupTreeEntriesPerNode, key, new ChildReference(dupCountLN, key, firstDupCountLNLsn), 2);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+dupRoot.latch();
+//#endif
+dupRoot.setIsRoot(true);
+dupBin = new DBIN(database, existingKey, maxDupTreeEntriesPerNode, key, 1);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+dupBin.latch();
+//#endif
+ChildReference newExistingLNRef = new ChildReference(existingLN, existingKey, bin.getLsn(index), bin.getState(index));
+boolean insertOk = dupBin.insertEntry(newExistingLNRef);
+assert insertOk;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+long dbinLsn = dupBin.logProvisional(logManager, dupRoot);
+inMemoryINs.add(dupBin);
+dupRoot.setEntry(0, dupBin, dupBin.getKey(0), dbinLsn, dupBin.getState(0));
+long dinLsn = dupRoot.log(logManager);
+inMemoryINs.add(dupRoot);
+LockResult lockResult = locker.lock(dupCountLN.getNodeId(), LockType.WRITE, false, database);
+lockResult.setAbortLsn(firstDupCountLNLsn, false);
+dupCountLN.setDupCount(2);
+long dupCountLsn = dupCountLN.log(env, database.getId(), key, firstDupCountLNLsn, locker);
+dupRoot.updateDupCountLNRef(dupCountLsn);
+long newLsn = newLN.log(env, database.getId(), key, DbLsn.NULL_LSN, locker);
+int dupIndex = dupBin.insertEntry1(new ChildReference(newLN, newLNKey, newLsn));
+dupIndex &= ~IN.INSERT_SUCCESS;
+cursor.updateDBin(dupBin, dupIndex);
+bin.adjustCursorsForMutation(index, dupBin, dupIndex ^ 1, cursor);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+dupBin.releaseLatch();
+//#endif
+bin.updateEntry(index, dupRoot, dinLsn);
+bin.setMigrate(index, false);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+} catch (DatabaseException e) {
+dupBin.releaseLatchIfOwner();
+dupRoot.releaseLatchIfOwner();
+throw e;
+}
+//#elif BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+traceMutate(Level.FINE, bin, existingLN, newLN, newLsn, dupCountLN, dupCountLsn, dupRoot, dinLsn, dupBin, dbinLsn);
+} catch (DatabaseException e) {
+dupBin.releaseLatchIfOwner();
+dupRoot.releaseLatchIfOwner();
+throw e;
+}
+//#endif
+return dupRoot;
+}
+private void validateInsertArgs(boolean allowDuplicates) throws DatabaseException {
+if (allowDuplicates && !database.getSortedDuplicates()) {
+throw new DatabaseException("allowDuplicates passed to insert but database doesn't " + "have allow duplicates set.");
+}
+}
+private BIN findBinForInsert(byte[] key, LogManager logManager, INList inMemoryINs, CursorImpl cursor) throws DatabaseException {
+BIN bin;
+bin = cursor.latchBIN();
+if (bin != null) {
+if (!bin.needsSplitting() && bin.isKeyInBounds(key)) {
+return bin;
+} else {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+bin.releaseLatch();
+//#endif
+}
+}
+boolean rootLatchIsHeld = false;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+long logLsn;
+while (true) {
+rootLatchIsHeld = true;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+rootLatch.acquireShared();
+//#endif
+if (root == null) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+rootLatch.release();
+rootLatch.acquireExclusive();
+//#endif
+if (root != null) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+rootLatch.release();
+//#endif
+rootLatchIsHeld = false;
+continue;
+}
+bin = new BIN(database, key, maxMainTreeEntriesPerNode, 1);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+bin.latch();
+//#endif
+logLsn = bin.logProvisional(logManager, null);
+IN rootIN = new IN(database, key, maxMainTreeEntriesPerNode, 2);
+rootIN.setIsRoot(true);
+boolean insertOk = rootIN.insertEntry(new ChildReference(bin, key, logLsn));
+assert insertOk;
+logLsn = rootIN.log(logManager);
+rootIN.setDirty(true);
+root = new ChildReference(rootIN, new byte[0], logLsn);
+inMemoryINs.add(bin);
+inMemoryINs.add(rootIN);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+rootLatch.release();
+//#endif
+rootLatchIsHeld = false;
+break;
+} else {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+rootLatch.release();
+//#endif
+rootLatchIsHeld = false;
+IN in = searchSplitsAllowed(key, -1, true);
+if (in == null) {
+continue;
+} else {
+bin = (BIN) in;
+break;
+}
+}
+}
+bin = bin;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+if (rootLatchIsHeld) {
+rootLatch.release();
+}
+}
+bin = bin;
+//#endif
+if (ckptHook != null) {
+ckptHook.doHook();
+}
+return bin;
+}
+private void accountForSubtreeRemoval(INList inList, IN subtreeRoot, UtilizationTracker tracker) throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+inList.latchMajor();
+try {
+//#endif
+subtreeRoot.accountForSubtreeRemoval(inList, tracker);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+inList.releaseMajorLatch();
+//#endif
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+Tracer.trace(Level.FINE, database.getDbEnvironment(), "SubtreeRemoval: subtreeRoot = " + subtreeRoot.getNodeId());
+}
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+}
+//#endif
+public int getLogSize() {
+int size = LogUtils.getBooleanLogSize();
+if (root != null) {
+size += root.getLogSize();
+}
+return size;
+}
+public void writeToLog(ByteBuffer logBuffer) {
+LogUtils.writeBoolean(logBuffer, (root != null));
+if (root != null) {
+root.writeToLog(logBuffer);
+}
+}
+public void readFromLog(ByteBuffer itemBuffer, byte entryTypeVersion) {
+boolean rootExists = LogUtils.readBoolean(itemBuffer);
+if (rootExists) {
+root = makeRootChildReference();
+root.readFromLog(itemBuffer, entryTypeVersion);
+}
+}
+public void dumpLog(StringBuffer sb, boolean verbose) {
+sb.append("<root>");
+if (root != null) {
+root.dumpLog(sb, verbose);
+}
+sb.append("</root>");
+}
+public boolean logEntryIsTransactional() {
+return false;
+}
+public long getTransactionId() {
+return 0;
+}
+public void rebuildINList() throws DatabaseException {
+INList inMemoryList = database.getDbEnvironment().getInMemoryINs();
+if (root != null) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+rootLatch.acquireShared();
+try {
+//#endif
+Node rootIN = root.getTarget();
+if (rootIN != null) {
+rootIN.rebuildINList(inMemoryList);
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+rootLatch.release();
+//#endif
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+public void dump() throws DatabaseException {
+System.out.println(dumpString(0));
+}
+public String dumpString(int nSpaces) throws DatabaseException {
+StringBuffer sb = new StringBuffer();
+sb.append(TreeUtils.indent(nSpaces));
+sb.append("<tree>");
+sb.append('\n');
+if (root != null) {
+sb.append(DbLsn.dumpString(root.getLsn(), nSpaces));
+sb.append('\n');
+IN rootIN = (IN) root.getTarget();
+if (rootIN == null) {
+sb.append("<in/>");
+} else {
+sb.append(rootIN.toString());
+}
+sb.append('\n');
+}
+sb.append(TreeUtils.indent(nSpaces));
+sb.append("</tree>");
+return sb.toString();
+}
+boolean validateDelete(int index) throws DatabaseException {
+{
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+rootLatch.acquireShared();
+try {
+//#endif
+IN rootIN = (IN) root.fetchTarget(database, null);
+return rootIN.validateSubtreeBeforeDelete(index);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+rootLatch.release();
+//#endif
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+public void validateINList(IN parent) throws DatabaseException {
+if (parent == null) {
+parent = (IN) root.getTarget();
+}
+if (parent != null) {
+INList inList = database.getDbEnvironment().getInMemoryINs();
+if (!inList.getINs().contains(parent)) {
+throw new DatabaseException("IN " + parent.getNodeId() + " missing from INList");
+}
+for (int i = 0; ; i += 1) {
+try {
+Node node = parent.getTarget(i);
+if (i >= parent.getNEntries()) {
+if (node != null) {
+throw new DatabaseException("IN " + parent.getNodeId() + " has stray node " + node.getNodeId() + " at index " + i);
+}
+byte[] key = parent.getKey(i);
+if (key != null) {
+throw new DatabaseException("IN " + parent.getNodeId() + " has stray key " + key + " at index " + i);
+}
+}
+if (node instanceof IN) {
+validateINList((IN) node);
+}
+} catch (ArrayIndexOutOfBoundsException e) {
+break;
+}
+}
+}
+}
+public void setWaitHook(TestHook hook) {
+waitHook = hook;
+}
+public void setSearchHook(TestHook hook) {
+searchHook = hook;
+}
+public void setCkptHook(TestHook hook) {
+ckptHook = hook;
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+private void releaseNodeLadderLatches(ArrayList nodeLadder) throws DatabaseException {
+ListIterator iter = nodeLadder.listIterator(nodeLadder.size());
+while (iter.hasPrevious()) {
+SplitInfo info3 = (SplitInfo) iter.previous();
+info3.child.releaseLatch();
+}
+}
+private void traceInsert(Level level, EnvironmentImpl env, BIN insertingBin, LN ln, long lnLsn, int index) {
+new Tree_traceInsert(this, level, env, insertingBin, ln, lnLsn, index).execute();
+}
+private void traceInsertDuplicate(Level level, EnvironmentImpl env, BIN insertingDBin, LN ln, long lnLsn, long binNid) {
+new Tree_traceInsertDuplicate(this, level, env, insertingDBin, ln, lnLsn, binNid).execute();
+}
+//#elif BerkeleyDB-FH-1
+private void releaseNodeLadderLatches(ArrayList nodeLadder) throws DatabaseException {
+ListIterator iter = nodeLadder.listIterator(nodeLadder.size());
+while (iter.hasPrevious()) {
+SplitInfo info3 = (SplitInfo) iter.previous();
+info3.child.releaseLatch();
+}
+}
+//#elif BerkeleyDB-FH-3 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+private void releaseNodeLadderLatches(ArrayList nodeLadder) throws DatabaseException {
+ListIterator iter = nodeLadder.listIterator(nodeLadder.size());
+while (iter.hasPrevious()) {
+SplitInfo info3 = (SplitInfo) iter.previous();
+info3.child.releaseLatch();
+}
+}
+private void traceSplitRoot(Level level, String splitType, IN newRoot, long newRootLsn, IN oldRoot, long oldRootLsn) {
+new Tree_traceSplitRoot(this, level, splitType, newRoot, newRootLsn, oldRoot, oldRootLsn).execute();
+}
+private void traceMutate(Level level, BIN theBin, LN existingLn, LN newLn, long newLsn, DupCountLN dupCountLN, long dupRootLsn, DIN dupRoot, long ddinLsn, DBIN dupBin, long dbinLsn) {
+new Tree_traceMutate(this, level, theBin, existingLn, newLn, newLsn, dupCountLN, dupRootLsn, dupRoot, ddinLsn, dupBin, dbinLsn).execute();
+}
+//#elif BerkeleyDB-FH-5
+private void releaseNodeLadderLatches(ArrayList nodeLadder) throws DatabaseException {
+ListIterator iter = nodeLadder.listIterator(nodeLadder.size());
+while (iter.hasPrevious()) {
+SplitInfo info3 = (SplitInfo) iter.previous();
+info3.child.releaseLatch();
+}
+}
+private void traceSplitRoot(Level level, String splitType, IN newRoot, long newRootLsn, IN oldRoot, long oldRootLsn) {
+new Tree_traceSplitRoot(this, level, splitType, newRoot, newRootLsn, oldRoot, oldRootLsn).execute();
+}
+private void traceMutate(Level level, BIN theBin, LN existingLn, LN newLn, long newLsn, DupCountLN dupCountLN, long dupRootLsn, DIN dupRoot, long ddinLsn, DBIN dupBin, long dbinLsn) {
+new Tree_traceMutate(this, level, theBin, existingLn, newLn, newLsn, dupCountLN, dupRootLsn, dupRoot, ddinLsn, dupBin, dbinLsn).execute();
+}
+private void traceInsert(Level level, EnvironmentImpl env, BIN insertingBin, LN ln, long lnLsn, int index) {
+new Tree_traceInsert(this, level, env, insertingBin, ln, lnLsn, index).execute();
+}
+private void traceInsertDuplicate(Level level, EnvironmentImpl env, BIN insertingDBin, LN ln, long lnLsn, long binNid) {
+new Tree_traceInsertDuplicate(this, level, env, insertingDBin, ln, lnLsn, binNid).execute();
+}
+//#endif
+public static class SearchType {
+public static final SearchType NORMAL = new SearchType();
+public static final SearchType LEFT = new SearchType();
+public static final SearchType RIGHT = new SearchType();
+private SearchType() {
+}
+}
+private class RootChildReference extends ChildReference {
+private RootChildReference() {
+super();
+}
+private RootChildReference(Node target, byte[] key, long lsn) {
+super(target, key, lsn);
+}
+private RootChildReference(Node target, byte[] key, long lsn, byte existingState) {
+super(target, key, lsn, existingState);
+}
+public Node fetchTarget(DatabaseImpl database, IN in) throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+if (getTarget() == null && !rootLatch.isWriteLockedByCurrentThread()) {
+rootLatch.release();
+rootLatch.acquireExclusive();
+}
+//#endif
+return super.fetchTarget(database, in);
+}
+public void setTarget(Node target) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert rootLatch.isWriteLockedByCurrentThread();
+//#endif
+super.setTarget(target);
+}
+public void clearTarget() {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert rootLatch.isWriteLockedByCurrentThread();
+//#endif
+super.clearTarget();
+}
+public void setLsn(long lsn) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert rootLatch.isWriteLockedByCurrentThread();
+//#endif
+super.setLsn(lsn);
+}
+}
+static private class SplitInfo {
+IN parent;
+IN child;
+int index;
+SplitInfo(IN parent, IN child, int index) {
+this.parent = parent;
+this.child = child;
+this.index = index;
+}
+}
+@MethodObject
+static class Tree_searchSplitsAllowed {
+protected Tree _this;
+protected byte[] key;
+protected long nid;
+protected boolean updateGeneration;
+protected IN insertTarget;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+protected boolean rootLatched;
+protected boolean rootLatchedExclusive;
+//#endif
+protected IN rootIN;
+protected boolean b;
+protected EnvironmentImpl env;
+Tree_searchSplitsAllowed(Tree _this, byte[] key, long nid, boolean updateGeneration) {
+this._this = _this;
+this.key = key;
+this.nid = nid;
+this.updateGeneration = updateGeneration;
+}
+IN execute() throws DatabaseException {
+insertTarget = null;
+while (insertTarget == null) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+_this.rootLatch.acquireShared();
+rootLatched = true;
+rootLatchedExclusive = false;
+//#endif
+rootIN = null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+while (true) {
+if (_this.root != null) {
+rootIN = (IN) _this.root.fetchTarget(_this.database, null);
+if (rootIN.needsSplitting()) {
+b = true;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+b = !rootLatchedExclusive;
+if (b) {
+rootIN = null;
+_this.rootLatch.release();
+_this.rootLatch.acquireExclusive();
+rootLatchedExclusive = true;
+}
+//#endif
+if (b)
+continue;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+_this.splitRoot();
+_this.rootLatch.release();
+rootLatched = false;
+//#endif
+env = _this.database.getDbEnvironment();
+env.getDbMapTree().modifyDbRoot(_this.database);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+rootLatched = true;
+_this.rootLatch.acquireExclusive();
+//#endif
+rootIN = (IN) _this.root.fetchTarget(_this.database, null);
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+rootIN.latch();
+//#endif
+}
+break;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+if (rootLatched) {
+_this.rootLatch.release();
+}
+}
+//#endif
+if (rootIN == null) {
+break;
+}
+try {
+insertTarget = _this.searchSubTreeSplitsAllowed(rootIN, key, nid, updateGeneration);
+} catch (SplitRequiredException e) {
+continue;
+}
+}
+return insertTarget;
+}
+}
+@MethodObject
+static class Tree_forceSplit {
+protected Tree _this;
+protected IN parent;
+protected byte[] key;
+protected ArrayList nodeLadder;
+protected boolean allLeftSideDescent;
+protected boolean allRightSideDescent;
+protected int index;
+protected IN child;
+protected IN origParent;
+protected ListIterator iter;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+protected boolean isRootLatched;
+//#endif
+protected boolean success;
+protected boolean startedSplits;
+protected LogManager logManager;
+protected long lastParentForSplit;
+protected SplitInfo info1;
+protected int maxEntriesPerNode;
+protected long newLsn;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+protected SplitInfo info2;
+//#endif
+Tree_forceSplit(Tree _this, IN parent, byte[] key) {
+this._this = _this;
+this.parent = parent;
+this.key = key;
+}
+void execute() throws DatabaseException, SplitRequiredException {
+nodeLadder = new ArrayList();
+allLeftSideDescent = true;
+allRightSideDescent = true;
+{
+}
+child = null;
+origParent = parent;
+iter = null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+isRootLatched = false;
+//#endif
+success = false;
+//#if BerkeleyDB-FH-8 | BerkeleyDB-FH-Java_Base
+{
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+if (origParent.isDbRoot()) {
+_this.rootLatch.acquireExclusive();
+isRootLatched = true;
+}
+origParent.latch();
+//#endif
+if (origParent.needsSplitting() || !origParent.isRoot()) {
+throw _this.splitRequiredException;
+}
+do {
+if (parent.getNEntries() == 0) {
+break;
+} else {
+index = parent.findEntry(key, false, false);
+if (index != 0) {
+allLeftSideDescent = false;
+}
+if (index != (parent.getNEntries() - 1)) {
+allRightSideDescent = false;
+}
+}
+assert index >= 0;
+child = (IN) parent.getTarget(index);
+if (child == null) {
+break;
+} else {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+child.latch();
+//#endif
+nodeLadder.add(new SplitInfo(parent, child, index));
+}
+parent = child;
+} while (!(parent instanceof BIN));
+startedSplits = false;
+logManager = _this.database.getDbEnvironment().getLogManager();
+iter = nodeLadder.listIterator(nodeLadder.size());
+lastParentForSplit = -1;
+while (iter.hasPrevious()) {
+info1 = (SplitInfo) iter.previous();
+child = info1.child;
+parent = info1.parent;
+index = info1.index;
+if (child.needsSplitting()) {
+maxEntriesPerNode = (child.containsDuplicates() ? _this.maxDupTreeEntriesPerNode : _this.maxMainTreeEntriesPerNode);
+if (allLeftSideDescent || allRightSideDescent) {
+child.splitSpecial(parent, index, maxEntriesPerNode, key, allLeftSideDescent);
+} else {
+child.split(parent, index, maxEntriesPerNode);
+}
+lastParentForSplit = parent.getNodeId();
+startedSplits = true;
+if (parent.isDbRoot()) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+assert isRootLatched;
+//#endif
+_this.root.setLsn(parent.getLastFullVersion());
+parent.setDirty(true);
+}
+} else {
+if (startedSplits) {
+newLsn = 0;
+if (lastParentForSplit == child.getNodeId()) {
+newLsn = child.getLastFullVersion();
+} else {
+newLsn = child.log(logManager);
+}
+parent.updateEntry(index, newLsn);
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+child.releaseLatch();
+//#endif
+child = null;
+iter.remove();
+}
+success = true;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+if (!success) {
+if (child != null) {
+child.releaseLatchIfOwner();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+origParent.releaseLatchIfOwner();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+if (nodeLadder.size() > 0) {
+iter = nodeLadder.listIterator(nodeLadder.size());
+while (iter.hasPrevious()) {
+info2 = (SplitInfo) iter.previous();
+info2.child.releaseLatchIfOwner();
+//#endif
+}
+}
+//#if BerkeleyDB-FH-1
+if (isRootLatched) {
+_this.rootLatch.release();
+}
+}
+}
+}
+}
+//#elif BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+if (isRootLatched) {
+_this.rootLatch.release();
+}
+}
+}
+}
+@MethodObject
+static class Tree_traceInsertDuplicate {
+protected Tree _this;
+protected Level level;
+protected EnvironmentImpl env;
+protected BIN insertingDBin;
+protected LN ln;
+protected long lnLsn;
+protected long binNid;
+protected Logger logger;
+protected StringBuffer sb;
+Tree_traceInsertDuplicate(Tree _this, Level level, EnvironmentImpl env, BIN insertingDBin, LN ln, long lnLsn, long binNid) {
+this._this = _this;
+this.level = level;
+this.env = env;
+this.insertingDBin = insertingDBin;
+this.ln = ln;
+this.lnLsn = lnLsn;
+this.binNid = binNid;
+}
+void execute() {
+logger = env.getLogger();
+if (logger.isLoggable(level)) {
+sb = new StringBuffer();
+sb.append(_this.TRACE_INSERT_DUPLICATE);
+sb.append(" dbin=");
+sb.append(insertingDBin.getNodeId());
+sb.append(" bin=");
+sb.append(binNid);
+sb.append(" ln=");
+sb.append(ln.getNodeId());
+sb.append(" lnLsn=");
+sb.append(DbLsn.getNoFormatString(lnLsn));
+logger.log(level, sb.toString());
+}
+}
+}
+@MethodObject
+static class Tree_traceInsert {
+protected Tree _this;
+protected Level level;
+protected EnvironmentImpl env;
+protected BIN insertingBin;
+protected LN ln;
+protected long lnLsn;
+protected int index;
+protected Logger logger;
+protected StringBuffer sb;
+Tree_traceInsert(Tree _this, Level level, EnvironmentImpl env, BIN insertingBin, LN ln, long lnLsn, int index) {
+this._this = _this;
+this.level = level;
+this.env = env;
+this.insertingBin = insertingBin;
+this.ln = ln;
+this.lnLsn = lnLsn;
+this.index = index;
+}
+void execute() {
+logger = env.getLogger();
+if (logger.isLoggable(level)) {
+sb = new StringBuffer();
+sb.append(_this.TRACE_INSERT);
+sb.append(" bin=");
+sb.append(insertingBin.getNodeId());
+sb.append(" ln=");
+sb.append(ln.getNodeId());
+sb.append(" lnLsn=");
+sb.append(DbLsn.getNoFormatString(lnLsn));
+sb.append(" index=");
+sb.append(index);
+logger.log(level, sb.toString());
+}
+}
+}
+}
+//#elif BerkeleyDB-FH-3 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+if (isRootLatched) {
+_this.rootLatch.release();
+}
+}
+}
+}
+@MethodObject
+static class Tree_traceMutate {
+protected Tree _this;
+protected Level level;
+protected BIN theBin;
+protected LN existingLn;
+protected LN newLn;
+protected long newLsn;
+protected DupCountLN dupCountLN;
+protected long dupRootLsn;
+protected DIN dupRoot;
+protected long ddinLsn;
+protected DBIN dupBin;
+protected long dbinLsn;
+protected Logger logger;
+protected StringBuffer sb;
+Tree_traceMutate(Tree _this, Level level, BIN theBin, LN existingLn, LN newLn, long newLsn, DupCountLN dupCountLN, long dupRootLsn, DIN dupRoot, long ddinLsn, DBIN dupBin, long dbinLsn) {
+this._this = _this;
+this.level = level;
+this.theBin = theBin;
+this.existingLn = existingLn;
+this.newLn = newLn;
+this.newLsn = newLsn;
+this.dupCountLN = dupCountLN;
+this.dupRootLsn = dupRootLsn;
+this.dupRoot = dupRoot;
+this.ddinLsn = ddinLsn;
+this.dupBin = dupBin;
+this.dbinLsn = dbinLsn;
+}
+void execute() {
+logger = _this.database.getDbEnvironment().getLogger();
+if (logger.isLoggable(level)) {
+sb = new StringBuffer();
+sb.append(_this.TRACE_MUTATE);
+sb.append(" existingLn=");
+sb.append(existingLn.getNodeId());
+sb.append(" newLn=");
+sb.append(newLn.getNodeId());
+sb.append(" newLnLsn=");
+sb.append(DbLsn.getNoFormatString(newLsn));
+sb.append(" dupCountLN=");
+sb.append(dupCountLN.getNodeId());
+sb.append(" dupRootLsn=");
+sb.append(DbLsn.getNoFormatString(dupRootLsn));
+sb.append(" rootdin=");
+sb.append(dupRoot.getNodeId());
+sb.append(" ddinLsn=");
+sb.append(DbLsn.getNoFormatString(ddinLsn));
+sb.append(" dbin=");
+sb.append(dupBin.getNodeId());
+sb.append(" dbinLsn=");
+sb.append(DbLsn.getNoFormatString(dbinLsn));
+sb.append(" bin=");
+sb.append(theBin.getNodeId());
+logger.log(level, sb.toString());
+}
+}
+}
+@MethodObject
+static class Tree_traceSplitRoot {
+protected Tree _this;
+protected Level level;
+protected String splitType;
+protected IN newRoot;
+protected long newRootLsn;
+protected IN oldRoot;
+protected long oldRootLsn;
+protected Logger logger;
+protected StringBuffer sb;
+Tree_traceSplitRoot(Tree _this, Level level, String splitType, IN newRoot, long newRootLsn, IN oldRoot, long oldRootLsn) {
+this._this = _this;
+this.level = level;
+this.splitType = splitType;
+this.newRoot = newRoot;
+this.newRootLsn = newRootLsn;
+this.oldRoot = oldRoot;
+this.oldRootLsn = oldRootLsn;
+}
+void execute() {
+logger = _this.database.getDbEnvironment().getLogger();
+if (logger.isLoggable(level)) {
+sb = new StringBuffer();
+sb.append(splitType);
+sb.append(" newRoot=").append(newRoot.getNodeId());
+sb.append(" newRootLsn=").append(DbLsn.getNoFormatString(newRootLsn));
+sb.append(" oldRoot=").append(oldRoot.getNodeId());
+sb.append(" oldRootLsn=").append(DbLsn.getNoFormatString(oldRootLsn));
+logger.log(level, sb.toString());
+}
+}
+}
+}
+//#elif BerkeleyDB-FH-5
+if (isRootLatched) {
+_this.rootLatch.release();
+}
+}
+}
+}
+@MethodObject
+static class Tree_traceMutate {
+protected Tree _this;
+protected Level level;
+protected BIN theBin;
+protected LN existingLn;
+protected LN newLn;
+protected long newLsn;
+protected DupCountLN dupCountLN;
+protected long dupRootLsn;
+protected DIN dupRoot;
+protected long ddinLsn;
+protected DBIN dupBin;
+protected long dbinLsn;
+protected Logger logger;
+protected StringBuffer sb;
+Tree_traceMutate(Tree _this, Level level, BIN theBin, LN existingLn, LN newLn, long newLsn, DupCountLN dupCountLN, long dupRootLsn, DIN dupRoot, long ddinLsn, DBIN dupBin, long dbinLsn) {
+this._this = _this;
+this.level = level;
+this.theBin = theBin;
+this.existingLn = existingLn;
+this.newLn = newLn;
+this.newLsn = newLsn;
+this.dupCountLN = dupCountLN;
+this.dupRootLsn = dupRootLsn;
+this.dupRoot = dupRoot;
+this.ddinLsn = ddinLsn;
+this.dupBin = dupBin;
+this.dbinLsn = dbinLsn;
+}
+void execute() {
+logger = _this.database.getDbEnvironment().getLogger();
+if (logger.isLoggable(level)) {
+sb = new StringBuffer();
+sb.append(_this.TRACE_MUTATE);
+sb.append(" existingLn=");
+sb.append(existingLn.getNodeId());
+sb.append(" newLn=");
+sb.append(newLn.getNodeId());
+sb.append(" newLnLsn=");
+sb.append(DbLsn.getNoFormatString(newLsn));
+sb.append(" dupCountLN=");
+sb.append(dupCountLN.getNodeId());
+sb.append(" dupRootLsn=");
+sb.append(DbLsn.getNoFormatString(dupRootLsn));
+sb.append(" rootdin=");
+sb.append(dupRoot.getNodeId());
+sb.append(" ddinLsn=");
+sb.append(DbLsn.getNoFormatString(ddinLsn));
+sb.append(" dbin=");
+sb.append(dupBin.getNodeId());
+sb.append(" dbinLsn=");
+sb.append(DbLsn.getNoFormatString(dbinLsn));
+sb.append(" bin=");
+sb.append(theBin.getNodeId());
+logger.log(level, sb.toString());
+}
+}
+}
+@MethodObject
+static class Tree_traceSplitRoot {
+protected Tree _this;
+protected Level level;
+protected String splitType;
+protected IN newRoot;
+protected long newRootLsn;
+protected IN oldRoot;
+protected long oldRootLsn;
+protected Logger logger;
+protected StringBuffer sb;
+Tree_traceSplitRoot(Tree _this, Level level, String splitType, IN newRoot, long newRootLsn, IN oldRoot, long oldRootLsn) {
+this._this = _this;
+this.level = level;
+this.splitType = splitType;
+this.newRoot = newRoot;
+this.newRootLsn = newRootLsn;
+this.oldRoot = oldRoot;
+this.oldRootLsn = oldRootLsn;
+}
+void execute() {
+logger = _this.database.getDbEnvironment().getLogger();
+if (logger.isLoggable(level)) {
+sb = new StringBuffer();
+sb.append(splitType);
+sb.append(" newRoot=").append(newRoot.getNodeId());
+sb.append(" newRootLsn=").append(DbLsn.getNoFormatString(newRootLsn));
+sb.append(" oldRoot=").append(oldRoot.getNodeId());
+sb.append(" oldRootLsn=").append(DbLsn.getNoFormatString(oldRootLsn));
+logger.log(level, sb.toString());
+}
+}
+}
+@MethodObject
+static class Tree_traceInsertDuplicate {
+protected Tree _this;
+protected Level level;
+protected EnvironmentImpl env;
+protected BIN insertingDBin;
+protected LN ln;
+protected long lnLsn;
+protected long binNid;
+protected Logger logger;
+protected StringBuffer sb;
+Tree_traceInsertDuplicate(Tree _this, Level level, EnvironmentImpl env, BIN insertingDBin, LN ln, long lnLsn, long binNid) {
+this._this = _this;
+this.level = level;
+this.env = env;
+this.insertingDBin = insertingDBin;
+this.ln = ln;
+this.lnLsn = lnLsn;
+this.binNid = binNid;
+}
+void execute() {
+logger = env.getLogger();
+if (logger.isLoggable(level)) {
+sb = new StringBuffer();
+sb.append(_this.TRACE_INSERT_DUPLICATE);
+sb.append(" dbin=");
+sb.append(insertingDBin.getNodeId());
+sb.append(" bin=");
+sb.append(binNid);
+sb.append(" ln=");
+sb.append(ln.getNodeId());
+sb.append(" lnLsn=");
+sb.append(DbLsn.getNoFormatString(lnLsn));
+logger.log(level, sb.toString());
+}
+}
+}
+@MethodObject
+static class Tree_traceInsert {
+protected Tree _this;
+protected Level level;
+protected EnvironmentImpl env;
+protected BIN insertingBin;
+protected LN ln;
+protected long lnLsn;
+protected int index;
+protected Logger logger;
+protected StringBuffer sb;
+Tree_traceInsert(Tree _this, Level level, EnvironmentImpl env, BIN insertingBin, LN ln, long lnLsn, int index) {
+this._this = _this;
+this.level = level;
+this.env = env;
+this.insertingBin = insertingBin;
+this.ln = ln;
+this.lnLsn = lnLsn;
+this.index = index;
+}
+void execute() {
+logger = env.getLogger();
+if (logger.isLoggable(level)) {
+sb = new StringBuffer();
+sb.append(_this.TRACE_INSERT);
+sb.append(" bin=");
+sb.append(insertingBin.getNodeId());
+sb.append(" ln=");
+sb.append(ln.getNodeId());
+sb.append(" lnLsn=");
+sb.append(DbLsn.getNoFormatString(lnLsn));
+sb.append(" index=");
+sb.append(index);
+logger.log(level, sb.toString());
+}
+}
+}
+}
+//#endif
+//#endif

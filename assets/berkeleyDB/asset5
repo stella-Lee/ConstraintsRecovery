@@ -1,0 +1,1733 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/com/sleepycat/je/dbi/EnvironmentImpl.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/com/sleepycat/je/dbi/EnvironmentImpl.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/com/sleepycat/je/dbi/EnvironmentImpl.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/com/sleepycat/je/dbi/EnvironmentImpl.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/com/sleepycat/je/dbi/EnvironmentImpl.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/com/sleepycat/je/dbi/EnvironmentImpl.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/com/sleepycat/je/dbi/EnvironmentImpl.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+package com.sleepycat.je.dbi;
+import java.io.File;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.logging.ConsoleHandler;
+import java.util.logging.FileHandler;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
+import com.sleepycat.je.CheckpointConfig;
+import com.sleepycat.je.Database;
+import com.sleepycat.je.DatabaseConfig;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.DbInternal;
+import com.sleepycat.je.EnvironmentConfig;
+import com.sleepycat.je.EnvironmentMutableConfig;
+import com.sleepycat.je.LockStats;
+import com.sleepycat.je.RunRecoveryException;
+import com.sleepycat.je.Transaction;
+import com.sleepycat.je.TransactionConfig;
+import com.sleepycat.je.cleaner.Cleaner;
+import com.sleepycat.je.cleaner.UtilizationProfile;
+import com.sleepycat.je.cleaner.UtilizationTracker;
+import com.sleepycat.je.config.EnvironmentParams;
+import com.sleepycat.je.log.FileManager;
+import com.sleepycat.je.log.LogManager;
+import com.sleepycat.je.log.SyncedLogManager;
+import com.sleepycat.je.recovery.Checkpointer;
+import com.sleepycat.je.recovery.RecoveryInfo;
+import com.sleepycat.je.recovery.RecoveryManager;
+import com.sleepycat.je.tree.BIN;
+import com.sleepycat.je.tree.BINReference;
+import com.sleepycat.je.tree.IN;
+import com.sleepycat.je.tree.Key;
+import com.sleepycat.je.txn.Locker;
+import com.sleepycat.je.txn.Txn;
+import com.sleepycat.je.txn.TxnManager;
+import com.sleepycat.je.utilint.DbLsn;
+import com.sleepycat.je.utilint.PropUtil;
+import com.sleepycat.je.utilint.Tracer;
+import de.ovgu.cide.jakutil.*;
+//#if BerkeleyDB-FH-3
+import com.sleepycat.je.evictor.Evictor;
+import com.sleepycat.je.incomp.INCompressor;
+import com.sleepycat.je.VerifyConfig;
+import com.sleepycat.je.latch.Latch;
+import com.sleepycat.je.latch.LatchSupport;
+import com.sleepycat.je.latch.SharedLatch;
+import com.sleepycat.je.log.LatchedLogManager;
+//#elif BerkeleyDB-FH-8
+import com.sleepycat.je.log.TraceLogHandler;
+import com.sleepycat.je.incomp.INCompressor;
+import com.sleepycat.je.VerifyConfig;
+import com.sleepycat.je.EnvironmentStats;
+import com.sleepycat.je.StatsConfig;
+import com.sleepycat.je.TransactionStats;
+//#elif BerkeleyDB-FH-9
+import com.sleepycat.je.log.TraceLogHandler;
+import com.sleepycat.je.evictor.Evictor;
+import com.sleepycat.je.EnvironmentStats;
+import com.sleepycat.je.StatsConfig;
+import com.sleepycat.je.TransactionStats;
+import com.sleepycat.je.latch.Latch;
+import com.sleepycat.je.latch.LatchSupport;
+import com.sleepycat.je.latch.SharedLatch;
+import com.sleepycat.je.log.LatchedLogManager;
+//#elif BerkeleyDB-FH-7
+import com.sleepycat.je.EnvironmentStats;
+import com.sleepycat.je.StatsConfig;
+import com.sleepycat.je.TransactionStats;
+import com.sleepycat.je.latch.Latch;
+import com.sleepycat.je.latch.LatchSupport;
+import com.sleepycat.je.latch.SharedLatch;
+import com.sleepycat.je.log.LatchedLogManager;
+//#elif BerkeleyDB-FH-4 | BerkeleyDB-FH-6
+import com.sleepycat.je.log.TraceLogHandler;
+import com.sleepycat.je.evictor.Evictor;
+import com.sleepycat.je.incomp.INCompressor;
+import com.sleepycat.je.VerifyConfig;
+import com.sleepycat.je.EnvironmentStats;
+import com.sleepycat.je.StatsConfig;
+import com.sleepycat.je.TransactionStats;
+import com.sleepycat.je.latch.Latch;
+import com.sleepycat.je.latch.LatchSupport;
+import com.sleepycat.je.latch.SharedLatch;
+import com.sleepycat.je.log.LatchedLogManager;
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-5
+import com.sleepycat.je.evictor.Evictor;
+import com.sleepycat.je.incomp.INCompressor;
+import com.sleepycat.je.latch.Latch;
+import com.sleepycat.je.latch.LatchSupport;
+import com.sleepycat.je.latch.SharedLatch;
+import com.sleepycat.je.log.LatchedLogManager;
+//#endif
+public class EnvironmentImpl implements EnvConfigObserver {
+private static final boolean TEST_NO_LOCKING_MODE = false;
+private DbEnvState envState;
+private boolean closing;
+private File envHome;
+private int referenceCount;
+private boolean isTransactional;
+private boolean isNoLocking;
+private boolean isReadOnly;
+private MemoryBudget memoryBudget;
+private long lockTimeout;
+private long txnTimeout;
+private DbTree dbMapTree;
+private long mapTreeRootLsn = DbLsn.NULL_LSN;
+private INList inMemoryINs;
+private DbConfigManager configManager;
+private List configObservers;
+protected LogManager logManager;
+private FileManager fileManager;
+private TxnManager txnManager;
+private Checkpointer checkpointer;
+private Cleaner cleaner;
+private RecoveryInfo lastRecoveryInfo;
+private RunRecoveryException savedInvalidatingException;
+private static boolean forcedYield = false;
+private static int threadLocalReferenceCount = 0;
+private static boolean noComparators = false;
+public static final boolean JAVA5_AVAILABLE;
+private static final String DISABLE_JAVA_ADLER32 = "je.disable.java.adler32";
+static {
+boolean ret = false;
+if (System.getProperty(DISABLE_JAVA_ADLER32) == null) {
+String javaVersion = System.getProperty("java.version");
+if (javaVersion != null && !javaVersion.startsWith("1.4.")) {
+ret = true;
+}
+}
+JAVA5_AVAILABLE = ret;
+}
+private Logger envLogger;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6
+private Evictor evictor;
+private INCompressor inCompressor;
+private static boolean fairLatches;
+private Latch mapTreeRootLatch;
+private SharedLatch triggerLatch;
+//#elif BerkeleyDB-FH-7
+private static boolean fairLatches;
+private Latch mapTreeRootLatch;
+private SharedLatch triggerLatch;
+//#elif BerkeleyDB-FH-8
+private INCompressor inCompressor;
+//#elif BerkeleyDB-FH-9
+private Evictor evictor;
+private static boolean fairLatches;
+private Latch mapTreeRootLatch;
+private SharedLatch triggerLatch;
+//#endif
+public EnvironmentImpl(File envHome, EnvironmentConfig envConfig) throws DatabaseException {
+try {
+this.envHome = envHome;
+envState = DbEnvState.INIT;
+this.hook323();
+configManager = new DbConfigManager(envConfig);
+configObservers = new ArrayList();
+addConfigObserver(this);
+memoryBudget = new MemoryBudget(this, configManager);
+this.hook336(envHome);
+forcedYield = configManager.getBoolean(EnvironmentParams.ENV_FORCED_YIELD);
+isTransactional = configManager.getBoolean(EnvironmentParams.ENV_INIT_TXN);
+isNoLocking = !(configManager.getBoolean(EnvironmentParams.ENV_INIT_LOCKING));
+if (isTransactional && isNoLocking) {
+if (TEST_NO_LOCKING_MODE) {
+isNoLocking = !isTransactional;
+} else {
+throw new IllegalArgumentException("Can't set 'je.env.isNoLocking' and " + "'je.env.isTransactional';");
+}
+}
+this.hook322();
+isReadOnly = configManager.getBoolean(EnvironmentParams.ENV_RDONLY);
+fileManager = new FileManager(this, envHome, isReadOnly);
+if (!envConfig.getAllowCreate() && !fileManager.filesExist()) {
+throw new DatabaseException("Enviroment creation isn't allowed, " + " but there is no pre-existing " + " environment in " + envHome);
+}
+this.hook321();
+inMemoryINs = new INList(this);
+txnManager = new TxnManager(this);
+createDaemons();
+dbMapTree = new DbTree(this);
+referenceCount = 0;
+this.hook320();
+if (configManager.getBoolean(EnvironmentParams.ENV_RECOVERY)) {
+try {
+RecoveryManager recoveryManager = new RecoveryManager(this);
+lastRecoveryInfo = recoveryManager.recover(isReadOnly);
+} finally {
+try {
+logManager.flush();
+fileManager.clear();
+} catch (IOException e) {
+throw new DatabaseException(e.getMessage());
+}
+}
+} else {
+isReadOnly = true;
+noComparators = true;
+}
+runOrPauseDaemons(configManager);
+lockTimeout = PropUtil.microsToMillis(configManager.getLong(EnvironmentParams.LOCK_TIMEOUT));
+txnTimeout = PropUtil.microsToMillis(configManager.getLong(EnvironmentParams.TXN_TIMEOUT));
+this.hook335();
+open();
+} catch (DatabaseException e) {
+if (fileManager != null) {
+try {
+fileManager.close();
+} catch (IOException IOE) {
+}
+}
+throw e;
+}
+}
+public void envConfigUpdate(DbConfigManager mgr) throws DatabaseException {
+runOrPauseDaemons(mgr);
+}
+private void createDaemons() throws DatabaseException {
+new EnvironmentImpl_createDaemons(this).execute();
+}
+private void runOrPauseDaemons(DbConfigManager mgr) throws DatabaseException {
+if (!isReadOnly) {
+this.hook330(mgr);
+this.hook333(mgr);
+this.hook326(mgr);
+}
+this.hook317(mgr);
+}
+public UtilizationTracker getUtilizationTracker() {
+return cleaner.getUtilizationTracker();
+}
+public UtilizationProfile getUtilizationProfile() {
+return cleaner.getUtilizationProfile();
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+private void logMapTreeRoot__wrappee__base() throws DatabaseException {
+mapTreeRootLsn = logManager.log(dbMapTree);
+}
+//#endif
+public void logMapTreeRoot() throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+mapTreeRootLatch.acquire();
+try {
+logMapTreeRoot__wrappee__base();
+} finally {
+mapTreeRootLatch.release();
+}
+}
+private void rewriteMapTreeRoot__wrappee__base(long cleanerTargetLsn) throws DatabaseException {
+if (DbLsn.compareTo(cleanerTargetLsn, mapTreeRootLsn) == 0) {
+//#endif
+mapTreeRootLsn = logManager.log(dbMapTree);
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+public void rewriteMapTreeRoot(long cleanerTargetLsn) throws DatabaseException {
+//#if BerkeleyDB-FH-8
+if (DbLsn.compareTo(cleanerTargetLsn, mapTreeRootLsn) == 0) {
+mapTreeRootLsn = logManager.log(dbMapTree);
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+mapTreeRootLatch.acquire();
+try {
+rewriteMapTreeRoot__wrappee__base(cleanerTargetLsn);
+} finally {
+mapTreeRootLatch.release();
+//#endif
+}
+}
+public long getRootLsn() {
+return mapTreeRootLsn;
+}
+public void readMapTreeFromLog(long rootLsn) throws DatabaseException {
+dbMapTree = (DbTree) logManager.get(rootLsn);
+dbMapTree.setEnvironmentImpl(this);
+this.hook324(rootLsn);
+}
+public void open() {
+envState = DbEnvState.OPEN;
+}
+public void invalidate(RunRecoveryException e) {
+savedInvalidatingException = e;
+envState = DbEnvState.INVALID;
+requestShutdownDaemons();
+}
+public boolean isOpen() {
+return (envState == DbEnvState.OPEN);
+}
+public boolean isClosing() {
+return closing;
+}
+public boolean isClosed() {
+return (envState == DbEnvState.CLOSED);
+}
+public boolean mayNotWrite() {
+return (envState == DbEnvState.INVALID) || (envState == DbEnvState.CLOSED);
+}
+public void checkIfInvalid() throws RunRecoveryException {
+if (envState == DbEnvState.INVALID) {
+savedInvalidatingException.setAlreadyThrown();
+throw savedInvalidatingException;
+}
+}
+public void checkNotClosed() throws DatabaseException {
+if (envState == DbEnvState.CLOSED) {
+throw new DatabaseException("Attempt to use a Environment that has been closed.");
+}
+}
+public synchronized void close() throws DatabaseException {
+if (--referenceCount <= 0) {
+doClose(true);
+}
+}
+public synchronized void close(boolean doCheckpoint) throws DatabaseException {
+if (--referenceCount <= 0) {
+doClose(doCheckpoint);
+}
+}
+private void doClose(boolean doCheckpoint) throws DatabaseException {
+StringBuffer errors = new StringBuffer();
+try {
+this.hook319();
+try {
+envState.checkState(DbEnvState.VALID_FOR_CLOSE, DbEnvState.CLOSED);
+} catch (DatabaseException DBE) {
+throw DBE;
+}
+requestShutdownDaemons();
+if (doCheckpoint && !isReadOnly && (envState != DbEnvState.INVALID) && logManager.getLastLsnAtRecovery() != fileManager.getLastUsedLsn()) {
+CheckpointConfig ckptConfig = new CheckpointConfig();
+ckptConfig.setForce(true);
+ckptConfig.setMinimizeRecoveryTime(true);
+try {
+invokeCheckpoint(ckptConfig, false, "close");
+} catch (DatabaseException IE) {
+errors.append("\nException performing checkpoint: ");
+errors.append(IE.toString()).append("\n");
+}
+}
+try {
+shutdownDaemons();
+} catch (InterruptedException IE) {
+errors.append("\nException shutting down daemon threads: ");
+errors.append(IE.toString()).append("\n");
+}
+this.hook318();
+try {
+logManager.flush();
+} catch (DatabaseException DBE) {
+errors.append("\nException flushing log manager: ");
+errors.append(DBE.toString()).append("\n");
+}
+try {
+fileManager.clear();
+} catch (IOException IOE) {
+errors.append("\nException clearing file manager: ");
+errors.append(IOE.toString()).append("\n");
+} catch (DatabaseException DBE) {
+errors.append("\nException clearing file manager: ");
+errors.append(DBE.toString()).append("\n");
+}
+try {
+fileManager.close();
+} catch (IOException IOE) {
+errors.append("\nException clearing file manager: ");
+errors.append(IOE.toString()).append("\n");
+} catch (DatabaseException DBE) {
+errors.append("\nException clearing file manager: ");
+errors.append(DBE.toString()).append("\n");
+}
+try {
+inMemoryINs.clear();
+} catch (DatabaseException DBE) {
+errors.append("\nException closing file manager: ");
+errors.append(DBE.toString()).append("\n");
+}
+this.hook337();
+DbEnvPool.getInstance().remove(envHome);
+this.hook325(errors);
+} finally {
+envState = DbEnvState.CLOSED;
+}
+if (errors.length() > 0 && savedInvalidatingException == null) {
+throw new RunRecoveryException(this, errors.toString());
+}
+}
+public synchronized void closeAfterRunRecovery() throws DatabaseException {
+try {
+shutdownDaemons();
+} catch (InterruptedException IE) {
+}
+try {
+fileManager.clear();
+} catch (Exception e) {
+}
+try {
+fileManager.close();
+} catch (Exception e) {
+}
+DbEnvPool.getInstance().remove(envHome);
+}
+public synchronized void forceClose() throws DatabaseException {
+referenceCount = 1;
+close();
+}
+public synchronized void incReferenceCount() {
+referenceCount++;
+}
+public static int getThreadLocalReferenceCount() {
+return threadLocalReferenceCount;
+}
+public static synchronized void incThreadLocalReferenceCount() {
+threadLocalReferenceCount++;
+}
+public static synchronized void decThreadLocalReferenceCount() {
+threadLocalReferenceCount--;
+}
+public static boolean getNoComparators() {
+return noComparators;
+}
+public boolean invokeCheckpoint(CheckpointConfig config, boolean flushAll, String invokingSource) throws DatabaseException {
+if (checkpointer != null) {
+checkpointer.doCheckpoint(config, flushAll, invokingSource);
+return true;
+} else {
+return false;
+}
+}
+public int invokeCleaner() throws DatabaseException {
+if (cleaner != null) {
+return cleaner.doClean(true, false);
+} else {
+return 0;
+}
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+private void requestShutdownDaemons__wrappee__base() {
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6
+private void requestShutdownDaemons() {
+//#endif
+closing = true;
+this.hook331();
+this.hook334();
+this.hook327();
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+private void requestShutdownDaemons() {
+requestShutdownDaemons__wrappee__base();
+if (cleaner != null) {
+cleaner.requestShutdown();
+}
+}
+//#endif
+private void shutdownDaemons__wrappee__base() throws InterruptedException {
+shutdownCheckpointer();
+}
+//#if BerkeleyDB-FH-7
+private void shutdownDaemons() throws InterruptedException {
+shutdownCleaner();
+//#elif BerkeleyDB-FH-8
+private void shutdownDaemons__wrappee__CleanerDaemon() throws InterruptedException {
+shutdownCleaner();
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+private void shutdownDaemons__wrappee__Evictor() throws InterruptedException {
+//#endif
+shutdownDaemons__wrappee__base();
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+shutdownEvictor();
+//#endif
+}
+//#if BerkeleyDB-FH-3
+private void shutdownDaemons__wrappee__CleanerDaemon() throws InterruptedException {
+shutdownCleaner();
+shutdownDaemons__wrappee__Evictor();
+}
+private void shutdownDaemons() throws InterruptedException {
+shutdownINCompressor();
+shutdownDaemons__wrappee__CleanerDaemon();
+}
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6
+private void shutdownDaemons() throws InterruptedException {
+shutdownINCompressor();
+shutdownDaemons__wrappee__Evictor();
+}
+//#elif BerkeleyDB-FH-8
+private void shutdownDaemons() throws InterruptedException {
+shutdownINCompressor();
+shutdownDaemons__wrappee__CleanerDaemon();
+}
+//#elif BerkeleyDB-FH-9
+private void shutdownDaemons() throws InterruptedException {
+shutdownCleaner();
+shutdownDaemons__wrappee__Evictor();
+}
+//#endif
+void shutdownCheckpointer() throws InterruptedException {
+if (checkpointer != null) {
+this.hook328();
+checkpointer = null;
+}
+return;
+}
+public boolean isNoLocking() {
+return isNoLocking;
+}
+public boolean isTransactional() {
+return isTransactional;
+}
+public boolean isReadOnly() {
+return isReadOnly;
+}
+public DatabaseImpl createDb(Locker locker, String databaseName, DatabaseConfig dbConfig, Database databaseHandle) throws DatabaseException {
+return dbMapTree.createDb(locker, databaseName, dbConfig, databaseHandle);
+}
+public DatabaseImpl getDb(Locker locker, String databaseName, Database databaseHandle) throws DatabaseException {
+return dbMapTree.getDb(locker, databaseName, databaseHandle);
+}
+public List getDbNames() throws DatabaseException {
+return dbMapTree.getDbNames();
+}
+public void dumpMapTree() throws DatabaseException {
+dbMapTree.dump();
+}
+public Txn txnBegin(Transaction parent, TransactionConfig txnConfig) throws DatabaseException {
+if (!isTransactional) {
+throw new DatabaseException("beginTransaction called, " + " but Environment was not opened " + "with transactional cpabilities");
+}
+return txnManager.txnBegin(parent, txnConfig);
+}
+public LogManager getLogManager() {
+return logManager;
+}
+public FileManager getFileManager() {
+return fileManager;
+}
+public DbTree getDbMapTree() {
+return dbMapTree;
+}
+public DbConfigManager getConfigManager() {
+return configManager;
+}
+public EnvironmentConfig cloneConfig() {
+return DbInternal.cloneConfig(configManager.getEnvironmentConfig());
+}
+public EnvironmentMutableConfig cloneMutableConfig() {
+return DbInternal.cloneMutableConfig(configManager.getEnvironmentConfig());
+}
+public void checkImmutablePropsForEquality(EnvironmentConfig config) throws IllegalArgumentException {
+DbInternal.checkImmutablePropsForEquality(configManager.getEnvironmentConfig(), config);
+}
+public synchronized void setMutableConfig(EnvironmentMutableConfig config) throws DatabaseException {
+EnvironmentConfig newConfig = DbInternal.cloneConfig(configManager.getEnvironmentConfig());
+DbInternal.copyMutablePropsTo(config, newConfig);
+configManager = new DbConfigManager(newConfig);
+for (int i = configObservers.size() - 1; i >= 0; i -= 1) {
+EnvConfigObserver o = (EnvConfigObserver) configObservers.get(i);
+o.envConfigUpdate(configManager);
+}
+}
+public synchronized void addConfigObserver(EnvConfigObserver o) {
+configObservers.add(o);
+}
+public synchronized void removeConfigObserver(EnvConfigObserver o) {
+configObservers.remove(o);
+}
+public INList getInMemoryINs() {
+return inMemoryINs;
+}
+public TxnManager getTxnManager() {
+return txnManager;
+}
+public Checkpointer getCheckpointer() {
+return checkpointer;
+}
+public Cleaner getCleaner() {
+return cleaner;
+}
+public MemoryBudget getMemoryBudget() {
+return memoryBudget;
+}
+public RecoveryInfo getLastRecoveryInfo() {
+return lastRecoveryInfo;
+}
+public File getEnvironmentHome() {
+return envHome;
+}
+public long getTxnTimeout() {
+return txnTimeout;
+}
+public long getLockTimeout() {
+return lockTimeout;
+}
+public static boolean maybeForceYield() {
+if (forcedYield) {
+Thread.yield();
+}
+return true;
+}
+//#if BerkeleyDB-FH-4
+private void hook317__wrappee__base(DbConfigManager mgr) throws DatabaseException {
+}
+//#endif
+protected void hook317(DbConfigManager mgr) throws DatabaseException {
+//#if BerkeleyDB-FH-4
+evictor.runOrPause(mgr.getBoolean(EnvironmentParams.ENV_RUN_EVICTOR));
+hook317__wrappee__base(mgr);
+//#endif
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+private void hook318__wrappee__base() throws DatabaseException {
+}
+//#endif
+protected void hook318() throws DatabaseException {
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+Tracer.trace(Level.FINE, this, "Env " + envHome + " daemons shutdown");
+hook318__wrappee__base();
+//#endif
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+private void hook319__wrappee__base() throws DatabaseException {
+}
+//#endif
+protected void hook319() throws DatabaseException {
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+Tracer.trace(Level.FINE, this, "Close of environment " + envHome + " started");
+hook319__wrappee__base();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+private void hook320__wrappee__base() throws DatabaseException {
+}
+//#endif
+protected void hook320() throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+triggerLatch = LatchSupport.makeSharedLatch("TriggerLatch", this);
+hook320__wrappee__base();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+private void hook321__wrappee__base() throws DatabaseException {
+logManager = new SyncedLogManager(this, isReadOnly);
+}
+//#endif
+protected void hook321() throws DatabaseException {
+//#if BerkeleyDB-FH-8
+logManager = new SyncedLogManager(this, isReadOnly);
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+if (fairLatches) {
+logManager = new LatchedLogManager(this, isReadOnly);
+} else {
+hook321__wrappee__base();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+private void hook322__wrappee__base() throws DatabaseException {
+}
+//#endif
+protected void hook322() throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+fairLatches = configManager.getBoolean(EnvironmentParams.ENV_FAIR_LATCHES);
+hook322__wrappee__base();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+private void hook323__wrappee__base() throws DatabaseException {
+}
+//#endif
+protected void hook323() throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+mapTreeRootLatch = LatchSupport.makeLatch("MapTreeRoot", this);
+hook323__wrappee__base();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+private void hook324__wrappee__base(long rootLsn) throws DatabaseException {
+//#elif BerkeleyDB-FH-8
+protected void hook324(long rootLsn) throws DatabaseException {
+//#endif
+mapTreeRootLsn = rootLsn;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+protected void hook324(long rootLsn) throws DatabaseException {
+mapTreeRootLatch.acquire();
+//#elif BerkeleyDB-FH-8
+private void hook325__wrappee__base(StringBuffer errors) throws DatabaseException {
+}
+protected void hook325(StringBuffer errors) throws DatabaseException {
+//#endif
+try {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+hook324__wrappee__base(rootLsn);
+} finally {
+mapTreeRootLatch.release();
+//#elif BerkeleyDB-FH-8
+checkLeaks();
+this.hook311();
+} catch (DatabaseException DBE) {
+errors.append("\nException performing validity checks: ");
+errors.append(DBE.toString()).append("\n");
+//#endif
+}
+//#if BerkeleyDB-FH-8
+hook325__wrappee__base(errors);
+//#endif
+}
+//#if BerkeleyDB-FH-8
+private void hook326__wrappee__base(DbConfigManager mgr) throws DatabaseException {
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+protected void hook325(StringBuffer errors) throws DatabaseException {
+//#elif BerkeleyDB-FH-3 | BerkeleyDB-FH-4
+private void hook325__wrappee__base(StringBuffer errors) throws DatabaseException {
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6
+private void hook326__wrappee__base(DbConfigManager mgr) throws DatabaseException {
+}
+//#elif BerkeleyDB-FH-3 | BerkeleyDB-FH-4
+protected void hook325(StringBuffer errors) throws DatabaseException {
+try {
+checkLeaks();
+this.hook311();
+} catch (DatabaseException DBE) {
+errors.append("\nException performing validity checks: ");
+errors.append(DBE.toString()).append("\n");
+}
+hook325__wrappee__base(errors);
+}
+private void hook326__wrappee__base(DbConfigManager mgr) throws DatabaseException {
+}
+//#endif
+protected void hook326(DbConfigManager mgr) throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8
+checkpointer.runOrPause(mgr.getBoolean(EnvironmentParams.ENV_RUN_CHECKPOINTER));
+hook326__wrappee__base(mgr);
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8
+private void hook327__wrappee__base() {
+}
+//#endif
+protected void hook327() {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8
+if (checkpointer != null) {
+checkpointer.requestShutdown();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8
+hook327__wrappee__base();
+}
+private void hook328__wrappee__base() throws InterruptedException {
+}
+//#endif
+protected void hook328() throws InterruptedException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8
+checkpointer.shutdown();
+checkpointer.clearEnv();
+hook328__wrappee__base();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8
+private void hook330__wrappee__base(DbConfigManager mgr) throws DatabaseException {
+}
+//#endif
+protected void hook330(DbConfigManager mgr) throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8
+inCompressor.runOrPause(mgr.getBoolean(EnvironmentParams.ENV_RUN_INCOMPRESSOR));
+hook330__wrappee__base(mgr);
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8
+private void hook331__wrappee__base() {
+}
+//#endif
+protected void hook331() {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8
+if (inCompressor != null) {
+inCompressor.requestShutdown();
+//#endif
+}
+//#if BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+private void hook333__wrappee__base(DbConfigManager mgr) throws DatabaseException {
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8
+hook331__wrappee__base();
+//#endif
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-8
+private void hook333__wrappee__base(DbConfigManager mgr) throws DatabaseException {
+}
+//#endif
+protected void hook333(DbConfigManager mgr) throws DatabaseException {
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+cleaner.runOrPause(mgr.getBoolean(EnvironmentParams.ENV_RUN_CLEANER) && !mgr.getBoolean(EnvironmentParams.LOG_MEMORY_ONLY));
+hook333__wrappee__base(mgr);
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+private void hook334__wrappee__base() {
+}
+//#endif
+protected void hook334() {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+if (evictor != null) {
+evictor.requestShutdown();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+hook334__wrappee__base();
+}
+private void hook335__wrappee__base() throws DatabaseException {
+}
+//#endif
+protected void hook335() throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+memoryBudget.initCacheMemoryUsage();
+hook335__wrappee__base();
+//#endif
+}
+private void hook336__wrappee__base(File envHome) throws DatabaseException {
+}
+protected void hook336(File envHome) throws DatabaseException {
+envLogger = initLogger(envHome);
+hook336__wrappee__base(envHome);
+}
+private void hook337__wrappee__base() throws DatabaseException {
+}
+protected void hook337() throws DatabaseException {
+closeLogger();
+hook337__wrappee__base();
+}
+private Logger initLogger(File envHome) throws DatabaseException {
+return new EnvironmentImpl_initLogger(this, envHome).execute();
+}
+public void closeLogger() {
+Handler[] handlers = envLogger.getHandlers();
+for (int i = 0; i < handlers.length; i++) {
+handlers[i].close();
+}
+}
+public Logger getLogger() {
+return envLogger;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+public void invokeEvictor() throws DatabaseException {
+if (evictor != null) {
+evictor.doEvict(Evictor.SOURCE_MANUAL);
+//#elif BerkeleyDB-FH-7 | BerkeleyDB-FH-8
+public void dbRename(Locker locker, String databaseName, String newName) throws DatabaseException {
+dbMapTree.dbRename(locker, databaseName, newName);
+//#endif
+}
+//#if BerkeleyDB-FH-7 | BerkeleyDB-FH-8
+public void shutdownCleaner() throws InterruptedException {
+if (cleaner != null) {
+cleaner.shutdown();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+public void shutdownEvictor() throws InterruptedException {
+if (evictor != null) {
+evictor.shutdown();
+evictor.clearEnv();
+evictor = null;
+}
+//#endif
+return;
+}
+//#if BerkeleyDB-FH-7
+synchronized public EnvironmentStats loadStats(StatsConfig config) throws DatabaseException {
+EnvironmentStats stats = new EnvironmentStats();
+this.hook314(config, stats);
+this.hook315(config, stats);
+checkpointer.loadStats(config, stats);
+cleaner.loadStats(config, stats);
+logManager.loadStats(config, stats);
+this.hook316(config, stats);
+return stats;
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+public Evictor getEvictor() {
+return evictor;
+//#elif BerkeleyDB-FH-8
+public INCompressor getINCompressor() {
+return inCompressor;
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+void alertEvictor() {
+if (evictor != null) {
+evictor.alert();
+//#elif BerkeleyDB-FH-7
+synchronized public LockStats lockStat(StatsConfig config) throws DatabaseException {
+return txnManager.lockStat(config);
+//#elif BerkeleyDB-FH-8
+public void addToCompressorQueue(BIN bin, Key deletedKey, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addBinKeyToQueue(bin, deletedKey, doWakeup);
+//#endif
+}
+//#if BerkeleyDB-FH-7
+synchronized public TransactionStats txnStat(StatsConfig config) throws DatabaseException {
+return txnManager.txnStat(config);
+//#endif
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6
+public void dbRemove(Locker locker, String databaseName) throws DatabaseException {
+dbMapTree.dbRemove(locker, databaseName);
+//#elif BerkeleyDB-FH-7
+protected void hook314(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+//#elif BerkeleyDB-FH-8
+public void addToCompressorQueue(BINReference binRef, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addBinRefToQueue(binRef, doWakeup);
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3
+public void dbRename(Locker locker, String databaseName, String newName) throws DatabaseException {
+dbMapTree.dbRename(locker, databaseName, newName);
+//#elif BerkeleyDB-FH-9
+public void shutdownCleaner() throws InterruptedException {
+if (cleaner != null) {
+cleaner.shutdown();
+//#elif BerkeleyDB-FH-5
+public TruncateResult truncate(Locker locker, DatabaseImpl database) throws DatabaseException {
+return dbMapTree.truncate(locker, database, true);
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3
+public void dbRemove(Locker locker, String databaseName) throws DatabaseException {
+dbMapTree.dbRemove(locker, databaseName);
+//#elif BerkeleyDB-FH-5
+public long truncate(Locker locker, String databaseName, boolean returnCount) throws DatabaseException {
+return dbMapTree.truncate(locker, databaseName, returnCount);
+//#elif BerkeleyDB-FH-9
+return;
+//#elif BerkeleyDB-FH-4 | BerkeleyDB-FH-6
+public INCompressor getINCompressor() {
+return inCompressor;
+//#elif BerkeleyDB-FH-7
+protected void hook315(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+//#endif
+}
+//#if BerkeleyDB-FH-5
+public void dbRemove(Locker locker, String databaseName) throws DatabaseException {
+dbMapTree.dbRemove(locker, databaseName);
+//#elif BerkeleyDB-FH-9
+synchronized public EnvironmentStats loadStats(StatsConfig config) throws DatabaseException {
+EnvironmentStats stats = new EnvironmentStats();
+this.hook314(config, stats);
+this.hook315(config, stats);
+checkpointer.loadStats(config, stats);
+cleaner.loadStats(config, stats);
+logManager.loadStats(config, stats);
+this.hook316(config, stats);
+return stats;
+//#elif BerkeleyDB-FH-1
+public INCompressor getINCompressor() {
+return inCompressor;
+//#elif BerkeleyDB-FH-7
+protected void hook316(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+//#elif BerkeleyDB-FH-4 | BerkeleyDB-FH-6
+public void addToCompressorQueue(BIN bin, Key deletedKey, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addBinKeyToQueue(bin, deletedKey, doWakeup);
+//#elif BerkeleyDB-FH-8
+public void addToCompressorQueue(Collection binRefs, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addMultipleBinRefsToQueue(binRefs, doWakeup);
+//#elif BerkeleyDB-FH-3
+public void shutdownCleaner() throws InterruptedException {
+if (cleaner != null) {
+cleaner.shutdown();
+//#endif
+}
+//#if BerkeleyDB-FH-3
+return;
+//#elif BerkeleyDB-FH-9
+synchronized public LockStats lockStat(StatsConfig config) throws DatabaseException {
+return txnManager.lockStat(config);
+//#elif BerkeleyDB-FH-5
+public INCompressor getINCompressor() {
+return inCompressor;
+//#elif BerkeleyDB-FH-1
+public void addToCompressorQueue(BIN bin, Key deletedKey, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addBinKeyToQueue(bin, deletedKey, doWakeup);
+//#elif BerkeleyDB-FH-7
+public static boolean getFairLatches() {
+return fairLatches;
+//#endif
+}
+//#if BerkeleyDB-FH-8
+public void lazyCompress(IN in) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.lazyCompress(in);
+//#elif BerkeleyDB-FH-9
+synchronized public TransactionStats txnStat(StatsConfig config) throws DatabaseException {
+return txnManager.txnStat(config);
+//#elif BerkeleyDB-FH-3
+public INCompressor getINCompressor() {
+return inCompressor;
+//#elif BerkeleyDB-FH-7
+public SharedLatch getTriggerLatch() {
+return triggerLatch;
+//#elif BerkeleyDB-FH-5
+public void addToCompressorQueue(BIN bin, Key deletedKey, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addBinKeyToQueue(bin, deletedKey, doWakeup);
+//#elif BerkeleyDB-FH-4 | BerkeleyDB-FH-6
+public void addToCompressorQueue(BINReference binRef, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addBinRefToQueue(binRef, doWakeup);
+//#endif
+}
+//#if BerkeleyDB-FH-9
+protected void hook314(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+//#elif BerkeleyDB-FH-3
+public void addToCompressorQueue(BIN bin, Key deletedKey, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addBinKeyToQueue(bin, deletedKey, doWakeup);
+//#elif BerkeleyDB-FH-7
+public long forceLogFileFlip() throws DatabaseException {
+Tracer newRec = new Tracer("File Flip");
+return logManager.logForceFlip(newRec);
+//#elif BerkeleyDB-FH-1
+public void addToCompressorQueue(BINReference binRef, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addBinRefToQueue(binRef, doWakeup);
+//#endif
+}
+//#if BerkeleyDB-FH-4
+public void addToCompressorQueue(Collection binRefs, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addMultipleBinRefsToQueue(binRefs, doWakeup);
+}
+}
+public void lazyCompress(IN in) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.lazyCompress(in);
+}
+}
+public boolean invokeCompressor() throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.doCompress();
+return true;
+} else {
+return false;
+}
+}
+public void shutdownINCompressor() throws InterruptedException {
+if (inCompressor != null) {
+inCompressor.shutdown();
+inCompressor.clearEnv();
+inCompressor = null;
+}
+return;
+}
+public int getINCompressorQueueSize() throws DatabaseException {
+return inCompressor.getBinRefQueueSize();
+}
+private void checkLeaks() throws DatabaseException {
+new EnvironmentImpl_checkLeaks(this).execute();
+}
+private void hook311__wrappee__CheckLeaks() throws DatabaseException {
+}
+protected void hook311() throws DatabaseException {
+LatchSupport.clearNotes();
+hook311__wrappee__CheckLeaks();
+}
+synchronized public EnvironmentStats loadStats(StatsConfig config) throws DatabaseException {
+EnvironmentStats stats = new EnvironmentStats();
+this.hook314(config, stats);
+this.hook315(config, stats);
+checkpointer.loadStats(config, stats);
+cleaner.loadStats(config, stats);
+logManager.loadStats(config, stats);
+this.hook316(config, stats);
+return stats;
+}
+synchronized public LockStats lockStat(StatsConfig config) throws DatabaseException {
+return txnManager.lockStat(config);
+}
+synchronized public TransactionStats txnStat(StatsConfig config) throws DatabaseException {
+return txnManager.txnStat(config);
+}
+private void hook314__wrappee__Statistics(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+}
+protected void hook314(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+inCompressor.loadStats(config, stats);
+hook314__wrappee__Statistics(config, stats);
+}
+private void hook315__wrappee__Statistics(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+}
+protected void hook315(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+evictor.loadStats(config, stats);
+hook315__wrappee__Statistics(config, stats);
+}
+private void hook316__wrappee__Statistics(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+}
+protected void hook316(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+memoryBudget.loadStats(config, stats);
+hook316__wrappee__Statistics(config, stats);
+}
+public static boolean getFairLatches() {
+return fairLatches;
+}
+public SharedLatch getTriggerLatch() {
+return triggerLatch;
+}
+public void enableDebugLoggingToDbLog() throws DatabaseException {
+if (configManager.getBoolean(EnvironmentParams.JE_LOGGING_DBLOG)) {
+Handler dbLogHandler = new TraceLogHandler(this);
+Level level = Level.parse(configManager.get(EnvironmentParams.JE_LOGGING_LEVEL));
+dbLogHandler.setLevel(level);
+envLogger.addHandler(dbLogHandler);
+}
+}
+public void verifyCursors() throws DatabaseException {
+inCompressor.verifyCursors();
+}
+public boolean verify(VerifyConfig config, PrintStream out) throws DatabaseException {
+return dbMapTree.verify(config, out);
+}
+//#elif BerkeleyDB-FH-9
+private void hook315__wrappee__Statistics(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+}
+protected void hook315(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+evictor.loadStats(config, stats);
+hook315__wrappee__Statistics(config, stats);
+}
+private void hook316__wrappee__Statistics(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+}
+protected void hook316(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+memoryBudget.loadStats(config, stats);
+hook316__wrappee__Statistics(config, stats);
+}
+public static boolean getFairLatches() {
+return fairLatches;
+}
+public SharedLatch getTriggerLatch() {
+return triggerLatch;
+}
+public void enableDebugLoggingToDbLog() throws DatabaseException {
+if (configManager.getBoolean(EnvironmentParams.JE_LOGGING_DBLOG)) {
+Handler dbLogHandler = new TraceLogHandler(this);
+Level level = Level.parse(configManager.get(EnvironmentParams.JE_LOGGING_LEVEL));
+dbLogHandler.setLevel(level);
+envLogger.addHandler(dbLogHandler);
+}
+}
+//#elif BerkeleyDB-FH-8
+public boolean invokeCompressor() throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.doCompress();
+return true;
+} else {
+return false;
+}
+}
+public void shutdownINCompressor() throws InterruptedException {
+if (inCompressor != null) {
+inCompressor.shutdown();
+inCompressor.clearEnv();
+inCompressor = null;
+}
+return;
+}
+public int getINCompressorQueueSize() throws DatabaseException {
+return inCompressor.getBinRefQueueSize();
+}
+private void checkLeaks() throws DatabaseException {
+new EnvironmentImpl_checkLeaks(this).execute();
+}
+protected void hook311() throws DatabaseException {
+}
+synchronized public EnvironmentStats loadStats(StatsConfig config) throws DatabaseException {
+EnvironmentStats stats = new EnvironmentStats();
+this.hook314(config, stats);
+this.hook315(config, stats);
+checkpointer.loadStats(config, stats);
+cleaner.loadStats(config, stats);
+logManager.loadStats(config, stats);
+this.hook316(config, stats);
+return stats;
+}
+synchronized public LockStats lockStat(StatsConfig config) throws DatabaseException {
+return txnManager.lockStat(config);
+}
+synchronized public TransactionStats txnStat(StatsConfig config) throws DatabaseException {
+return txnManager.txnStat(config);
+}
+private void hook314__wrappee__Statistics(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+}
+protected void hook314(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+inCompressor.loadStats(config, stats);
+hook314__wrappee__Statistics(config, stats);
+}
+protected void hook315(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+}
+protected void hook316(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+}
+public void enableDebugLoggingToDbLog() throws DatabaseException {
+if (configManager.getBoolean(EnvironmentParams.JE_LOGGING_DBLOG)) {
+Handler dbLogHandler = new TraceLogHandler(this);
+Level level = Level.parse(configManager.get(EnvironmentParams.JE_LOGGING_LEVEL));
+dbLogHandler.setLevel(level);
+envLogger.addHandler(dbLogHandler);
+}
+}
+public void verifyCursors() throws DatabaseException {
+inCompressor.verifyCursors();
+}
+public boolean verify(VerifyConfig config, PrintStream out) throws DatabaseException {
+return dbMapTree.verify(config, out);
+}
+//#elif BerkeleyDB-FH-3
+}
+public void addToCompressorQueue(BINReference binRef, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addBinRefToQueue(binRef, doWakeup);
+}
+}
+public void addToCompressorQueue(Collection binRefs, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addMultipleBinRefsToQueue(binRefs, doWakeup);
+}
+}
+public void lazyCompress(IN in) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.lazyCompress(in);
+}
+}
+public boolean invokeCompressor() throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.doCompress();
+return true;
+} else {
+return false;
+}
+}
+public void shutdownINCompressor() throws InterruptedException {
+if (inCompressor != null) {
+inCompressor.shutdown();
+inCompressor.clearEnv();
+inCompressor = null;
+}
+return;
+}
+public int getINCompressorQueueSize() throws DatabaseException {
+return inCompressor.getBinRefQueueSize();
+}
+private void checkLeaks() throws DatabaseException {
+new EnvironmentImpl_checkLeaks(this).execute();
+}
+private void hook311__wrappee__CheckLeaks() throws DatabaseException {
+}
+protected void hook311() throws DatabaseException {
+LatchSupport.clearNotes();
+hook311__wrappee__CheckLeaks();
+}
+public static boolean getFairLatches() {
+return fairLatches;
+}
+public SharedLatch getTriggerLatch() {
+return triggerLatch;
+}
+public long forceLogFileFlip() throws DatabaseException {
+Tracer newRec = new Tracer("File Flip");
+return logManager.logForceFlip(newRec);
+}
+public void verifyCursors() throws DatabaseException {
+inCompressor.verifyCursors();
+}
+//#elif BerkeleyDB-FH-6
+public void addToCompressorQueue(Collection binRefs, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addMultipleBinRefsToQueue(binRefs, doWakeup);
+}
+}
+public void lazyCompress(IN in) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.lazyCompress(in);
+}
+}
+public boolean invokeCompressor() throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.doCompress();
+return true;
+} else {
+return false;
+}
+}
+public void shutdownINCompressor() throws InterruptedException {
+if (inCompressor != null) {
+inCompressor.shutdown();
+inCompressor.clearEnv();
+inCompressor = null;
+}
+return;
+}
+public int getINCompressorQueueSize() throws DatabaseException {
+return inCompressor.getBinRefQueueSize();
+}
+synchronized public EnvironmentStats loadStats(StatsConfig config) throws DatabaseException {
+EnvironmentStats stats = new EnvironmentStats();
+this.hook314(config, stats);
+this.hook315(config, stats);
+checkpointer.loadStats(config, stats);
+cleaner.loadStats(config, stats);
+logManager.loadStats(config, stats);
+this.hook316(config, stats);
+return stats;
+}
+synchronized public LockStats lockStat(StatsConfig config) throws DatabaseException {
+return txnManager.lockStat(config);
+}
+synchronized public TransactionStats txnStat(StatsConfig config) throws DatabaseException {
+return txnManager.txnStat(config);
+}
+private void hook314__wrappee__Statistics(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+}
+protected void hook314(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+inCompressor.loadStats(config, stats);
+hook314__wrappee__Statistics(config, stats);
+}
+private void hook315__wrappee__Statistics(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+}
+protected void hook315(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+evictor.loadStats(config, stats);
+hook315__wrappee__Statistics(config, stats);
+}
+private void hook316__wrappee__Statistics(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+}
+protected void hook316(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+memoryBudget.loadStats(config, stats);
+hook316__wrappee__Statistics(config, stats);
+}
+public static boolean getFairLatches() {
+return fairLatches;
+}
+public SharedLatch getTriggerLatch() {
+return triggerLatch;
+}
+public void enableDebugLoggingToDbLog() throws DatabaseException {
+if (configManager.getBoolean(EnvironmentParams.JE_LOGGING_DBLOG)) {
+Handler dbLogHandler = new TraceLogHandler(this);
+Level level = Level.parse(configManager.get(EnvironmentParams.JE_LOGGING_LEVEL));
+dbLogHandler.setLevel(level);
+envLogger.addHandler(dbLogHandler);
+}
+}
+public void verifyCursors() throws DatabaseException {
+inCompressor.verifyCursors();
+}
+public boolean verify(VerifyConfig config, PrintStream out) throws DatabaseException {
+return dbMapTree.verify(config, out);
+}
+//#elif BerkeleyDB-FH-1
+}
+public void addToCompressorQueue(Collection binRefs, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addMultipleBinRefsToQueue(binRefs, doWakeup);
+}
+}
+public void lazyCompress(IN in) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.lazyCompress(in);
+}
+}
+public boolean invokeCompressor() throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.doCompress();
+return true;
+} else {
+return false;
+}
+}
+public void shutdownINCompressor() throws InterruptedException {
+if (inCompressor != null) {
+inCompressor.shutdown();
+inCompressor.clearEnv();
+inCompressor = null;
+}
+return;
+}
+public int getINCompressorQueueSize() throws DatabaseException {
+return inCompressor.getBinRefQueueSize();
+}
+public static boolean getFairLatches() {
+return fairLatches;
+}
+public SharedLatch getTriggerLatch() {
+return triggerLatch;
+}
+//#elif BerkeleyDB-FH-5
+public void addToCompressorQueue(BINReference binRef, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addBinRefToQueue(binRef, doWakeup);
+}
+}
+public void addToCompressorQueue(Collection binRefs, boolean doWakeup) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.addMultipleBinRefsToQueue(binRefs, doWakeup);
+}
+}
+public void lazyCompress(IN in) throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.lazyCompress(in);
+}
+}
+public boolean invokeCompressor() throws DatabaseException {
+if (inCompressor != null) {
+inCompressor.doCompress();
+return true;
+} else {
+return false;
+}
+}
+public void shutdownINCompressor() throws InterruptedException {
+if (inCompressor != null) {
+inCompressor.shutdown();
+inCompressor.clearEnv();
+inCompressor = null;
+}
+return;
+}
+public int getINCompressorQueueSize() throws DatabaseException {
+return inCompressor.getBinRefQueueSize();
+}
+public static boolean getFairLatches() {
+return fairLatches;
+}
+public SharedLatch getTriggerLatch() {
+return triggerLatch;
+}
+//#endif
+@MethodObject
+static class EnvironmentImpl_createDaemons {
+protected EnvironmentImpl _this;
+protected long checkpointerWakeupTime;
+protected long compressorWakeupInterval;
+EnvironmentImpl_createDaemons(EnvironmentImpl _this) {
+this._this = _this;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+private void execute__wrappee__base() throws DatabaseException {
+//#elif BerkeleyDB-FH-7 | BerkeleyDB-FH-8
+void execute() throws DatabaseException {
+//#endif
+checkpointerWakeupTime = 0;
+this.hook329();
+_this.checkpointer = new Checkpointer(_this, checkpointerWakeupTime, "Checkpointer");
+this.hook332();
+_this.cleaner = new Cleaner(_this, "Cleaner");
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+void execute() throws DatabaseException {
+_this.evictor = new Evictor(_this, "Evictor");
+execute__wrappee__base();
+}
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+void execute() throws DatabaseException {
+_this.evictor = new Evictor(_this, "Evictor");
+execute__wrappee__base();
+}
+private void hook329__wrappee__base() throws DatabaseException {
+}
+//#endif
+protected void hook329() throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+checkpointerWakeupTime = Checkpointer.getWakeupPeriod(_this.configManager);
+hook329__wrappee__base();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8
+private void hook332__wrappee__base() throws DatabaseException {
+}
+//#endif
+protected void hook332() throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8
+compressorWakeupInterval = PropUtil.microsToMillis(_this.configManager.getLong(EnvironmentParams.COMPRESSOR_WAKEUP_INTERVAL));
+_this.inCompressor = new INCompressor(_this, compressorWakeupInterval, "INCompressor");
+hook332__wrappee__base();
+//#endif
+}
+}
+@MethodObject
+static class EnvironmentImpl_initLogger {
+protected EnvironmentImpl _this;
+protected File envHome;
+protected Logger logger;
+protected Level level;
+protected Handler consoleHandler;
+protected Handler fileHandler;
+protected int limit;
+protected int count;
+protected String logFilePattern;
+EnvironmentImpl_initLogger(EnvironmentImpl _this, File envHome) {
+this._this = _this;
+this.envHome = envHome;
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+Logger execute() throws DatabaseException {
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8
+private Logger execute__wrappee__LoggingBase() throws DatabaseException {
+//#endif
+logger = Logger.getAnonymousLogger();
+logger.setUseParentHandlers(false);
+level = Tracer.parseLevel(_this, EnvironmentParams.JE_LOGGING_LEVEL);
+logger.setLevel(level);
+return logger;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-5 | BerkeleyDB-FH-8
+Logger execute() throws DatabaseException {
+Logger result = execute__wrappee__LoggingBase();
+if (_this.configManager.getBoolean(EnvironmentParams.JE_LOGGING_CONSOLE)) {
+consoleHandler = new ConsoleHandler();
+consoleHandler.setLevel(level);
+logger.addHandler(consoleHandler);
+//#elif BerkeleyDB-FH-7
+Logger execute() throws DatabaseException {
+Logger result = execute__wrappee__LoggingBase();
+fileHandler = null;
+try {
+if (_this.configManager.getBoolean(EnvironmentParams.JE_LOGGING_FILE)) {
+limit = _this.configManager.getInt(EnvironmentParams.JE_LOGGING_FILE_LIMIT);
+count = _this.configManager.getInt(EnvironmentParams.JE_LOGGING_FILE_COUNT);
+logFilePattern = envHome + "/" + Tracer.INFO_FILES;
+fileHandler = new FileHandler(logFilePattern, limit, count, true);
+fileHandler.setFormatter(new SimpleFormatter());
+fileHandler.setLevel(level);
+logger.addHandler(fileHandler);
+//#elif BerkeleyDB-FH-3
+private Logger execute__wrappee__Derivative_LoggingConsoleHandler_LoggingBase() throws DatabaseException {
+Logger result = execute__wrappee__LoggingBase();
+if (_this.configManager.getBoolean(EnvironmentParams.JE_LOGGING_CONSOLE)) {
+consoleHandler = new ConsoleHandler();
+consoleHandler.setLevel(level);
+logger.addHandler(consoleHandler);
+//#endif
+}
+//#if BerkeleyDB-FH-4
+@MethodObject
+static class EnvironmentImpl_checkLeaks {
+protected EnvironmentImpl _this;
+protected boolean clean;
+protected StatsConfig statsConfig;
+protected LockStats lockStat;
+protected TransactionStats txnStat;
+protected TransactionStats.Active[] active;
+EnvironmentImpl_checkLeaks(EnvironmentImpl _this) {
+this._this = _this;
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-8
+return result;
+//#elif BerkeleyDB-FH-7
+} catch (IOException e) {
+throw new DatabaseException(e.getMessage());
+//#endif
+}
+//#if BerkeleyDB-FH-7
+return result;
+}
+}
+}
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-5
+}
+}
+//#elif BerkeleyDB-FH-4
+void execute() throws DatabaseException {
+if (!_this.configManager.getBoolean(EnvironmentParams.ENV_CHECK_LEAKS)) {
+return;
+}
+clean = true;
+this.hook313();
+this.hook312();
+assert clean : "Lock, transaction, or latch left behind at environment close";
+}
+private void hook312__wrappee__CheckLeaks() throws DatabaseException {
+}
+protected void hook312() throws DatabaseException {
+if (LatchSupport.countLatchesHeld() > 0) {
+clean = false;
+System.out.println("Some latches held at env close.");
+LatchSupport.dumpLatchesHeld();
+}
+hook312__wrappee__CheckLeaks();
+}
+private void hook313__wrappee__CheckLeaks() throws DatabaseException {
+}
+protected void hook313() throws DatabaseException {
+statsConfig = new StatsConfig();
+statsConfig.setFast(false);
+lockStat = _this.lockStat(statsConfig);
+if (lockStat.getNTotalLocks() != 0) {
+clean = false;
+System.out.println("Problem: " + lockStat.getNTotalLocks() + " locks left");
+_this.txnManager.getLockManager().dump();
+}
+txnStat = _this.txnStat(statsConfig);
+if (txnStat.getNActive() != 0) {
+clean = false;
+System.out.println("Problem: " + txnStat.getNActive() + " txns left");
+active = txnStat.getActiveTxns();
+if (active != null) {
+for (int i = 0; i < active.length; i += 1) {
+System.out.println(active[i]);
+}
+}
+}
+hook313__wrappee__CheckLeaks();
+}
+}
+}
+//#elif BerkeleyDB-FH-8
+}
+@MethodObject
+static class EnvironmentImpl_checkLeaks {
+protected EnvironmentImpl _this;
+protected boolean clean;
+protected StatsConfig statsConfig;
+protected LockStats lockStat;
+protected TransactionStats txnStat;
+protected TransactionStats.Active[] active;
+EnvironmentImpl_checkLeaks(EnvironmentImpl _this) {
+this._this = _this;
+}
+void execute() throws DatabaseException {
+if (!_this.configManager.getBoolean(EnvironmentParams.ENV_CHECK_LEAKS)) {
+return;
+}
+clean = true;
+this.hook313();
+this.hook312();
+assert clean : "Lock, transaction, or latch left behind at environment close";
+}
+protected void hook312() throws DatabaseException {
+}
+private void hook313__wrappee__CheckLeaks() throws DatabaseException {
+}
+protected void hook313() throws DatabaseException {
+statsConfig = new StatsConfig();
+statsConfig.setFast(false);
+lockStat = _this.lockStat(statsConfig);
+if (lockStat.getNTotalLocks() != 0) {
+clean = false;
+System.out.println("Problem: " + lockStat.getNTotalLocks() + " locks left");
+_this.txnManager.getLockManager().dump();
+}
+txnStat = _this.txnStat(statsConfig);
+if (txnStat.getNActive() != 0) {
+clean = false;
+System.out.println("Problem: " + txnStat.getNActive() + " txns left");
+active = txnStat.getActiveTxns();
+if (active != null) {
+for (int i = 0; i < active.length; i += 1) {
+System.out.println(active[i]);
+}
+}
+}
+hook313__wrappee__CheckLeaks();
+}
+}
+}
+//#elif BerkeleyDB-FH-3
+Logger execute() throws DatabaseException {
+Logger result = execute__wrappee__Derivative_LoggingConsoleHandler_LoggingBase();
+fileHandler = null;
+try {
+if (_this.configManager.getBoolean(EnvironmentParams.JE_LOGGING_FILE)) {
+limit = _this.configManager.getInt(EnvironmentParams.JE_LOGGING_FILE_LIMIT);
+count = _this.configManager.getInt(EnvironmentParams.JE_LOGGING_FILE_COUNT);
+logFilePattern = envHome + "/" + Tracer.INFO_FILES;
+fileHandler = new FileHandler(logFilePattern, limit, count, true);
+fileHandler.setFormatter(new SimpleFormatter());
+fileHandler.setLevel(level);
+logger.addHandler(fileHandler);
+}
+} catch (IOException e) {
+throw new DatabaseException(e.getMessage());
+}
+return result;
+}
+}
+@MethodObject
+static class EnvironmentImpl_checkLeaks {
+protected EnvironmentImpl _this;
+protected boolean clean;
+protected StatsConfig statsConfig;
+protected LockStats lockStat;
+protected TransactionStats txnStat;
+protected TransactionStats.Active[] active;
+EnvironmentImpl_checkLeaks(EnvironmentImpl _this) {
+this._this = _this;
+}
+void execute() throws DatabaseException {
+if (!_this.configManager.getBoolean(EnvironmentParams.ENV_CHECK_LEAKS)) {
+return;
+}
+clean = true;
+this.hook313();
+this.hook312();
+assert clean : "Lock, transaction, or latch left behind at environment close";
+}
+private void hook312__wrappee__CheckLeaks() throws DatabaseException {
+}
+protected void hook312() throws DatabaseException {
+if (LatchSupport.countLatchesHeld() > 0) {
+clean = false;
+System.out.println("Some latches held at env close.");
+LatchSupport.dumpLatchesHeld();
+}
+hook312__wrappee__CheckLeaks();
+}
+protected void hook313() throws DatabaseException {
+}
+}
+}
+//#endif
+//#endif

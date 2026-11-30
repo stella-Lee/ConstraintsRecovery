@@ -1,0 +1,14 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/FSync/com/sleepycat/je/log/LogManager.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.log;
+abstract public class LogManager {
+protected void hook501(boolean fsyncRequired) throws DatabaseException {
+if (fsyncRequired) {
+fileManager.groupSync();
+}
+original(fsyncRequired);
+}
+}
+//#endif

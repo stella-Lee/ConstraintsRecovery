@@ -1,0 +1,161 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/je/log/LogBuffer.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.log;
+import java.nio.ByteBuffer;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import com.sleepycat.je.utilint.DbLsn;
+import de.ovgu.cide.jakutil.*;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+import com.sleepycat.je.latch.Latch;
+import com.sleepycat.je.latch.LatchSupport;
+//#endif
+class LogBuffer implements LogSource {
+private static final String DEBUG_NAME = LogBuffer.class.getName();
+private ByteBuffer buffer;
+private long firstLsn;
+private long lastLsn;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+private boolean rewriteAllowed;
+private Latch readLatch;
+//#elif BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+private Latch readLatch;
+//#endif
+LogBuffer(int capacity, EnvironmentImpl env) throws DatabaseException {
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-9
+buffer = ByteBuffer.allocate(capacity);
+readLatch = LatchSupport.makeLatch(DEBUG_NAME, env);
+//#elif BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+readLatch = LatchSupport.makeLatch(DEBUG_NAME, env);
+//#elif BerkeleyDB-FH-Java_Base
+buffer = ByteBuffer.allocate(capacity);
+//#elif BerkeleyDB-FH-1
+buffer = ByteBuffer.allocateDirect(capacity);
+readLatch = LatchSupport.makeLatch(DEBUG_NAME, env);
+//#endif
+reinit();
+}
+LogBuffer(ByteBuffer buffer, long firstLsn) throws DatabaseException {
+this.buffer = buffer;
+this.firstLsn = firstLsn;
+this.lastLsn = firstLsn;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+rewriteAllowed = false;
+//#endif
+}
+void reinit() throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+readLatch.acquire();
+//#endif
+buffer.clear();
+firstLsn = DbLsn.NULL_LSN;
+lastLsn = DbLsn.NULL_LSN;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+rewriteAllowed = false;
+readLatch.release();
+//#elif BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+readLatch.release();
+//#endif
+}
+long getFirstLsn() {
+return firstLsn;
+}
+void registerLsn(long lsn) throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+readLatch.acquire();
+try {
+//#endif
+if (lastLsn != DbLsn.NULL_LSN) {
+assert (DbLsn.compareTo(lsn, lastLsn) > 0);
+}
+lastLsn = lsn;
+if (firstLsn == DbLsn.NULL_LSN) {
+firstLsn = lsn;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+readLatch.release();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+//#endif
+boolean hasRoom(int numBytes) {
+return (numBytes <= (buffer.capacity() - buffer.position()));
+}
+ByteBuffer getDataBuffer() {
+return buffer;
+}
+int getCapacity() {
+return buffer.capacity();
+}
+boolean containsLsn(long lsn) throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+readLatch.acquire();
+//#endif
+boolean found = false;
+if ((firstLsn != DbLsn.NULL_LSN) && ((DbLsn.compareTo(firstLsn, lsn) <= 0) && (DbLsn.compareTo(lastLsn, lsn) >= 0))) {
+found = true;
+}
+if (found) {
+return true;
+} else {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+readLatch.release();
+//#endif
+return false;
+}
+}
+public ByteBuffer getBytes(long fileOffset) {
+ByteBuffer copy = null;
+while (true) {
+try {
+copy = buffer.duplicate();
+copy.position((int) (fileOffset - DbLsn.getFileOffset(firstLsn)));
+break;
+} catch (IllegalArgumentException IAE) {
+continue;
+}
+}
+return copy;
+}
+public ByteBuffer getBytes(long fileOffset, int numBytes) {
+ByteBuffer copy = getBytes(fileOffset);
+assert (copy.remaining() >= numBytes) : "copy.remaining=" + copy.remaining() + " numBytes=" + numBytes;
+return copy;
+}
+public void release() throws DatabaseException {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+readLatch.releaseIfOwner();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+boolean getRewriteAllowed() {
+return rewriteAllowed;
+//#elif BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+public void latchForWrite() throws DatabaseException {
+readLatch.acquire();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+void setRewriteAllowed() {
+rewriteAllowed = true;
+}
+public void latchForWrite() throws DatabaseException {
+readLatch.acquire();
+}
+}
+//#elif BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+}
+//#endif
+//#endif

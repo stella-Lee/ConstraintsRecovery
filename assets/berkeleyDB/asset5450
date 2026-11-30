@@ -1,0 +1,33 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/LoggingFinest/com/sleepycat/je/tree/IN.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je.tree;
+public class IN {
+private void traceDelete(Level level, int index) {
+new IN_traceDelete(this, level, index).execute();
+}
+@MethodObject
+static class IN_traceDelete {
+protected IN _this;
+protected Level level;
+protected int index;
+protected Logger logger;
+protected StringBuffer sb;
+IN_traceDelete(IN _this, Level level, int index) {
+this._this = _this;
+this.level = level;
+this.index = index;
+}
+void execute() {
+}
+}
+@MethodObject
+static class IN_deleteEntry {
+protected void hook616() throws DatabaseException {
+_this.traceDelete(Level.FINEST, index);
+original();
+}
+}
+}
+//#endif

@@ -1,0 +1,15 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/features/LoggingBase/com/sleepycat/je/txn/Txn.java
+*/
+//#if BerkeleyDB-FH-4
+package com.sleepycat.je.txn;
+public class Txn {
+@MethodObject
+static class Txn_traceCommit {
+void execute() {
+logger = envImpl.getLogger();
+original();
+}
+}
+}
+//#endif

@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/features/Derivative_INCompressor_Evictor/com/sleepycat/je/evictor/Evictor.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.evictor;
+public class Evictor {
+protected void hook385(IN target) throws DatabaseException {
+envImpl.lazyCompress(target);
+original(target);
+}
+}
+//#endif

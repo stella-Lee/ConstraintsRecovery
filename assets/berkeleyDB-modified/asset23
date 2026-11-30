@@ -1,0 +1,810 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/cleaner/FileProcessor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/cleaner/FileProcessor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/cleaner/FileProcessor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/cleaner/FileProcessor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/cleaner/FileProcessor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/cleaner/FileProcessor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/cleaner/FileProcessor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/cleaner/FileProcessor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/je/cleaner/FileProcessor.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.cleaner;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.logging.Level;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.dbi.DatabaseId;
+import com.sleepycat.je.dbi.DatabaseImpl;
+import com.sleepycat.je.dbi.DbTree;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import com.sleepycat.je.dbi.MemoryBudget;
+import com.sleepycat.je.log.CleanerFileReader;
+import com.sleepycat.je.tree.BIN;
+import com.sleepycat.je.tree.ChildReference;
+import com.sleepycat.je.tree.DIN;
+import com.sleepycat.je.tree.IN;
+import com.sleepycat.je.tree.LN;
+import com.sleepycat.je.tree.SearchResult;
+import com.sleepycat.je.tree.Tree;
+import com.sleepycat.je.tree.TreeLocation;
+import com.sleepycat.je.tree.WithRootLatched;
+import com.sleepycat.je.txn.BasicLocker;
+import com.sleepycat.je.txn.LockGrantType;
+import com.sleepycat.je.txn.LockResult;
+import com.sleepycat.je.txn.LockType;
+import com.sleepycat.je.utilint.DaemonThread;
+import com.sleepycat.je.utilint.DbLsn;
+import com.sleepycat.je.utilint.Tracer;
+import de.ovgu.cide.jakutil.*;
+class FileProcessor extends DaemonThread {
+private static final int PROCESS_PENDING_EVERY_N_LNS = 100;
+private static final boolean PROHIBIT_DELTAS_WHEN_FETCHING = false;
+private static final boolean DEBUG_TRACING = false;
+private EnvironmentImpl env;
+private Cleaner cleaner;
+private FileSelector fileSelector;
+private UtilizationProfile profile;
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+private int nINsObsoleteThisRun = 0;
+private int nINsCleanedThisRun = 0;
+private int nINsDeadThisRun = 0;
+private int nINsMigratedThisRun = 0;
+private int nLNsObsoleteThisRun = 0;
+private int nLNsCleanedThisRun = 0;
+private int nLNsDeadThisRun = 0;
+private int nLNsLockedThisRun = 0;
+private int nLNsMigratedThisRun = 0;
+private int nLNsMarkedThisRun = 0;
+private int nLNQueueHitsThisRun = 0;
+private int nEntriesReadThisRun;
+private long nRepeatIteratorReadsThisRun;
+//#endif
+FileProcessor(String name, EnvironmentImpl env, Cleaner cleaner, UtilizationProfile profile, FileSelector fileSelector) {
+super(0, name, env);
+this.env = env;
+this.cleaner = cleaner;
+this.fileSelector = fileSelector;
+this.profile = profile;
+}
+public void clearEnv() {
+env = null;
+cleaner = null;
+fileSelector = null;
+profile = null;
+}
+protected int nDeadlockRetries() throws DatabaseException {
+return cleaner.nDeadlockRetries;
+}
+public void addToQueue(Object o) throws DatabaseException {
+throw new DatabaseException("Cleaner.addToQueue should never be called.");
+}
+public void onWakeup() throws DatabaseException {
+doClean(true, true, false);
+}
+public synchronized int doClean(boolean invokedFromDaemon, boolean cleanMultipleFiles, boolean forceCleaning) throws DatabaseException {
+if (env.isClosed()) {
+return 0;
+}
+int nOriginalLogFiles = profile.getNumberOfFiles();
+int nFilesCleaned = 0;
+while (true) {
+if (nFilesCleaned >= nOriginalLogFiles) {
+break;
+}
+if (env.isClosing()) {
+break;
+}
+cleaner.processPending();
+cleaner.deleteSafeToDeleteFiles();
+boolean needLowUtilizationSet = cleaner.clusterResident || cleaner.clusterAll;
+Long fileNum = fileSelector.selectFileForCleaning(profile, forceCleaning, needLowUtilizationSet, cleaner.maxBatchFiles);
+cleaner.updateReadOnlyFileCollections();
+if (fileNum == null) {
+break;
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+resetPerRunCounters();
+//#endif
+boolean finished = false;
+long fileNumValue = fileNum.longValue();
+int runId = ++cleaner.nCleanerRuns;
+try {
+String traceMsg = "CleanerRun " + runId + " on file 0x" + Long.toHexString(fileNumValue);
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+traceMsg += " begins backlog=" + cleaner.nBacklogFiles;
+//#endif
+traceMsg = traceMsg;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8
+Tracer.trace(Level.INFO, env, traceMsg);
+//#endif
+if (DEBUG_TRACING) {
+System.out.println("\n" + traceMsg);
+}
+if (processFile(fileNum)) {
+fileSelector.addCleanedFile(fileNum);
+nFilesCleaned += 1;
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+accumulatePerRunCounters();
+//#endif
+finished = true;
+}
+} catch (IOException IOE) {
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+Tracer.trace(env, "Cleaner", "doClean", "", IOE);
+//#endif
+throw new DatabaseException(IOE);
+} finally {
+if (!finished) {
+fileSelector.putBackFileForCleaning(fileNum);
+}
+String traceMsg = "CleanerRun " + runId + " on file 0x" + Long.toHexString(fileNumValue) + " invokedFromDaemon=" + invokedFromDaemon + " finished=" + finished;
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+traceMsg += " nEntriesRead=" + nEntriesReadThisRun + " nINsObsolete=" + nINsObsoleteThisRun + " nINsCleaned=" + nINsCleanedThisRun + " nINsDead=" + nINsDeadThisRun + " nINsMigrated=" + nINsMigratedThisRun + " nLNsObsolete=" + nLNsObsoleteThisRun + " nLNsCleaned=" + nLNsCleanedThisRun + " nLNsDead=" + nLNsDeadThisRun + " nLNsMigrated=" + nLNsMigratedThisRun + " nLNsMarked=" + nLNsMarkedThisRun + " nLNQueueHits=" + nLNQueueHitsThisRun + " nLNsLocked=" + nLNsLockedThisRun;
+//#endif
+traceMsg = traceMsg;
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+Tracer.trace(Level.SEVERE, env, traceMsg);
+//#endif
+if (DEBUG_TRACING) {
+System.out.println("\n" + traceMsg);
+}
+}
+if (!cleanMultipleFiles) {
+break;
+}
+}
+return nFilesCleaned;
+}
+private boolean processFile(Long fileNum) throws DatabaseException, IOException {
+return new FileProcessor_processFile(this, fileNum).execute();
+}
+private void processLN(Long fileNum, TreeLocation location, Long offset, LNInfo info, Object lookAheadCachep, Map dbCache) throws DatabaseException {
+new FileProcessor_processLN(this, fileNum, location, offset, info, lookAheadCachep, dbCache).execute();
+}
+private void processFoundLN(LNInfo info, long logLsn, long treeLsn, BIN bin, int index, DIN parentDIN) throws DatabaseException {
+LN ln = info.getLN();
+byte[] key = info.getKey();
+byte[] dupKey = info.getDupKey();
+DatabaseImpl db = bin.getDatabase();
+boolean isDupCountLN = parentDIN != null;
+boolean obsolete = false;
+boolean migrated = false;
+boolean lockDenied = false;
+boolean completed = false;
+long nodeId = ln.getNodeId();
+BasicLocker locker = null;
+try {
+Tree tree = db.getTree();
+assert tree != null;
+if (treeLsn != logLsn) {
+locker = new BasicLocker(env);
+LockResult lockRet = locker.nonBlockingLock(nodeId, LockType.READ, db);
+if (lockRet.getLockGrant() == LockGrantType.DENIED) {
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+nLNsLockedThisRun++;
+//#endif
+lockDenied = true;
+} else {
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+nLNsDeadThisRun++;
+//#endif
+obsolete = true;
+}
+}
+if (!obsolete && !lockDenied) {
+if (isDupCountLN) {
+ChildReference dclRef = parentDIN.getDupCountLNRef();
+dclRef.setMigrate(true);
+parentDIN.setDirty(true);
+if (treeLsn == logLsn && dclRef.getTarget() == null) {
+ln.postFetchInit(db, logLsn);
+parentDIN.updateDupCountLN(ln);
+}
+} else {
+bin.setMigrate(index, true);
+bin.setDirty(true);
+if (treeLsn == logLsn && bin.getTarget(index) == null) {
+ln.postFetchInit(db, logLsn);
+bin.updateEntry(index, ln);
+}
+if (PROHIBIT_DELTAS_WHEN_FETCHING && bin.getGeneration() == 0) {
+bin.setProhibitNextDelta();
+}
+bin.setGeneration();
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+nLNsMarkedThisRun++;
+//#endif
+migrated = true;
+}
+completed = true;
+} finally {
+if (locker != null) {
+locker.operationEnd();
+}
+if (completed && lockDenied) {
+fileSelector.addPendingLN(ln, db.getId(), key, dupKey);
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-7
+cleaner.trace(cleaner.detailedTraceLevel, Cleaner.CLEAN_LN, ln, logLsn, completed, obsolete, migrated);
+//#endif
+}
+}
+private void processIN(IN inClone, DatabaseImpl db, long lsn) throws DatabaseException {
+{
+boolean obsolete = false;
+boolean dirtied = false;
+boolean completed = false;
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+nINsCleanedThisRun++;
+//#elif BerkeleyDB-FH-7
+try {
+nINsCleanedThisRun++;
+//#elif BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+try {
+//#endif
+boolean b = db == null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6
+b |= db.isDeleted();
+//#endif
+b = b;
+if (b) {
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6
+cleaner.addPendingDB(db);
+nINsDeadThisRun++;
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+cleaner.addPendingDB(db);
+//#elif BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+nINsDeadThisRun++;
+//#endif
+obsolete = true;
+completed = true;
+return;
+}
+Tree tree = db.getTree();
+assert tree != null;
+IN inInTree = findINInTree(tree, db, inClone, lsn);
+if (inInTree == null) {
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+nINsDeadThisRun++;
+//#endif
+obsolete = true;
+} else {
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+nINsMigratedThisRun++;
+//#endif
+inInTree.setDirty(true);
+inInTree.setProhibitNextDelta();
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+inInTree.releaseLatch();
+//#endif
+dirtied = true;
+}
+completed = true;
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-7
+} finally {
+cleaner.trace(cleaner.detailedTraceLevel, Cleaner.CLEAN_IN, inClone, lsn, completed, obsolete, dirtied);
+//#endif
+}
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-7
+}
+//#endif
+private IN findINInTree(Tree tree, DatabaseImpl db, IN inClone, long lsn) throws DatabaseException {
+{
+if (inClone.isDbRoot()) {
+IN rootIN = isRoot(tree, db, inClone, lsn);
+if (rootIN == null) {
+return null;
+} else {
+return rootIN;
+}
+}
+inClone.latch(Cleaner.UPDATE_GENERATION);
+SearchResult result = null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+result = tree.getParentINForChildIN(inClone, true, Cleaner.UPDATE_GENERATION, inClone.getLevel(), null);
+if (!result.exactParentFound) {
+return null;
+}
+int compareVal = DbLsn.compareTo(result.parent.getLsn(result.index), lsn);
+if (compareVal > 0) {
+return null;
+} else {
+IN in;
+if (compareVal == 0) {
+in = (IN) result.parent.getTarget(result.index);
+if (in == null) {
+in = inClone;
+in.postFetchInit(db, lsn);
+result.parent.updateEntry(result.index, in);
+}
+} else {
+in = (IN) result.parent.fetchTarget(result.index);
+}
+in.latch(Cleaner.UPDATE_GENERATION);
+return in;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+if ((result != null) && (result.exactParentFound)) {
+result.parent.releaseLatch();
+//#endif
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+}
+//#endif
+private IN isRoot(Tree tree, DatabaseImpl db, IN inClone, long lsn) throws DatabaseException {
+RootDoWork rdw = new RootDoWork(db, inClone, lsn);
+return tree.withRootLatchedShared(rdw);
+}
+public String toString() {
+StringBuffer sb = new StringBuffer();
+sb.append("<Cleaner name=\"").append(name).append("\"/>");
+return sb.toString();
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+private void resetPerRunCounters() {
+nINsObsoleteThisRun = 0;
+nINsCleanedThisRun = 0;
+nINsDeadThisRun = 0;
+nINsMigratedThisRun = 0;
+nLNsObsoleteThisRun = 0;
+nLNsCleanedThisRun = 0;
+nLNsDeadThisRun = 0;
+nLNsMigratedThisRun = 0;
+nLNsMarkedThisRun = 0;
+nLNQueueHitsThisRun = 0;
+nLNsLockedThisRun = 0;
+nEntriesReadThisRun = 0;
+nRepeatIteratorReadsThisRun = 0;
+}
+private void accumulatePerRunCounters() {
+cleaner.nINsObsolete += nINsObsoleteThisRun;
+cleaner.nINsCleaned += nINsCleanedThisRun;
+cleaner.nINsDead += nINsDeadThisRun;
+cleaner.nINsMigrated += nINsMigratedThisRun;
+cleaner.nLNsObsolete += nLNsObsoleteThisRun;
+cleaner.nLNsCleaned += nLNsCleanedThisRun;
+cleaner.nLNsDead += nLNsDeadThisRun;
+cleaner.nLNsMigrated += nLNsMigratedThisRun;
+cleaner.nLNsMarked += nLNsMarkedThisRun;
+cleaner.nLNQueueHits += nLNQueueHitsThisRun;
+cleaner.nLNsLocked += nLNsLockedThisRun;
+cleaner.nRepeatIteratorReads += nRepeatIteratorReadsThisRun;
+}
+//#endif
+private static class RootDoWork implements WithRootLatched {
+private DatabaseImpl db;
+private IN inClone;
+private long lsn;
+RootDoWork(DatabaseImpl db, IN inClone, long lsn) {
+this.db = db;
+this.inClone = inClone;
+this.lsn = lsn;
+}
+public IN doWork(ChildReference root) throws DatabaseException {
+if (root == null || root.fetchTarget(db, null).getNodeId() != inClone.getNodeId()) {
+return null;
+}
+if (DbLsn.compareTo(root.getLsn(), lsn) <= 0) {
+IN rootIN = (IN) root.fetchTarget(db, null);
+rootIN.latch(Cleaner.UPDATE_GENERATION);
+return rootIN;
+} else {
+return null;
+}
+}
+}
+@MethodObject
+static class FileProcessor_processFile {
+protected FileProcessor _this;
+protected Long fileNum;
+protected PackedOffsets obsoleteOffsets;
+protected TrackedFileSummary tfs;
+protected PackedOffsets.Iterator obsoleteIter;
+protected long nextObsolete;
+protected int readBufferSize;
+//#if BerkeleyDB-FH-9
+protected int adjustMem;
+protected MemoryBudget budget;
+//#elif BerkeleyDB-FH-4
+protected int lookAheadCacheSize;
+protected int adjustMem;
+protected MemoryBudget budget;
+protected Set checkPendingDbSet;
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6
+protected int adjustMem;
+protected MemoryBudget budget;
+protected Set checkPendingDbSet;
+//#endif
+protected Map dbCache;
+protected CleanerFileReader reader;
+protected DbTree dbMapTree;
+protected TreeLocation location;
+protected int nProcessedLNs;
+protected long lsn;
+protected long fileOffset;
+protected boolean isLN;
+protected boolean isIN;
+protected boolean isRoot;
+protected boolean isObsolete;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6
+protected DatabaseId dbId1;
+//#endif
+protected LN targetLN;
+protected DatabaseId dbId2;
+protected byte[] key;
+protected byte[] dupKey;
+protected Long aLsn;
+protected LNInfo aLninfo;
+protected Object p;
+protected IN targetIN;
+protected DatabaseId dbId3;
+protected DatabaseImpl db3;
+//#if BerkeleyDB-FH-4
+protected DatabaseId dbId;
+protected DatabaseImpl db;
+protected LookAheadCache lookAheadCache;
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6
+protected DatabaseId dbId;
+protected DatabaseImpl db;
+//#endif
+FileProcessor_processFile(FileProcessor _this, Long fileNum) {
+this._this = _this;
+this.fileNum = fileNum;
+}
+boolean execute() throws DatabaseException, IOException {
+obsoleteOffsets = new PackedOffsets();
+tfs = _this.profile.getObsoleteDetail(fileNum, obsoleteOffsets, true);
+obsoleteIter = obsoleteOffsets.iterator();
+nextObsolete = -1;
+readBufferSize = _this.cleaner.readBufferSize;
+//#if BerkeleyDB-FH-9
+adjustMem = (2 * readBufferSize) + obsoleteOffsets.getLogSize();
+budget = _this.env.getMemoryBudget();
+{
+budget.updateMiscMemoryUsage(adjustMem);
+}
+//#elif BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+adjustMem = (2 * readBufferSize) + obsoleteOffsets.getLogSize();
+budget = _this.env.getMemoryBudget();
+{
+budget.updateMiscMemoryUsage(adjustMem);
+}
+if (Cleaner.DO_CRITICAL_EVICTION) {
+_this.env.getEvictor().doCriticalEviction();
+}
+checkPendingDbSet = new HashSet();
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-6
+adjustMem = (2 * readBufferSize) + obsoleteOffsets.getLogSize();
+budget = _this.env.getMemoryBudget();
+{
+budget.updateMiscMemoryUsage(adjustMem);
+}
+checkPendingDbSet = new HashSet();
+//#elif BerkeleyDB-FH-4
+lookAheadCacheSize = _this.cleaner.lookAheadCacheSize;
+adjustMem = (2 * readBufferSize) + obsoleteOffsets.getLogSize();
+budget = _this.env.getMemoryBudget();
+{
+adjustMem += lookAheadCacheSize;
+budget.updateMiscMemoryUsage(adjustMem);
+}
+lookAheadCache = new LookAheadCache(lookAheadCacheSize);
+checkPendingDbSet = new HashSet();
+//#endif
+dbCache = new HashMap();
+try {
+reader = new CleanerFileReader(_this.env, readBufferSize, DbLsn.NULL_LSN, fileNum);
+//#if BerkeleyDB-FH-6 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+reader.setAlwaysValidateChecksum(true);
+//#endif
+dbMapTree = _this.env.getDbMapTree();
+location = new TreeLocation();
+nProcessedLNs = 0;
+while (reader.readNextEntry()) {
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+_this.cleaner.nEntriesRead += 1;
+//#endif
+lsn = reader.getLastLsn();
+fileOffset = DbLsn.getFileOffset(lsn);
+isLN = reader.isLN();
+isIN = reader.isIN();
+isRoot = reader.isRoot();
+isObsolete = false;
+if (_this.env.isClosing()) {
+return false;
+}
+while (nextObsolete < fileOffset && obsoleteIter.hasNext()) {
+nextObsolete = obsoleteIter.next();
+}
+if (nextObsolete == fileOffset) {
+isObsolete = true;
+}
+if (!isObsolete && !isLN && !isIN && !isRoot) {
+isObsolete = true;
+}
+if (!isObsolete && isLN && reader.getLN().isDeleted()) {
+isObsolete = true;
+}
+if (!isObsolete && tfs != null && tfs.containsObsoleteOffset(fileOffset)) {
+isObsolete = true;
+}
+if (isObsolete) {
+//#if BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+if (isLN) {
+_this.nLNsObsoleteThisRun++;
+} else if (isIN) {
+_this.nINsObsoleteThisRun++;
+}
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+dbId1 = reader.getDatabaseId();
+if (dbId1 != null) {
+checkPendingDbSet.add(dbId1);
+}
+//#elif BerkeleyDB-FH-4 | BerkeleyDB-FH-6
+if (isLN) {
+_this.nLNsObsoleteThisRun++;
+} else if (isIN) {
+_this.nINsObsoleteThisRun++;
+}
+dbId1 = reader.getDatabaseId();
+if (dbId1 != null) {
+checkPendingDbSet.add(dbId1);
+}
+//#endif
+continue;
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+if (Cleaner.DO_CRITICAL_EVICTION) {
+_this.env.getEvictor().doCriticalEviction();
+}
+//#endif
+if (isLN) {
+targetLN = reader.getLN();
+dbId2 = reader.getDatabaseId();
+key = reader.getKey();
+dupKey = reader.getDupTreeKey();
+aLsn = new Long(DbLsn.getFileOffset(lsn));
+aLninfo = new LNInfo(targetLN, dbId2, key, dupKey);
+//#if BerkeleyDB-FH-4
+lookAheadCache.add(aLsn, aLninfo);
+if (lookAheadCache.isFull()) {
+//#endif
+p = null;
+//#if BerkeleyDB-FH-4
+p = lookAheadCache;
+//#endif
+_this.processLN(fileNum, location, aLsn, aLninfo, p, dbCache);
+//#if BerkeleyDB-FH-4
+}
+//#endif
+nProcessedLNs += 1;
+if (nProcessedLNs % _this.PROCESS_PENDING_EVERY_N_LNS == 0) {
+_this.cleaner.processPending();
+}
+} else if (isIN) {
+targetIN = reader.getIN();
+dbId3 = reader.getDatabaseId();
+db3 = dbMapTree.getDb(dbId3, _this.cleaner.lockTimeout, dbCache);
+targetIN.setDatabase(db3);
+_this.processIN(targetIN, db3, lsn);
+} else if (isRoot) {
+_this.env.rewriteMapTreeRoot(lsn);
+} else {
+assert false;
+}
+}
+//#if BerkeleyDB-FH-6
+for (Iterator i = checkPendingDbSet.iterator(); i.hasNext(); ) {
+dbId = (DatabaseId) i.next();
+db = dbMapTree.getDb(dbId, _this.cleaner.lockTimeout, dbCache);
+_this.cleaner.addPendingDB(db);
+}
+_this.nEntriesReadThisRun = reader.getNumRead();
+_this.nRepeatIteratorReadsThisRun = reader.getNRepeatIteratorReads();
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+for (Iterator i = checkPendingDbSet.iterator(); i.hasNext(); ) {
+dbId = (DatabaseId) i.next();
+db = dbMapTree.getDb(dbId, _this.cleaner.lockTimeout, dbCache);
+_this.cleaner.addPendingDB(db);
+}
+//#elif BerkeleyDB-FH-4
+while (!lookAheadCache.isEmpty()) {
+_this.processLN(fileNum, location, null, null, lookAheadCache, dbCache);
+}
+for (Iterator i = checkPendingDbSet.iterator(); i.hasNext(); ) {
+dbId = (DatabaseId) i.next();
+db = dbMapTree.getDb(dbId, _this.cleaner.lockTimeout, dbCache);
+_this.cleaner.addPendingDB(db);
+}
+_this.nEntriesReadThisRun = reader.getNumRead();
+_this.nRepeatIteratorReadsThisRun = reader.getNRepeatIteratorReads();
+//#elif BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+_this.nEntriesReadThisRun = reader.getNumRead();
+_this.nRepeatIteratorReadsThisRun = reader.getNRepeatIteratorReads();
+//#endif
+} finally {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+budget.updateMiscMemoryUsage(0 - adjustMem);
+//#endif
+if (tfs != null) {
+tfs.setAllowFlush(true);
+}
+}
+return true;
+}
+}
+@MethodObject
+static class FileProcessor_processLN {
+protected FileProcessor _this;
+protected Long fileNum;
+protected TreeLocation location;
+protected Long offset;
+protected LNInfo info;
+protected Object lookAheadCachep;
+protected Map dbCache;
+protected LN ln;
+protected byte[] key;
+protected byte[] dupKey;
+protected long logLsn;
+protected DatabaseImpl db;
+protected boolean processedHere;
+protected boolean obsolete;
+protected boolean completed;
+protected BIN bin;
+protected DIN parentDIN;
+protected boolean b;
+protected Tree tree;
+protected boolean parentFound;
+protected int index;
+protected boolean isDupCountLN;
+protected long treeLsn;
+protected ChildReference dclRef;
+//#if BerkeleyDB-FH-4
+protected long lsn;
+protected Long myOffset;
+protected LNInfo myInfo;
+protected LookAheadCache lookAheadCache;
+//#endif
+FileProcessor_processLN(FileProcessor _this, Long fileNum, TreeLocation location, Long offset, LNInfo info, Object lookAheadCachep, Map dbCache) {
+this._this = _this;
+this.fileNum = fileNum;
+this.location = location;
+this.offset = offset;
+this.info = info;
+this.lookAheadCachep = lookAheadCachep;
+this.dbCache = dbCache;
+}
+void execute() throws DatabaseException {
+//#if BerkeleyDB-FH-4
+lookAheadCache = (LookAheadCache) lookAheadCachep;
+_this.nLNsCleanedThisRun++;
+offset = lookAheadCache.nextOffset();
+info = lookAheadCache.remove(offset);
+//#elif BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+_this.nLNsCleanedThisRun++;
+//#endif
+ln = info.getLN();
+key = info.getKey();
+dupKey = info.getDupKey();
+logLsn = DbLsn.makeLsn(fileNum.longValue(), offset.longValue());
+db = _this.env.getDbMapTree().getDb(info.getDbId(), _this.cleaner.lockTimeout, dbCache);
+processedHere = true;
+obsolete = false;
+completed = false;
+bin = null;
+parentDIN = null;
+//#if BerkeleyDB-FH-8 | BerkeleyDB-FH-Java_Base
+{
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+b = db == null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6
+b |= db.isDeleted();
+//#endif
+if (b) {
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6
+_this.cleaner.addPendingDB(db);
+_this.nLNsDeadThisRun++;
+//#elif BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+_this.nLNsDeadThisRun++;
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+_this.cleaner.addPendingDB(db);
+//#endif
+obsolete = true;
+completed = true;
+return;
+}
+tree = db.getTree();
+assert tree != null;
+parentFound = tree.getParentBINForChildLN(location, key, dupKey, ln, false, true, false, Cleaner.UPDATE_GENERATION);
+bin = location.bin;
+index = location.index;
+if (!parentFound) {
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+_this.nLNsDeadThisRun++;
+//#endif
+obsolete = true;
+completed = true;
+return;
+}
+if (bin.isEntryKnownDeleted(index)) {
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+_this.nLNsDeadThisRun++;
+//#endif
+obsolete = true;
+completed = true;
+return;
+}
+isDupCountLN = ln.containsDuplicates();
+{
+}
+if (isDupCountLN) {
+parentDIN = (DIN) bin.fetchTarget(index);
+parentDIN.latch(Cleaner.UPDATE_GENERATION);
+dclRef = parentDIN.getDupCountLNRef();
+treeLsn = dclRef.getLsn();
+} else {
+treeLsn = bin.getLsn(index);
+}
+processedHere = false;
+_this.processFoundLN(info, logLsn, treeLsn, bin, index, parentDIN);
+completed = true;
+//#if BerkeleyDB-FH-4
+if (!isDupCountLN) {
+for (int i = 0; i < bin.getNEntries(); i += 1) {
+lsn = bin.getLsn(i);
+if (i != index && !bin.isEntryKnownDeleted(i) && !bin.isEntryPendingDeleted(i) && DbLsn.getFileNumber(lsn) == fileNum.longValue()) {
+myOffset = new Long(DbLsn.getFileOffset(lsn));
+myInfo = lookAheadCache.remove(myOffset);
+if (myInfo != null) {
+_this.nLNQueueHitsThisRun++;
+_this.nLNsCleanedThisRun++;
+_this.processFoundLN(myInfo, lsn, lsn, bin, i, null);
+}
+}
+}
+}
+//#endif
+return;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+if (parentDIN != null) {
+parentDIN.releaseLatchIfOwner();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+if (bin != null) {
+bin.releaseLatchIfOwner();
+//#endif
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-7
+if (processedHere) {
+_this.cleaner.trace(_this.cleaner.detailedTraceLevel, Cleaner.CLEAN_LN, ln, logLsn, completed, obsolete, false);
+//#endif
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-9
+}
+}
+//#elif BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-7
+}
+}
+}
+//#endif
+//#endif

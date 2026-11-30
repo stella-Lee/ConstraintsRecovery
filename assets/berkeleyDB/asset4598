@@ -1,0 +1,47 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/features/MemoryBudget/com/sleepycat/je/cleaner/TrackedFileSummary.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.cleaner;
+public class TrackedFileSummary {
+private int memSize;
+int getMemorySize() {
+return memSize;
+}
+private void updateMemoryBudget(int delta) {
+memSize += delta;
+tracker.getEnvironment().getMemoryBudget().updateMiscMemoryUsage(delta);
+}
+protected void hook168() {
+if (memSize > 0) {
+updateMemoryBudget(0 - memSize);
+}
+original();
+}
+protected void hook169() {
+updateMemoryBudget(-MemoryBudget.TFS_LIST_SEGMENT_OVERHEAD);
+original();
+}
+@MethodObject
+static class TrackedFileSummary_trackObsolete {
+void execute() {
+original();
+if (adjustMem != 0) {
+_this.updateMemoryBudget(adjustMem);
+}
+}
+protected void hook170() {
+adjustMem = 0;
+original();
+}
+protected void hook171() {
+adjustMem += MemoryBudget.TFS_LIST_INITIAL_OVERHEAD;
+original();
+}
+protected void hook172() {
+adjustMem += MemoryBudget.TFS_LIST_SEGMENT_OVERHEAD;
+original();
+}
+}
+}
+//#endif

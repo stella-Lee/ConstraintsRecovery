@@ -1,0 +1,42 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/features/LoggingFinest/com/sleepycat/je/SecondaryDatabase.java
+*/
+//#if BerkeleyDB-FH-7
+package com.sleepycat.je;
+public class SecondaryDatabase {
+void trace(Level level, String methodName) throws DatabaseException {
+new SecondaryDatabase_trace(this, level, methodName).execute();
+}
+private void init(Locker locker) throws DatabaseException {
+trace(Level.FINEST, "SecondaryDatabase open");
+original(locker);
+}
+protected void hook79(Transaction txn, DatabaseEntry key) throws DatabaseException {
+trace(Level.FINEST, "SecondaryDatabase.delete", txn, key, null, null);
+original(txn, key);
+}
+protected void hook80(Transaction txn, DatabaseEntry key, LockMode lockMode) throws DatabaseException {
+trace(Level.FINEST, "SecondaryDatabase.get", txn, key, null, lockMode);
+original(txn, key, lockMode);
+}
+protected void hook81(Transaction txn, DatabaseEntry key, DatabaseEntry data, LockMode lockMode) throws DatabaseException {
+trace(Level.FINEST, "SecondaryDatabase.getSearchBoth", txn, key, data, lockMode);
+original(txn, key, data, lockMode);
+}
+@MethodObject
+static class SecondaryDatabase_trace {
+protected SecondaryDatabase _this;
+protected Level level;
+protected String methodName;
+protected Logger logger;
+protected StringBuffer sb;
+SecondaryDatabase_trace(SecondaryDatabase _this, Level level, String methodName) {
+this._this = _this;
+this.level = level;
+this.methodName = methodName;
+}
+void execute() throws DatabaseException {
+}
+}
+}
+//#endif

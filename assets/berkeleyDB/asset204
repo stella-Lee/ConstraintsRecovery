@@ -1,0 +1,41 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/features/Statistics/com/sleepycat/je/StatsConfig.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je;
+import java.io.PrintStream;
+import de.ovgu.cide.jakutil.*;
+public class StatsConfig {
+static StatsConfig DEFAULT = new StatsConfig();
+private boolean fast = false;
+private boolean clear = false;
+private PrintStream showProgressStream = null;
+private int showProgressInterval = 0;
+public StatsConfig() {
+}
+public void setFast(boolean fast) {
+this.fast = fast;
+}
+public boolean getFast() {
+return fast;
+}
+public void setClear(boolean clear) {
+this.clear = clear;
+}
+public boolean getClear() {
+return clear;
+}
+public void setShowProgressStream(PrintStream showProgressStream) {
+this.showProgressStream = showProgressStream;
+}
+public PrintStream getShowProgressStream() {
+return showProgressStream;
+}
+public void setShowProgressInterval(int showProgressInterval) {
+this.showProgressInterval = showProgressInterval;
+}
+public int getShowProgressInterval() {
+return showProgressInterval;
+}
+}
+//#endif

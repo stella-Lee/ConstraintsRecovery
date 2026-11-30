@@ -1,0 +1,172 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/com/sleepycat/je/log/LogBuffer.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/com/sleepycat/je/log/LogBuffer.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+package com.sleepycat.je.log;
+import java.nio.ByteBuffer;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import com.sleepycat.je.utilint.DbLsn;
+import de.ovgu.cide.jakutil.*;
+import com.sleepycat.je.latch.Latch;
+import com.sleepycat.je.latch.LatchSupport;
+class LogBuffer implements LogSource {
+private static final String DEBUG_NAME = LogBuffer.class.getName();
+private ByteBuffer buffer;
+private long firstLsn;
+private long lastLsn;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+private boolean rewriteAllowed;
+//#endif
+private Latch readLatch;
+LogBuffer(int capacity, EnvironmentImpl env) throws DatabaseException {
+this.hook481(capacity);
+this.hook482(capacity);
+this.hook479(env);
+reinit();
+}
+LogBuffer(ByteBuffer buffer, long firstLsn) throws DatabaseException {
+this.buffer = buffer;
+this.firstLsn = firstLsn;
+this.lastLsn = firstLsn;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+rewriteAllowed = false;
+//#endif
+}
+private void reinit__wrappee__base() throws DatabaseException {
+buffer.clear();
+firstLsn = DbLsn.NULL_LSN;
+lastLsn = DbLsn.NULL_LSN;
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+private void reinit__wrappee__DiskFullErro() throws DatabaseException {
+reinit__wrappee__base();
+rewriteAllowed = false;
+}
+//#endif
+void reinit() throws DatabaseException {
+readLatch.acquire();
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7
+reinit__wrappee__base();
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+reinit__wrappee__DiskFullErro();
+//#endif
+readLatch.release();
+}
+long getFirstLsn() {
+return firstLsn;
+}
+private void registerLsn__wrappee__base(long lsn) throws DatabaseException {
+if (lastLsn != DbLsn.NULL_LSN) {
+assert (DbLsn.compareTo(lsn, lastLsn) > 0);
+}
+lastLsn = lsn;
+if (firstLsn == DbLsn.NULL_LSN) {
+firstLsn = lsn;
+}
+}
+void registerLsn(long lsn) throws DatabaseException {
+readLatch.acquire();
+try {
+registerLsn__wrappee__base(lsn);
+} finally {
+readLatch.release();
+}
+}
+boolean hasRoom(int numBytes) {
+return (numBytes <= (buffer.capacity() - buffer.position()));
+}
+ByteBuffer getDataBuffer() {
+return buffer;
+}
+int getCapacity() {
+return buffer.capacity();
+}
+private boolean containsLsn__wrappee__base(long lsn) throws DatabaseException {
+boolean found = false;
+if ((firstLsn != DbLsn.NULL_LSN) && ((DbLsn.compareTo(firstLsn, lsn) <= 0) && (DbLsn.compareTo(lastLsn, lsn) >= 0))) {
+found = true;
+}
+if (found) {
+return true;
+} else {
+this.hook480();
+return false;
+}
+}
+boolean containsLsn(long lsn) throws DatabaseException {
+readLatch.acquire();
+return containsLsn__wrappee__base(lsn);
+}
+public ByteBuffer getBytes(long fileOffset) {
+ByteBuffer copy = null;
+while (true) {
+try {
+copy = buffer.duplicate();
+copy.position((int) (fileOffset - DbLsn.getFileOffset(firstLsn)));
+break;
+} catch (IllegalArgumentException IAE) {
+continue;
+}
+}
+return copy;
+}
+public ByteBuffer getBytes(long fileOffset, int numBytes) {
+ByteBuffer copy = getBytes(fileOffset);
+assert (copy.remaining() >= numBytes) : "copy.remaining=" + copy.remaining() + " numBytes=" + numBytes;
+return copy;
+}
+private void hook479__wrappee__base(EnvironmentImpl env) throws DatabaseException {
+}
+protected void hook479(EnvironmentImpl env) throws DatabaseException {
+readLatch = LatchSupport.makeLatch(DEBUG_NAME, env);
+hook479__wrappee__base(env);
+}
+private void hook480__wrappee__base() throws DatabaseException {
+}
+protected void hook480() throws DatabaseException {
+readLatch.release();
+hook480__wrappee__base();
+}
+//#if BerkeleyDB-FH-1
+private void hook481__wrappee__base(int capacity) throws DatabaseException {
+}
+//#endif
+protected void hook481(int capacity) throws DatabaseException {
+//#if BerkeleyDB-FH-1
+buffer = ByteBuffer.allocateDirect(capacity);
+hook481__wrappee__base(capacity);
+//#endif
+}
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-9
+private void hook482__wrappee__base(int capacity) throws DatabaseException {
+}
+//#endif
+protected void hook482(int capacity) throws DatabaseException {
+//#if BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-9
+buffer = ByteBuffer.allocate(capacity);
+hook482__wrappee__base(capacity);
+//#endif
+}
+public void release() throws DatabaseException {
+readLatch.releaseIfOwner();
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-4 | BerkeleyDB-FH-9
+boolean getRewriteAllowed() {
+return rewriteAllowed;
+}
+void setRewriteAllowed() {
+rewriteAllowed = true;
+}
+//#endif
+public void latchForWrite() throws DatabaseException {
+readLatch.acquire();
+}
+}
+//#endif

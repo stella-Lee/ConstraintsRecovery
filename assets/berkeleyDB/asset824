@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/features/Derivative_FSync_Statistics/com/sleepycat/je/log/LogManager.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je.log;
+abstract public class LogManager {
+protected void hook497(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+fileManager.loadStats(config, stats);
+original(config, stats);
+}
+}
+//#endif

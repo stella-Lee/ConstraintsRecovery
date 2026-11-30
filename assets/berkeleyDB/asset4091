@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/DeleteOp/com/sleepycat/je/cleaner/UtilizationProfile.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.cleaner;
+public class UtilizationProfile {
+protected boolean hook186(DatabaseImpl db, boolean b) throws DatabaseException {
+b |= db.isDeleted();
+return original(db, b);
+}
+}
+//#endif

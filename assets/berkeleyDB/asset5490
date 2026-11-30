@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/features/LoggingInfo/com/sleepycat/je/cleaner/FileProcessor.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je.cleaner;
+class FileProcessor {
+protected void hook121(String traceMsg) throws DatabaseException, IOException {
+Tracer.trace(Level.INFO, env, traceMsg);
+original(traceMsg);
+}
+}
+//#endif

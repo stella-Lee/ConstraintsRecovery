@@ -1,0 +1,60 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/features/LoggingDbLogHandler/com/sleepycat/je/utilint/Tracer.java
+*/
+//#if BerkeleyDB-FH-4
+package com.sleepycat.je.utilint;
+public class Tracer implements LoggableObject, LogReadable {
+public LogEntryType getLogType() {
+return LogEntryType.LOG_TRACE;
+}
+public boolean marshallOutsideWriteLatch() {
+return true;
+}
+public boolean countAsObsoleteWhenLogged() {
+return false;
+}
+public void postLogWork(long justLoggedLsn) {
+}
+public int getLogSize() {
+return (LogUtils.getTimestampLogSize() + LogUtils.getStringLogSize(msg));
+}
+public void writeToLog(ByteBuffer logBuffer) {
+LogUtils.writeTimestamp(logBuffer, time);
+LogUtils.writeString(logBuffer, msg);
+}
+public void readFromLog(ByteBuffer itemBuffer, byte entryTypeVersion) {
+time = LogUtils.readTimestamp(itemBuffer);
+msg = LogUtils.readString(itemBuffer);
+}
+public void dumpLog(StringBuffer sb, boolean verbose) {
+sb.append("<Dbg time=\"");
+sb.append(time);
+sb.append("\">");
+sb.append("<msg val=\"");
+sb.append(msg);
+sb.append("\"/>");
+sb.append("</Dbg>");
+}
+public boolean logEntryIsTransactional() {
+return false;
+}
+public long getTransactionId() {
+return 0;
+}
+public String toString() {
+return (time + "/" + msg);
+}
+public int hashCode() {
+return toString().hashCode();
+}
+public boolean equals(Object obj) {
+if (this == obj) {
+return true;
+}
+if (!(obj instanceof Tracer)) {
+return false;
+}
+return (toString().equals(obj.toString()));
+}
+}
+//#endif

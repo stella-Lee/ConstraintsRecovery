@@ -1,0 +1,38 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledKeyCreator.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledKeyCreator.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledKeyCreator.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledKeyCreator.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledKeyCreator.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledKeyCreator.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledKeyCreator.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledKeyCreator.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledKeyCreator.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.bind.serial;
+import com.sleepycat.bind.tuple.MarshalledTupleKeyEntity;
+import com.sleepycat.bind.tuple.TupleInput;
+import com.sleepycat.bind.tuple.TupleOutput;
+import de.ovgu.cide.jakutil.*;
+public class TupleSerialMarshalledKeyCreator extends TupleSerialKeyCreator {
+private TupleSerialMarshalledBinding binding;
+private String keyName;
+public TupleSerialMarshalledKeyCreator(TupleSerialMarshalledBinding binding, String keyName) {
+super(binding.dataBinding);
+this.binding = binding;
+this.keyName = keyName;
+if (dataBinding == null) {
+throw new NullPointerException("dataBinding may not be null");
+}
+}
+public boolean createSecondaryKey(TupleInput primaryKeyInput, Object dataInput, TupleOutput indexKeyOutput) {
+MarshalledTupleKeyEntity entity = (MarshalledTupleKeyEntity) binding.entryToObject(primaryKeyInput, dataInput);
+return entity.marshalSecondaryKey(keyName, indexKeyOutput);
+}
+public Object nullifyForeignKey(Object dataInput) {
+MarshalledTupleKeyEntity entity = (MarshalledTupleKeyEntity) binding.entryToObject(null, dataInput);
+return entity.nullifyForeignKey(keyName) ? dataInput : null;
+}
+}
+//#endif

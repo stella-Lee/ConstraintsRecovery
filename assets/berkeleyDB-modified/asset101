@@ -1,0 +1,40 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledBinding.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/bind/serial/TupleSerialMarshalledBinding.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.bind.serial;
+import com.sleepycat.bind.tuple.MarshalledTupleKeyEntity;
+import com.sleepycat.bind.tuple.TupleInput;
+import com.sleepycat.bind.tuple.TupleOutput;
+import de.ovgu.cide.jakutil.*;
+public class TupleSerialMarshalledBinding extends TupleSerialBinding {
+public TupleSerialMarshalledBinding(ClassCatalog classCatalog, Class baseClass) {
+this(new SerialBinding(classCatalog, baseClass));
+}
+public TupleSerialMarshalledBinding(SerialBinding dataBinding) {
+super(dataBinding);
+}
+public Object entryToObject(TupleInput tupleInput, Object javaInput) {
+MarshalledTupleKeyEntity entity = (MarshalledTupleKeyEntity) javaInput;
+if (tupleInput != null) {
+entity.unmarshalPrimaryKey(tupleInput);
+}
+return entity;
+}
+public void objectToKey(Object object, TupleOutput output) {
+MarshalledTupleKeyEntity entity = (MarshalledTupleKeyEntity) object;
+entity.marshalPrimaryKey(output);
+}
+public Object objectToData(Object object) {
+return object;
+}
+}
+//#endif

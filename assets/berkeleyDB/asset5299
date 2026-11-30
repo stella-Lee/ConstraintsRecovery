@@ -1,0 +1,28 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Evictor/com/sleepycat/je/dbi/CursorImpl.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.dbi;
+public class CursorImpl {
+private boolean allowEviction = true;
+public void setAllowEviction(boolean allowed) {
+allowEviction = allowed;
+}
+public void evict() throws DatabaseException {
+this.hook202();
+setTargetBin();
+targetBin.evictLN(targetIndex);
+}
+protected void hook202() throws DatabaseException {
+}
+protected void hook203() throws DatabaseException {
+}
+public CursorImpl cloneCursor(boolean addCursor, CursorImpl usePosition) throws DatabaseException {
+CursorImpl result = original(addCursor, usePosition);
+if (allowEviction) {
+this.hook203();
+}
+return result;
+}
+}
+//#endif

@@ -1,0 +1,253 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/src/main/java/com/sleepycat/je/log/LogBufferPool.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/src/main/java/com/sleepycat/je/log/LogBufferPool.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/src/main/java/com/sleepycat/je/log/LogBufferPool.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/main/java/com/sleepycat/je/log/LogBufferPool.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/src/main/java/com/sleepycat/je/log/LogBufferPool.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/src/main/java/com/sleepycat/je/log/LogBufferPool.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/src/main/java/com/sleepycat/je/log/LogBufferPool.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/src/main/java/com/sleepycat/je/log/LogBufferPool.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/src/main/java/com/sleepycat/je/log/LogBufferPool.java
+*/
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9 | BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.log;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.Iterator;
+import java.util.LinkedList;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.config.EnvironmentParams;
+import com.sleepycat.je.dbi.DbConfigManager;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import de.ovgu.cide.jakutil.*;
+//#if BerkeleyDB-FH-8
+import com.sleepycat.je.EnvironmentStats;
+import com.sleepycat.je.StatsConfig;
+//#elif BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+import com.sleepycat.je.EnvironmentStats;
+import com.sleepycat.je.StatsConfig;
+import com.sleepycat.je.latch.Latch;
+import com.sleepycat.je.latch.LatchSupport;
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+import com.sleepycat.je.latch.Latch;
+import com.sleepycat.je.latch.LatchSupport;
+//#endif
+class LogBufferPool {
+private static final String DEBUG_NAME = LogBufferPool.class.getName();
+private EnvironmentImpl envImpl = null;
+private int logBufferSize;
+private LinkedList bufferPool;
+private LogBuffer currentWriteBuffer;
+private FileManager fileManager;
+private boolean runInMemory;
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+private long nNotResident = 0;
+private long nCacheMiss = 0;
+private Latch bufferPoolLatch;
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+private Latch bufferPoolLatch;
+//#elif BerkeleyDB-FH-8
+private long nNotResident = 0;
+private long nCacheMiss = 0;
+//#endif
+LogBufferPool(FileManager fileManager, EnvironmentImpl envImpl) throws DatabaseException {
+this.fileManager = fileManager;
+this.envImpl = envImpl;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+bufferPoolLatch = LatchSupport.makeLatch(DEBUG_NAME + "_FullLatch", envImpl);
+//#endif
+DbConfigManager configManager = envImpl.getConfigManager();
+runInMemory = configManager.getBoolean(EnvironmentParams.LOG_MEMORY_ONLY);
+reset(configManager);
+currentWriteBuffer = (LogBuffer) bufferPool.getFirst();
+}
+void reset(DbConfigManager configManager) throws DatabaseException {
+if (runInMemory && bufferPool != null) {
+return;
+}
+int numBuffers = configManager.getInt(EnvironmentParams.NUM_LOG_BUFFERS);
+long logBufferBudget = envImpl.getMemoryBudget().getLogBufferBudget();
+int newBufferSize = (int) logBufferBudget / numBuffers;
+LinkedList newPool = new LinkedList();
+if (runInMemory) {
+numBuffers = 1;
+}
+for (int i = 0; i < numBuffers; i++) {
+newPool.add(new LogBuffer(newBufferSize, envImpl));
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+bufferPoolLatch.acquire();
+//#endif
+bufferPool = newPool;
+logBufferSize = newBufferSize;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+bufferPoolLatch.release();
+//#endif
+}
+LogBuffer getWriteBuffer(int sizeNeeded, boolean flippedFile) throws IOException, DatabaseException {
+if ((!currentWriteBuffer.hasRoom(sizeNeeded)) || flippedFile) {
+writeBufferToFile(sizeNeeded);
+}
+if (flippedFile) {
+if (!runInMemory) {
+fileManager.syncLogEndAndFinishFile();
+}
+}
+return currentWriteBuffer;
+}
+void writeBufferToFile(int sizeNeeded) throws IOException, DatabaseException {
+int bufferSize = ((logBufferSize > sizeNeeded) ? logBufferSize : sizeNeeded);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+currentWriteBuffer.latchForWrite();
+//#endif
+LogBuffer latchedBuffer = currentWriteBuffer;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+//#endif
+ByteBuffer currentByteBuffer = currentWriteBuffer.getDataBuffer();
+int savePosition = currentByteBuffer.position();
+int saveLimit = currentByteBuffer.limit();
+currentByteBuffer.flip();
+if (runInMemory) {
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+latchedBuffer.release();
+//#endif
+latchedBuffer = null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+bufferPoolLatch.acquire();
+//#endif
+currentWriteBuffer = new LogBuffer(bufferSize, envImpl);
+bufferPool.add(currentWriteBuffer);
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+bufferPoolLatch.release();
+//#endif
+} else {
+try {
+fileManager.writeLogBuffer(currentWriteBuffer);
+currentWriteBuffer.getDataBuffer().rewind();
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+latchedBuffer.release();
+//#endif
+latchedBuffer = null;
+LogBuffer nextToUse = null;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+try {
+bufferPoolLatch.acquire();
+//#endif
+Iterator iter = bufferPool.iterator();
+nextToUse = (LogBuffer) iter.next();
+boolean done = bufferPool.remove(nextToUse);
+assert done;
+nextToUse.reinit();
+bufferPool.add(nextToUse);
+currentWriteBuffer = nextToUse;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+bufferPoolLatch.releaseIfOwner();
+}
+//#endif
+} catch (DatabaseException DE) {
+currentByteBuffer.position(savePosition);
+currentByteBuffer.limit(saveLimit);
+throw DE;
+}
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+if (latchedBuffer != null) {
+latchedBuffer.release();
+//#endif
+}
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+}
+}
+//#endif
+void writeCompleted(long lsn, boolean flushRequired) throws DatabaseException, IOException {
+currentWriteBuffer.registerLsn(lsn);
+if (flushRequired) {
+writeBufferToFile(0);
+}
+}
+LogBuffer getReadBuffer(long lsn) throws DatabaseException {
+LogBuffer foundBuffer = null;
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+bufferPoolLatch.acquire();
+try {
+nNotResident++;
+//#elif BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-5
+bufferPoolLatch.acquire();
+try {
+//#elif BerkeleyDB-FH-8
+nNotResident++;
+//#endif
+Iterator iter = bufferPool.iterator();
+while (iter.hasNext()) {
+LogBuffer l = (LogBuffer) iter.next();
+if (l.containsLsn(lsn)) {
+foundBuffer = l;
+break;
+}
+}
+if (foundBuffer == null && currentWriteBuffer.containsLsn(lsn)) {
+foundBuffer = currentWriteBuffer;
+}
+if (foundBuffer == null) {
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+nCacheMiss++;
+//#endif
+}
+foundBuffer = foundBuffer;
+//#if BerkeleyDB-FH-1 | BerkeleyDB-FH-3 | BerkeleyDB-FH-4 | BerkeleyDB-FH-5 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+} finally {
+bufferPoolLatch.releaseIfOwner();
+}
+foundBuffer = foundBuffer;
+//#endif
+if (foundBuffer == null) {
+return null;
+} else {
+return foundBuffer;
+}
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-8 | BerkeleyDB-FH-9
+void loadStats(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+stats.setNCacheMiss(nCacheMiss);
+stats.setNNotResident(nNotResident);
+if (config.getClear()) {
+nCacheMiss = 0;
+nNotResident = 0;
+//#endif
+}
+//#if BerkeleyDB-FH-4 | BerkeleyDB-FH-6 | BerkeleyDB-FH-7 | BerkeleyDB-FH-9
+bufferPoolLatch.acquire();
+long bufferBytes = 0;
+int nLogBuffers = 0;
+try {
+Iterator iter = bufferPool.iterator();
+while (iter.hasNext()) {
+LogBuffer l = (LogBuffer) iter.next();
+nLogBuffers++;
+bufferBytes += l.getCapacity();
+}
+} finally {
+bufferPoolLatch.release();
+}
+stats.setNLogBuffers(nLogBuffers);
+stats.setBufferBytes(bufferBytes);
+}
+}
+//#elif BerkeleyDB-FH-8
+long bufferBytes = 0;
+int nLogBuffers = 0;
+Iterator iter = bufferPool.iterator();
+while (iter.hasNext()) {
+LogBuffer l = (LogBuffer) iter.next();
+nLogBuffers++;
+bufferBytes += l.getCapacity();
+}
+stats.setNLogBuffers(nLogBuffers);
+stats.setBufferBytes(bufferBytes);
+}
+}
+//#endif
+//#endif

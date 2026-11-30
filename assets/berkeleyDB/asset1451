@@ -1,0 +1,13 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Derivative_LoggingConfig_Statistics/com/sleepycat/je/recovery/Checkpointer.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.recovery;
+public class Checkpointer {
+protected void hook516(StringBuffer sb) {
+sb.append(" nFullINFlushThisRun=").append(nFullINFlushThisRun);
+sb.append(" nDeltaINFlushThisRun=").append(nDeltaINFlushThisRun);
+original(sb);
+}
+}
+//#endif

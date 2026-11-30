@@ -1,0 +1,15 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/features/CPTime/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-1
+package com.sleepycat.je.dbi;
+public class EnvironmentImpl {
+@MethodObject
+static class EnvironmentImpl_createDaemons {
+protected void hook329() throws DatabaseException {
+checkpointerWakeupTime = Checkpointer.getWakeupPeriod(_this.configManager);
+original();
+}
+}
+}
+//#endif

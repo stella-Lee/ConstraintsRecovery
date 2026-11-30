@@ -1,0 +1,20 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/Evictor/com/sleepycat/je/recovery/RecoveryManager.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je.recovery;
+public class RecoveryManager {
+protected void hook596() throws IOException, DatabaseException {
+env.invokeEvictor();
+original();
+}
+protected void hook597() throws IOException, DatabaseException, Exception {
+env.invokeEvictor();
+original();
+}
+protected void hook598() throws IOException, DatabaseException, Exception {
+env.invokeEvictor();
+original();
+}
+}
+//#endif

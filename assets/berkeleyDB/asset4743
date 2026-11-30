@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/FSync/com/sleepycat/je/log/FileManager.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.log;
+public class FileManager {
+private FSyncManager syncManager;
+void groupSync() throws DatabaseException {
+syncManager.fsync();
+}
+protected void hook452(EnvironmentImpl envImpl) throws DatabaseException {
+syncManager = new FSyncManager(envImpl);
+original(envImpl);
+}
+}
+//#endif

@@ -1,0 +1,413 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPL/src/main/java/GPL/Graph.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPLRoberto01/src/main/java/GPL/Graph.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test2/src/main/java/GPL/Graph.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test3/src/main/java/GPL/Graph.java
+*/
+//#if GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3
+package GPL;
+import java.util.LinkedList;
+import java.util.Iterator;
+import java.util.Collections;
+import java.util.Comparator;
+//#if GPL-FH-Java_Test3
+import java.util.HashMap;
+import java.util.Map;
+import java.lang.Integer;
+import java.util.Set;
+import java.util.HashSet;
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_Test2
+import java.util.HashMap;
+import java.util.Map;
+import java.lang.Integer;
+//#endif
+public class Graph {
+private LinkedList vertices;
+private LinkedList edges;
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+public static final boolean isDirected = true;
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_Test3
+public static final boolean isDirected = false;
+private Map verticesMap;
+//#endif
+public Graph() {
+vertices = new LinkedList();
+edges = new LinkedList();
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+verticesMap = new HashMap();
+//#endif
+}
+public void run(Vertex s) {
+//#if GPL-FH-Java_Test2
+System.out.println("Cycle? " + CycleCheck());
+System.out.println("StronglyConnected");
+Graph gaux = StrongComponents();
+gaux.display();
+//#elif GPL-FH-Java_GPL
+System.out.println("MSTKruskal");
+Graph gaux = Kruskal();
+gaux.display();
+System.out.println("Cycle? " + CycleCheck());
+System.out.println("Connected");
+ConnectedComponents();
+//#elif GPL-FH-Java_Test3
+System.out.println("MSTPrim");
+Graph gaux = Prim(s);
+gaux.display();
+System.out.println("Cycle? " + CycleCheck());
+System.out.println("Connected");
+ConnectedComponents();
+//#endif
+System.out.println("Number");
+NumberVertices();
+}
+public void sortEdges(Comparator c) {
+Collections.sort(edges, c);
+}
+public void sortVertices(Comparator c) {
+Collections.sort(vertices, c);
+}
+public EdgeIfc addEdge(Vertex start, Vertex end) {
+Edge theEdge = new Edge();
+theEdge.EdgeConstructor(start, end);
+edges.add(theEdge);
+start.addNeighbor(new Neighbor(end, theEdge));
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+end.addNeighbor(new Neighbor(start, theEdge));
+//#endif
+return theEdge;
+}
+protected void addVertex(Vertex v) {
+vertices.add(v);
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+verticesMap.put(v.name, v);
+//#endif
+}
+public Vertex findsVertex(String theName) {
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+Vertex theVertex = null;
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_Test3
+Vertex theVertex;
+//#endif
+if (theName == null)
+return null;
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+theVertex = vxiter.next();
+if (theName.equals(theVertex.getName()))
+return theVertex;
+//#elif GPL-FH-Java_GPL | GPL-FH-Java_Test3
+return (Vertex) verticesMap.get(theName);
+//#endif
+}
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+return theVertex;
+}
+//#endif
+public VertexIter getVertices() {
+return new VertexIter() {
+private Iterator iter = vertices.iterator();
+public Vertex next() {
+return (Vertex) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+public EdgeIter getEdges() {
+return new EdgeIter() {
+private Iterator iter = edges.iterator();
+public EdgeIfc next() {
+return (EdgeIfc) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+//#if GPL-FH-Java_GPL | GPL-FH-Java_Test3
+public EdgeIfc findsEdge(Vertex theSource, Vertex theTarget) {
+EdgeIfc theEdge;
+for (EdgeIter edgeiter = theSource.getEdges(); edgeiter.hasNext(); ) {
+theEdge = edgeiter.next();
+if ((theEdge.getStart().getName().equals(theSource.getName()) && theEdge.getEnd().getName().equals(theTarget.getName())) || (theEdge.getStart().getName().equals(theTarget.getName()) && theEdge.getEnd().getName().equals(theSource.getName())))
+return theEdge;
+}
+return null;
+}
+//#endif
+public void display() {
+//#if GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2
+int i;
+//#endif
+System.out.println("******************************************");
+System.out.println("Vertices ");
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) vxiter.next().display();
+System.out.println("******************************************");
+System.out.println("Edges ");
+for (EdgeIter edgeiter = getEdges(); edgeiter.hasNext(); ) edgeiter.next().display();
+System.out.println("******************************************");
+}
+public void NumberVertices() {
+GraphSearch(new NumberWorkSpace());
+}
+//#if GPL-FH-Java_Test3
+public void ConnectedComponents() {
+GraphSearch(new RegionWorkSpace());
+}
+public boolean CycleCheck() {
+CycleWorkSpace c = new CycleWorkSpace(isDirected);
+GraphSearch(c);
+return c.AnyCycles;
+}
+public Graph Prim(Vertex r) {
+Vertex root;
+root = r;
+Vertex x;
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+x = vxiter.next();
+x.pred = null;
+x.key = Integer.MAX_VALUE;
+}
+root.key = 0;
+root.pred = null;
+LinkedList Queue = new LinkedList();
+Set indx = new HashSet();
+Queue.add(root);
+indx.add(root.getName());
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+x = vxiter.next();
+if (x.key != 0) {
+Queue.add(x);
+indx.add(x.getName());
+}
+}
+Vertex ucurrent;
+int j, k, l;
+int pos;
+LinkedList Uneighbors;
+Vertex u, v;
+EdgeIfc en;
+NeighborIfc vn;
+int wuv;
+boolean isNeighborInQueue = false;
+while (Queue.size() != 0) {
+u = (Vertex) Queue.removeFirst();
+indx.remove(u.getName());
+Uneighbors = u.getNeighborsObj();
+k = 0;
+for (EdgeIter edgeiter = u.getEdges(); edgeiter.hasNext(); k++) {
+vn = (NeighborIfc) Uneighbors.get(k);
+en = edgeiter.next();
+v = en.getOtherVertex(u);
+isNeighborInQueue = false;
+if (indx.contains(v.getName()))
+isNeighborInQueue = true;
+wuv = en.getWeight();
+if (isNeighborInQueue && (wuv < v.key)) {
+v.key = wuv;
+v.pred = u.getName();
+Uneighbors.set(k, vn);
+Object residue = (Object) v;
+Queue.remove(residue);
+indx.remove(v.getName());
+int position = Collections.binarySearch(Queue, v, new Comparator() {
+public int compare(Object o1, Object o2) {
+Vertex v1 = (Vertex) o1;
+Vertex v2 = (Vertex) o2;
+if (v1.key < v2.key)
+return -1;
+if (v1.key == v2.key)
+return 0;
+return 1;
+}
+});
+if (position < 0) {
+Queue.add(-(position + 1), v);
+} else {
+Queue.add(position, v);
+}
+indx.add(v.getName());
+}
+}
+}
+String theName;
+Graph newGraph = new Graph();
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+Vertex vtx = vxiter.next();
+theName = vtx.name;
+newGraph.addVertex(new Vertex().assignName(theName));
+}
+Vertex theVertex, thePred;
+Vertex theNewVertex, theNewPred;
+EdgeIfc e;
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+theVertex = vxiter.next();
+thePred = findsVertex(theVertex.pred);
+if (thePred == null)
+continue;
+theNewVertex = newGraph.findsVertex(theVertex.name);
+theNewPred = newGraph.findsVertex(thePred.name);
+EdgeIfc theNewEdge = newGraph.addEdge(theNewPred, theNewVertex);
+e = findsEdge(thePred, theVertex);
+theNewEdge.adjustAdorns(e);
+}
+return newGraph;
+}
+//#elif GPL-FH-Java_GPL
+public void ConnectedComponents() {
+GraphSearch(new RegionWorkSpace());
+}
+public boolean CycleCheck() {
+CycleWorkSpace c = new CycleWorkSpace(isDirected);
+GraphSearch(c);
+return c.AnyCycles;
+}
+public Graph Kruskal() {
+LinkedList A = new LinkedList();
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+v.representative = v;
+v.members = new LinkedList();
+}
+LinkedList Vneighbors = new LinkedList();
+sortEdges(new Comparator() {
+public int compare(Object o1, Object o2) {
+Edge e1 = (Edge) o1;
+Edge e2 = (Edge) o2;
+if (e1.getWeight() < e2.getWeight())
+return -1;
+if (e1.getWeight() == e2.getWeight())
+return 0;
+return 1;
+}
+});
+Vertex vaux, urep, vrep;
+for (EdgeIter edgeiter = getEdges(); edgeiter.hasNext(); ) {
+EdgeIfc e1 = edgeiter.next();
+Vertex u = e1.getStart();
+Vertex v = e1.getEnd();
+if (!(v.representative.getName()).equals(u.representative.getName())) {
+A.add(e1);
+urep = u.representative;
+vrep = v.representative;
+if ((urep.members).size() > (vrep.members).size()) {
+for (int j = 0; j < (vrep.members).size(); j++) {
+vaux = (Vertex) (vrep.members).get(j);
+vaux.representative = urep;
+(urep.members).add(vaux);
+}
+v.representative = urep;
+vrep.representative = urep;
+(urep.members).add(v);
+if (!v.equals(vrep))
+(urep.members).add(vrep);
+(vrep.members).clear();
+} else {
+for (int j = 0; j < (urep.members).size(); j++) {
+vaux = (Vertex) (urep.members).get(j);
+vaux.representative = vrep;
+(vrep.members).add(vaux);
+}
+u.representative = vrep;
+urep.representative = vrep;
+(vrep.members).add(u);
+if (!u.equals(urep))
+(vrep.members).add(urep);
+(urep.members).clear();
+}
+}
+}
+String theName;
+Graph newGraph = new Graph();
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+theName = vxiter.next().getName();
+newGraph.addVertex(new Vertex().assignName(theName));
+}
+Vertex theStart, theEnd;
+Vertex theNewStart, theNewEnd;
+EdgeIfc theEdge;
+for (int i = 0; i < A.size(); i++) {
+theEdge = (Edge) A.get(i);
+theStart = theEdge.getStart();
+theEnd = theEdge.getEnd();
+theNewStart = newGraph.findsVertex(theStart.getName());
+theNewEnd = newGraph.findsVertex(theEnd.getName());
+Edge theNewEdge = (Edge) newGraph.addEdge(theNewStart, theNewEnd);
+theNewEdge.adjustAdorns((Edge) theEdge);
+}
+return newGraph;
+}
+//#elif GPL-FH-Java_Test2
+public Graph StrongComponents() {
+FinishTimeWorkSpace FTWS = new FinishTimeWorkSpace();
+GraphSearch(FTWS);
+sortVertices(new Comparator() {
+public int compare(Object o1, Object o2) {
+Vertex v1 = (Vertex) o1;
+Vertex v2 = (Vertex) o2;
+if (v1.finishTime > v2.finishTime)
+return -1;
+if (v1.finishTime == v2.finishTime)
+return 0;
+return 1;
+}
+});
+Graph gaux = ComputeTranspose((Graph) this);
+WorkSpaceTranspose WST = new WorkSpaceTranspose();
+gaux.GraphSearch(WST);
+return gaux;
+}
+public Graph ComputeTranspose(Graph the_graph) {
+int i;
+String theName;
+Map newVertices = new HashMap();
+Graph newGraph = new Graph();
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+theName = vxiter.next().getName();
+Vertex v = new Vertex().assignName(theName);
+newGraph.addVertex(v);
+newVertices.put(theName, v);
+}
+Vertex theVertex, newVertex;
+Vertex theNeighbor;
+Vertex newAdjacent;
+EdgeIfc newEdge;
+VertexIter newvxiter = newGraph.getVertices();
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+theVertex = vxiter.next();
+newAdjacent = newvxiter.next();
+for (VertexIter neighbors = theVertex.getNeighbors(); neighbors.hasNext(); ) {
+theNeighbor = neighbors.next();
+newVertex = (Vertex) newVertices.get(theNeighbor.getName());
+newEdge = newGraph.addEdge(newVertex, newAdjacent);
+}
+}
+return newGraph;
+}
+public boolean CycleCheck() {
+CycleWorkSpace c = new CycleWorkSpace(isDirected);
+GraphSearch(c);
+return c.AnyCycles;
+}
+//#endif
+public void GraphSearch(WorkSpace w) {
+VertexIter vxiter = getVertices();
+if (vxiter.hasNext() == false) {
+return;
+}
+while (vxiter.hasNext()) {
+Vertex v = vxiter.next();
+v.init_vertex(w);
+}
+for (vxiter = getVertices(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+if (!v.visited) {
+w.nextRegionAction(v);
+v.nodeSearch(w);
+}
+}
+}
+}
+//#endif

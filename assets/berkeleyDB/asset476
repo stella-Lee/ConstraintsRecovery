@@ -1,0 +1,14 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/features/Derivative_Statistics_Verifier/com/sleepycat/je/Environment.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je;
+public class Environment {
+public boolean verify(VerifyConfig config, PrintStream out) throws DatabaseException {
+checkHandleIsValid();
+checkEnv();
+VerifyConfig useConfig = (config == null) ? VerifyConfig.DEFAULT : config;
+return environmentImpl.verify(useConfig, out);
+}
+}
+//#endif

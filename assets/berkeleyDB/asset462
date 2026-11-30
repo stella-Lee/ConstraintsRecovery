@@ -1,0 +1,21 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/src/com/sleepycat/je/dbi/TruncateResult.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.dbi;
+import de.ovgu.cide.jakutil.*;
+public class TruncateResult {
+private DatabaseImpl db;
+private int count;
+TruncateResult(DatabaseImpl db, int count) {
+this.db = db;
+this.count = count;
+}
+public DatabaseImpl getDatabase() {
+return db;
+}
+public int getRecordCount() {
+return count;
+}
+}
+//#endif

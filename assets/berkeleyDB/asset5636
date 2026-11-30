@@ -1,0 +1,19 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/features/Derivative_Latches_Evictor/com/sleepycat/je/dbi/CursorImpl.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.dbi;
+public class CursorImpl {
+public void evict() throws DatabaseException {
+try {
+original();
+} finally {
+releaseBINs();
+}
+}
+protected void hook202() throws DatabaseException {
+latchBINs();
+original();
+}
+}
+//#endif

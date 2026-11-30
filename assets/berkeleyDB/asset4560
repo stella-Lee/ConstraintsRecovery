@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/features/Derivative_Latches_Evictor/com/sleepycat/je/tree/BIN.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je.tree;
+public class BIN {
+public long evictLNs() throws DatabaseException {
+assert isLatchOwner() : "BIN must be latched before evicting LNs";
+return original();
+}
+}
+//#endif

@@ -1,0 +1,22 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-4/features/DiskFullErro/com/sleepycat/je/log/LogBuffer.java
+*/
+//#if BerkeleyDB-FH-4
+package com.sleepycat.je.log;
+class LogBuffer {
+private boolean rewriteAllowed;
+LogBuffer(ByteBuffer buffer, long firstLsn) throws DatabaseException {
+rewriteAllowed = false;
+}
+boolean getRewriteAllowed() {
+return rewriteAllowed;
+}
+void setRewriteAllowed() {
+rewriteAllowed = true;
+}
+void reinit() throws DatabaseException {
+original();
+rewriteAllowed = false;
+}
+}
+//#endif

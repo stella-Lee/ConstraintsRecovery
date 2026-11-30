@@ -1,0 +1,17 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-9/features/base/com/sleepycat/je/log/DbChecksumException.java
+*/
+//#if BerkeleyDB-FH-9
+package com.sleepycat.je.log;
+import com.sleepycat.je.RunRecoveryException;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import de.ovgu.cide.jakutil.*;
+public class DbChecksumException extends RunRecoveryException {
+public DbChecksumException(EnvironmentImpl env, String message) {
+super(env, message);
+}
+public DbChecksumException(EnvironmentImpl env, String message, Throwable t) {
+super(env, message, t);
+}
+}
+//#endif

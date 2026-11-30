@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/LoggingFine/com/sleepycat/je/txn/Txn.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.txn;
+public class Txn {
+protected void hook799(int numReadLocks, int numWriteLocks, boolean openCursors) throws DatabaseException {
+Tracer.trace(Level.FINE, envImpl, "Abort:id = " + id + " numWriteLocks= " + numWriteLocks + " numReadLocks= " + numReadLocks + " openCursors= " + openCursors);
+original(numReadLocks, numWriteLocks, openCursors);
+}
+}
+//#endif

@@ -1,0 +1,25 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPL/src/main/java/GPL/RegionWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPLRoberto02/src/main/java/GPL/RegionWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test3/src/main/java/GPL/RegionWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test5/src/main/java/GPL/RegionWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test9/src/main/java/GPL/RegionWorkSpace.java
+*/
+//#if GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test3 | GPL-FH-Java_Test5 | GPL-FH-Java_Test9
+package GPL;
+public class RegionWorkSpace extends WorkSpace {
+int counter;
+public RegionWorkSpace() {
+counter = 0;
+}
+public void init_vertex(Vertex v) {
+v.componentNumber = -1;
+}
+public void postVisitAction(Vertex v) {
+v.componentNumber = counter;
+}
+public void nextRegionAction(Vertex v) {
+counter++;
+}
+}
+//#endif

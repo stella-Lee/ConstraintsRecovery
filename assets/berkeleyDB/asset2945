@@ -1,0 +1,17 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Latches/com/sleepycat/je/cleaner/Cleaner.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.cleaner;
+public class Cleaner {
+protected void hook95(BIN bin, DIN parentDIN) throws DatabaseException {
+if (parentDIN != null) {
+parentDIN.releaseLatchIfOwner();
+}
+if (bin != null) {
+bin.releaseLatchIfOwner();
+}
+original(bin, parentDIN);
+}
+}
+//#endif

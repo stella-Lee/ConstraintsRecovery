@@ -1,0 +1,24 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/features/base/com/sleepycat/je/tree/SearchResult.java
+*/
+//#if BerkeleyDB-FH-1
+package com.sleepycat.je.tree;
+import de.ovgu.cide.jakutil.*;
+public class SearchResult {
+public boolean exactParentFound;
+public boolean keepSearching;
+public boolean childNotResident;
+public IN parent;
+public int index;
+public SearchResult() {
+exactParentFound = false;
+keepSearching = true;
+parent = null;
+index = -1;
+childNotResident = false;
+}
+public String toString() {
+return "exactParentFound=" + exactParentFound + " keepSearching=" + keepSearching + " parent=" + ((parent == null) ? "null" : Long.toString(parent.getNodeId())) + " index=" + index + " childNotResident=" + childNotResident;
+}
+}
+//#endif

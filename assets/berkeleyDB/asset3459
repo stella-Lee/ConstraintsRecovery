@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/Derivative_Latches_Verifier_INCompressor/com/sleepycat/je/incomp/INCompressor.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.incomp;
+public class INCompressor {
+protected void hook390(BIN bin) throws DatabaseException {
+bin.releaseLatch();
+original(bin);
+}
+}
+//#endif

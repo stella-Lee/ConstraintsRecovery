@@ -1,0 +1,10 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/base/com/sleepycat/je/ForeignKeyNullifier.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je;
+import de.ovgu.cide.jakutil.*;
+public interface ForeignKeyNullifier {
+public boolean nullifyForeignKey(SecondaryDatabase secondary, DatabaseEntry data) throws DatabaseException;
+}
+//#endif

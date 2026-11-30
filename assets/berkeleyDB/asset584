@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/features/base/com/sleepycat/je/log/LogWritable.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.log;
+import java.nio.ByteBuffer;
+import de.ovgu.cide.jakutil.*;
+public interface LogWritable {
+public int getLogSize();
+public void writeToLog(ByteBuffer logBuffer);
+}
+//#endif

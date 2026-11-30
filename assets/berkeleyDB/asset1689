@@ -1,0 +1,17 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/features/base/com/sleepycat/je/recovery/RecoveryException.java
+*/
+//#if BerkeleyDB-FH-7
+package com.sleepycat.je.recovery;
+import com.sleepycat.je.RunRecoveryException;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import de.ovgu.cide.jakutil.*;
+public class RecoveryException extends RunRecoveryException {
+public RecoveryException(EnvironmentImpl env, String message, Throwable t) {
+super(env, message, t);
+}
+public RecoveryException(EnvironmentImpl env, String message) {
+super(env, message);
+}
+}
+//#endif

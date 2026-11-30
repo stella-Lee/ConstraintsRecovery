@@ -1,0 +1,13 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-1/features/MemoryBudget/com/sleepycat/je/Environment.java
+*/
+//#if BerkeleyDB-FH-1
+package com.sleepycat.je;
+public class Environment {
+long getMemoryUsage() throws DatabaseException {
+checkHandleIsValid();
+checkEnv();
+return environmentImpl.getMemoryBudget().getCacheMemoryUsage();
+}
+}
+//#endif

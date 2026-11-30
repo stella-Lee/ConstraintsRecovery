@@ -1,0 +1,29 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/features/Statistics/com/sleepycat/je/txn/BasicLocker.java
+*/
+//#if BerkeleyDB-FH-7
+package com.sleepycat.je.txn;
+public class BasicLocker {
+public LockStats collectStats(LockStats stats) throws DatabaseException {
+if (ownedLock != null) {
+if (ownedLock.isOwnedWriteLock(this)) {
+stats.setNWriteLocks(stats.getNWriteLocks() + 1);
+} else {
+stats.setNReadLocks(stats.getNReadLocks() + 1);
+}
+}
+if (ownedLockSet != null) {
+Iterator iter = ownedLockSet.iterator();
+while (iter.hasNext()) {
+Lock l = (Lock) iter.next();
+if (l.isOwnedWriteLock(this)) {
+stats.setNWriteLocks(stats.getNWriteLocks() + 1);
+} else {
+stats.setNReadLocks(stats.getNReadLocks() + 1);
+}
+}
+}
+return stats;
+}
+}
+//#endif

@@ -1,0 +1,14 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/features/base/com/sleepycat/bind/serial/ClassCatalog.java
+*/
+//#if BerkeleyDB-FH-7
+package com.sleepycat.bind.serial;
+import java.io.ObjectStreamClass;
+import com.sleepycat.je.DatabaseException;
+import de.ovgu.cide.jakutil.*;
+public interface ClassCatalog {
+public void close() throws DatabaseException;
+public byte[] getClassID(ObjectStreamClass classDesc) throws DatabaseException, ClassNotFoundException;
+public ObjectStreamClass getClassFormat(byte[] classID) throws DatabaseException, ClassNotFoundException;
+}
+//#endif

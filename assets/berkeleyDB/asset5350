@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Derivative_Latches_Statistics_Verifier/com/sleepycat/je/dbi/DbTree.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.dbi;
+public class DbTree {
+protected void hook291(CursorImpl cursor) throws DatabaseException {
+cursor.releaseBINs();
+original(cursor);
+}
+}
+//#endif

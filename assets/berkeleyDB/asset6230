@@ -1,0 +1,9 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-3/features/Verifier/com/sleepycat/je/dbi/EnvironmentImpl.java
+*/
+//#if BerkeleyDB-FH-3
+package com.sleepycat.je.dbi;
+import com.sleepycat.je.VerifyConfig;
+public class EnvironmentImpl {
+}
+//#endif

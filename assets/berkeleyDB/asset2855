@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/features/Derivative_LoggingInfo_Statistics_Verifier/com/sleepycat/je/util/DbVerify.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je.util;
+public class DbVerify {
+protected void hook851(EnvironmentImpl envImpl) throws DatabaseException {
+Tracer.trace(Level.INFO, envImpl, "DbVerify.verify of " + dbName + " starting");
+original(envImpl);
+}
+protected void hook852(EnvironmentImpl envImpl) throws DatabaseException {
+Tracer.trace(Level.INFO, envImpl, "DbVerify.verify of " + dbName + " ending");
+original(envImpl);
+}
+}
+//#endif

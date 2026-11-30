@@ -1,0 +1,15 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/features/Latches/com/sleepycat/je/latch/LatchNotHeldException.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.latch;
+import de.ovgu.cide.jakutil.*;
+public class LatchNotHeldException extends LatchException {
+public LatchNotHeldException() {
+super();
+}
+public LatchNotHeldException(String message) {
+super(message);
+}
+}
+//#endif

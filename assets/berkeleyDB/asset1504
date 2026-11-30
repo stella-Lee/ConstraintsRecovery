@@ -1,0 +1,14 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-6/features/MemoryBudget/com/sleepycat/je/tree/ChildReference.java
+*/
+//#if BerkeleyDB-FH-6
+package com.sleepycat.je.tree;
+public class ChildReference {
+protected void hook613(IN in) throws DatabaseException, LogFileNotFoundException, Exception {
+if (in != null) {
+in.updateMemorySize(null, target);
+}
+original(in);
+}
+}
+//#endif

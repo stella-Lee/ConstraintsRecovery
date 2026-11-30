@@ -1,0 +1,104 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPLRoberto02/src/main/java/GPL/Graph.java
+*/
+//#if GPL-FH-Java_GPLRoberto02
+package GPL;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.HashMap;
+import java.util.Map;
+import java.lang.Integer;
+public class Graph {
+public LinkedList vertices;
+public static boolean isDirected = false;
+private Map verticesMap;
+public Graph() {
+vertices = new LinkedList();
+verticesMap = new HashMap();
+}
+public void run(Vertex s) {
+System.out.println("Cycle? " + CycleCheck());
+System.out.println("Connected");
+ConnectedComponents();
+System.out.println("Number");
+NumberVertices();
+}
+public void addEdge(Vertex start, Neighbor theNeighbor) {
+start.addEdge(theNeighbor);
+Vertex end = theNeighbor.neighbor;
+end.addEdge(new Neighbor(start));
+}
+public void addVertex(Vertex v) {
+vertices.add(v);
+verticesMap.put(v.name, v);
+}
+public Vertex findsVertex(String theName) {
+Vertex theVertex;
+if (theName == null)
+return null;
+return (Vertex) verticesMap.get(theName);
+}
+public VertexIter getVertices() {
+return new VertexIter() {
+private Iterator iter = vertices.iterator();
+public Vertex next() {
+return (Vertex) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+public EdgeIfc findsEdge(Vertex theSource, Vertex theTarget) {
+Vertex v1 = theSource;
+for (EdgeIter edgeiter = v1.getEdges(); edgeiter.hasNext(); ) {
+EdgeIfc theEdge = edgeiter.next();
+Vertex v2 = theEdge.getOtherVertex(v1);
+if ((v1.getName().equals(theSource.getName()) && v2.getName().equals(theTarget.getName())) || (v1.getName().equals(theTarget.getName()) && v2.getName().equals(theSource.getName())))
+return theEdge;
+}
+return null;
+}
+public void display() {
+System.out.println("******************************************");
+System.out.println("Vertices ");
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+vxiter.next().display();
+}
+System.out.println("******************************************");
+}
+public EdgeIfc addEdge(Vertex start, Vertex end) {
+Neighbor e = new Neighbor(end);
+addEdge(start, e);
+return e;
+}
+public void NumberVertices() {
+GraphSearch(new NumberWorkSpace());
+}
+public void ConnectedComponents() {
+GraphSearch(new RegionWorkSpace());
+}
+public boolean CycleCheck() {
+CycleWorkSpace c = new CycleWorkSpace(isDirected);
+GraphSearch(c);
+return c.AnyCycles;
+}
+public void GraphSearch(WorkSpace w) {
+VertexIter vxiter = getVertices();
+if (vxiter.hasNext() == false) {
+return;
+}
+while (vxiter.hasNext()) {
+Vertex v = vxiter.next();
+v.init_vertex(w);
+}
+for (vxiter = getVertices(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+if (!v.visited) {
+w.nextRegionAction(v);
+v.nodeSearch(w);
+}
+}
+}
+}
+//#endif

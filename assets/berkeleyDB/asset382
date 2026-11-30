@@ -1,0 +1,20 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/Derivative_FSync_Statistics/com/sleepycat/je/log/FileManager.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.log;
+public class FileManager {
+public long getNFSyncs() {
+return syncManager.getNFSyncs();
+}
+public long getNFSyncRequests() {
+return syncManager.getNFSyncRequests();
+}
+public long getNFSyncTimeouts() {
+return syncManager.getNTimeouts();
+}
+void loadStats(StatsConfig config, EnvironmentStats stats) throws DatabaseException {
+syncManager.loadStats(config, stats);
+}
+}
+//#endif

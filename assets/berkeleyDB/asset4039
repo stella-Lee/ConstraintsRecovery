@@ -1,0 +1,14 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-8/features/Derivative_Statistics_Verifier_INCompressor/com/sleepycat/je/dbi/DbTree.java
+*/
+//#if BerkeleyDB-FH-8
+package com.sleepycat.je.dbi;
+public class DbTree {
+protected boolean hook292(VerifyConfig config, PrintStream out, boolean ret) throws DatabaseException {
+synchronized (envImpl.getINCompressor()) {
+ret = original(config, out, ret);
+}
+return ret;
+}
+}
+//#endif

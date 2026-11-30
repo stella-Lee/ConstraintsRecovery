@@ -1,0 +1,25 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPL/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPLRoberto01/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_GPLRoberto02/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test2/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test3/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test5/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test6/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test7/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/GPL-FH-Java_Test9/src/main/java/GPL/NumberWorkSpace.java
+*/
+//#if GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9
+package GPL;
+public class NumberWorkSpace extends WorkSpace {
+int vertexCounter;
+public NumberWorkSpace() {
+vertexCounter = 0;
+}
+public void preVisitAction(Vertex v) {
+if (v.visited != true) {
+v.VertexNumber = vertexCounter++;
+}
+}
+}
+//#endif

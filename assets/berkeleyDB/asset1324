@@ -1,0 +1,71 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/features/Latches/com/sleepycat/je/log/LatchedLogManager.java
+*/
+//#if BerkeleyDB-FH-7
+package com.sleepycat.je.log;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.List;
+import com.sleepycat.je.DatabaseException;
+import com.sleepycat.je.cleaner.TrackedFileSummary;
+import com.sleepycat.je.cleaner.UtilizationTracker;
+import com.sleepycat.je.dbi.EnvironmentImpl;
+import de.ovgu.cide.jakutil.*;
+public class LatchedLogManager extends LogManager {
+public LatchedLogManager(EnvironmentImpl envImpl, boolean readOnly) throws DatabaseException {
+super(envImpl, readOnly);
+}
+protected LogResult logItem(LoggableObject item, boolean isProvisional, boolean flushRequired, boolean forceNewLogFile, long oldNodeLsn, boolean marshallOutsideLatch, ByteBuffer marshalledBuffer, UtilizationTracker tracker) throws IOException, DatabaseException {
+logWriteLatch.acquire();
+try {
+return logInternal(item, isProvisional, flushRequired, forceNewLogFile, oldNodeLsn, marshallOutsideLatch, marshalledBuffer, tracker);
+} finally {
+logWriteLatch.release();
+}
+}
+protected void flushInternal() throws LogException, DatabaseException {
+logWriteLatch.acquire();
+try {
+logBufferPool.writeBufferToFile(0);
+} catch (IOException e) {
+throw new LogException(e.getMessage());
+} finally {
+logWriteLatch.release();
+}
+}
+public TrackedFileSummary getUnflushableTrackedSummary(long file) throws DatabaseException {
+logWriteLatch.acquire();
+try {
+return getUnflushableTrackedSummaryInternal(file);
+} finally {
+logWriteLatch.release();
+}
+}
+public void countObsoleteNode(long lsn, LogEntryType type) throws DatabaseException {
+UtilizationTracker tracker = envImpl.getUtilizationTracker();
+logWriteLatch.acquire();
+try {
+countObsoleteNodeInternal(tracker, lsn, type);
+} finally {
+logWriteLatch.release();
+}
+}
+public void countObsoleteNodes(TrackedFileSummary[] summaries) throws DatabaseException {
+UtilizationTracker tracker = envImpl.getUtilizationTracker();
+logWriteLatch.acquire();
+try {
+countObsoleteNodesInternal(tracker, summaries);
+} finally {
+logWriteLatch.release();
+}
+}
+public void countObsoleteINs(List lsnList) throws DatabaseException {
+logWriteLatch.acquire();
+try {
+countObsoleteINsInternal(lsnList);
+} finally {
+logWriteLatch.release();
+}
+}
+}
+//#endif

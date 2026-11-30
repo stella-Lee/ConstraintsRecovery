@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-7/features/Derivative_Latches_RenameOp/com/sleepycat/je/dbi/DbTree.java
+*/
+//#if BerkeleyDB-FH-7
+package com.sleepycat.je.dbi;
+public class DbTree {
+protected void hook298(CursorImpl nameCursor) throws DatabaseException {
+nameCursor.releaseBIN();
+original(nameCursor);
+}
+}
+//#endif

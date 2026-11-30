@@ -1,0 +1,14 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/features/MemoryBudget/com/sleepycat/je/dbi/PreloadProcessor.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.dbi;
+class PreloadProcessor {
+protected void hook355() {
+if (envImpl.getMemoryBudget().getCacheMemoryUsage() > maxBytes) {
+throw DatabaseImpl.memoryExceededPreloadException;
+}
+original();
+}
+}
+//#endif

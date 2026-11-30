@@ -1,0 +1,12 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-5/features/Derivative_LoggingInfo_MemoryBudget/com/sleepycat/je/tree/IN.java
+*/
+//#if BerkeleyDB-FH-5
+package com.sleepycat.je.tree;
+public class IN {
+protected void hook615(String msg) {
+Tracer.trace(Level.INFO, databaseImpl.getDbEnvironment(), msg);
+original(msg);
+}
+}
+//#endif

@@ -274,16 +274,10 @@ public final class AuditReportExporter {
             }
             return;
         }
-        boolean valid = switch (kind) {
-            case "FIELD_REFERENCE" -> "FIELD".equals(pair.targetEntityType())
-                    && ("METHOD".equals(pair.sourceEntityType())
-                    || "CONSTRUCTOR".equals(pair.sourceEntityType()));
-            case "METHOD_CALL" -> "METHOD".equals(pair.targetEntityType())
-                    && ("METHOD".equals(pair.sourceEntityType())
-                    || "CONSTRUCTOR".equals(pair.sourceEntityType()));
-            case "CONSTRUCTOR_CALL" -> "CONSTRUCTOR".equals(pair.targetEntityType())
-                    && ("METHOD".equals(pair.sourceEntityType())
-                    || "CONSTRUCTOR".equals(pair.sourceEntityType()));
+        boolean valid = !pair.sourceEntityType().isBlank() && switch (kind) {
+            case "FIELD_REFERENCE" -> "FIELD".equals(pair.targetEntityType());
+            case "METHOD_CALL" -> "METHOD".equals(pair.targetEntityType());
+            case "CONSTRUCTOR_CALL" -> "CONSTRUCTOR".equals(pair.targetEntityType());
             default -> false;
         };
         if (!valid) {

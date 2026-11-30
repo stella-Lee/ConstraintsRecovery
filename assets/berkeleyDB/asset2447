@@ -1,0 +1,16 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/BerkeleyDB-FH-Java_Base/features/base/com/sleepycat/je/utilint/InternalException.java
+*/
+//#if BerkeleyDB-FH-Java_Base
+package com.sleepycat.je.utilint;
+import com.sleepycat.je.DatabaseException;
+import de.ovgu.cide.jakutil.*;
+public class InternalException extends DatabaseException {
+public InternalException() {
+super();
+}
+public InternalException(String message) {
+super(message);
+}
+}
+//#endif
