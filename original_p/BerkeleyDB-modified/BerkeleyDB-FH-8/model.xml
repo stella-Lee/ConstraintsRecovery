@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<featureModel>
+	<properties>
+		<calculations key="tautology" value="true"/>
+		<calculations key="auto" value="true"/>
+		<calculations key="redundant" value="true"/>
+		<calculations key="constraints" value="true"/>
+		<calculations key="features" value="true"/>
+	</properties>
+	<struct>
+		<and abstract="true" mandatory="true" name="SPL">
+			<and abstract="true" mandatory="true" name="generatedSPL">
+				<or abstract="true" name="DERIVATIVES">
+					<feature name="Derivative_LoggingInfo_Statistics_Verifier"/>
+					<feature name="Derivative_Statistics_Verifier_INCompressor"/>
+					<feature name="Derivative_Statistics_CheckLeaks"/>
+					<feature name="Derivative_Statistics_Verifier"/>
+					<feature name="Derivative_Statistics_INCompressor"/>
+					<feature name="Derivative_Verifier_INCompressor"/>
+					<feature name="Derivative_LoggingFinest_LoggingBase"/>
+					<feature name="Derivative_LoggingSevere_LoggingBase"/>
+					<feature name="Derivative_LoggingDbLogHandler_LoggingBase"/>
+					<feature name="Derivative_LoggingConsoleHandler_LoggingBase"/>
+				</or>
+				<and abstract="true" name="Logging">
+					<feature name="LoggingSevere"/>
+					<feature name="LoggingEvictor"/>
+					<feature name="LoggingDbLogHandler"/>
+					<feature name="LoggingConsoleHandler"/>
+					<feature name="LoggingInfo"/>
+					<feature mandatory="true" name="LoggingBase"/>
+					<feature name="LoggingFinest"/>
+				</and>
+				<and abstract="true" mandatory="true" name="ConcurrTrans">
+					<feature name="CheckLeaks"/>
+				</and>
+				<and abstract="true" mandatory="true" name="Persistance">
+					<feature name="Checksum"/>
+					<and abstract="true" mandatory="true" name="IIO">
+						<and abstract="true" mandatory="true" name="NewIO">
+							<and abstract="true" mandatory="true" name="NIOAccess">
+								<feature mandatory="true" name="ChunkedNIO"/>
+							</and>
+						</and>
+					</and>
+					<and abstract="true" mandatory="true" name="Checkpointer">
+						<feature name="CheckpointerDaemon"/>
+					</and>
+					<and abstract="true" mandatory="true" name="IICleaner">
+						<feature name="CleanerDaemon"/>
+						<feature abstract="true" mandatory="true" name="Cleaner"/>
+					</and>
+				</and>
+				<feature name="Statistics"/>
+				<and abstract="true" mandatory="true" name="BTree">
+					<feature name="INCompressor"/>
+					<feature name="Verifier"/>
+				</and>
+				<and abstract="true" mandatory="true" name="Ops">
+					<feature name="RenameOp"/>
+				</and>
+				<feature mandatory="true" name="base"/>
+			</and>
+		</and>
+	</struct>
+	<constraints>
+		<rule>
+			<imp>
+				<var>Verifier</var>
+				<var>INCompressor</var>
+			</imp>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingInfo_Statistics_Verifier</var>
+				<conj>
+					<var>Verifier</var>
+					<conj>
+						<var>LoggingInfo</var>
+						<var>Statistics</var>
+					</conj>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_Statistics_Verifier_INCompressor</var>
+				<conj>
+					<var>INCompressor</var>
+					<conj>
+						<var>Verifier</var>
+						<var>Statistics</var>
+					</conj>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_Statistics_CheckLeaks</var>
+				<conj>
+					<var>CheckLeaks</var>
+					<var>Statistics</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_Statistics_Verifier</var>
+				<conj>
+					<var>Verifier</var>
+					<var>Statistics</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_Statistics_INCompressor</var>
+				<conj>
+					<var>INCompressor</var>
+					<var>Statistics</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_Verifier_INCompressor</var>
+				<conj>
+					<var>INCompressor</var>
+					<var>Verifier</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingFinest_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<var>LoggingFinest</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingSevere_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<var>LoggingSevere</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingDbLogHandler_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<var>LoggingDbLogHandler</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingConsoleHandler_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<var>LoggingConsoleHandler</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<conj>
+				<conj>
+					<conj>
+						<conj>
+							<conj>
+								<conj>
+									<conj>
+										<conj>
+											<conj>
+												<conj>
+													<conj>
+														<conj>
+															<conj>
+																<conj>
+																	<conj>
+																		<conj>
+																			<conj>
+																				<conj>
+																					<conj>
+																						<conj>
+																							<conj>
+																								<conj>
+																									<conj>
+																										<conj>
+																											<conj>
+																												<conj>
+																													<conj>
+																														<conj>
+																															<conj>
+																																<var>Derivative_Verifier_INCompressor</var>
+																																<var>LoggingEvictor</var>
+																															</conj>
+																															<var>LoggingSevere</var>
+																														</conj>
+																														<var>Verifier</var>
+																													</conj>
+																													<var>NIOAccess</var>
+																												</conj>
+																												<var>Derivative_LoggingFinest_LoggingBase</var>
+																											</conj>
+																											<var>Derivative_LoggingConsoleHandler_LoggingBase</var>
+																										</conj>
+																										<var>Checksum</var>
+																									</conj>
+																									<var>CheckpointerDaemon</var>
+																								</conj>
+																								<var>LoggingDbLogHandler</var>
+																							</conj>
+																							<var>LoggingFinest</var>
+																						</conj>
+																						<var>Derivative_Statistics_Verifier</var>
+																					</conj>
+																					<var>NewIO</var>
+																				</conj>
+																				<var>DERIVATIVES</var>
+																			</conj>
+																			<var>LoggingInfo</var>
+																		</conj>
+																		<var>Logging</var>
+																	</conj>
+																	<var>LoggingConsoleHandler</var>
+																</conj>
+																<var>CleanerDaemon</var>
+															</conj>
+															<var>INCompressor</var>
+														</conj>
+														<var>Derivative_LoggingSevere_LoggingBase</var>
+													</conj>
+													<var>RenameOp</var>
+												</conj>
+												<var>Statistics</var>
+											</conj>
+											<var>Derivative_Statistics_Verifier_INCompressor</var>
+										</conj>
+										<var>CheckLeaks</var>
+									</conj>
+									<var>Derivative_LoggingInfo_Statistics_Verifier</var>
+								</conj>
+								<var>Derivative_LoggingDbLogHandler_LoggingBase</var>
+							</conj>
+							<var>ChunkedNIO</var>
+						</conj>
+						<var>Derivative_Statistics_INCompressor</var>
+					</conj>
+					<var>LoggingBase</var>
+				</conj>
+				<var>Derivative_Statistics_CheckLeaks</var>
+			</conj>
+		</rule>
+	</constraints>
+	<comments>
+		<c>Semantic Dependencies</c>
+	</comments>
+	<featureOrder userDefined="true">
+		<feature name="base"/>
+		<feature name="LoggingBase"/>
+		<feature name="LoggingConsoleHandler"/>
+		<feature name="LoggingDbLogHandler"/>
+		<feature name="RenameOp"/>
+		<feature name="CleanerDaemon"/>
+		<feature name="INCompressor"/>
+		<feature name="CheckpointerDaemon"/>
+		<feature name="Verifier"/>
+		<feature name="CheckLeaks"/>
+		<feature name="Statistics"/>
+		<feature name="ChunkedNIO"/>
+		<feature name="Checksum"/>
+		<feature name="LoggingEvictor"/>
+		<feature name="LoggingSevere"/>
+		<feature name="LoggingInfo"/>
+		<feature name="LoggingFinest"/>
+		<feature name="Derivative_LoggingConsoleHandler_LoggingBase"/>
+		<feature name="Derivative_LoggingDbLogHandler_LoggingBase"/>
+		<feature name="Derivative_LoggingSevere_LoggingBase"/>
+		<feature name="Derivative_LoggingFinest_LoggingBase"/>
+		<feature name="Derivative_Verifier_INCompressor"/>
+		<feature name="Derivative_Statistics_INCompressor"/>
+		<feature name="Derivative_Statistics_Verifier"/>
+		<feature name="Derivative_Statistics_CheckLeaks"/>
+		<feature name="Derivative_Statistics_Verifier_INCompressor"/>
+		<feature name="Derivative_LoggingInfo_Statistics_Verifier"/>
+	</featureOrder>
+</featureModel>

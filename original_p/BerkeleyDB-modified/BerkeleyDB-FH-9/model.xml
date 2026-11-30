@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<featureModel>
+	<properties>
+		<calculations key="tautology" value="true"/>
+		<calculations key="auto" value="true"/>
+		<calculations key="redundant" value="true"/>
+		<calculations key="constraints" value="true"/>
+		<calculations key="features" value="true"/>
+	</properties>
+	<struct>
+		<and abstract="true" mandatory="true" name="SPL">
+			<and abstract="true" mandatory="true" name="generatedSPL">
+				<or abstract="true" name="DERIVATIVES">
+					<feature name="Derivative_LoggingEvictor_Statistics_Evictor_LoggingBase"/>
+					<feature name="Derivative_LoggingEvictor_Evictor_MemoryBudget_LoggingBase"/>
+					<feature name="Derivative_LoggingEvictor_Evictor_LoggingBase"/>
+					<feature name="Derivative_LoggingConfig_Statistics"/>
+					<feature name="Derivative_Latches_Statistics"/>
+					<feature name="Derivative_LoggingFinest_CPBytes"/>
+					<feature name="Derivative_LoggingFinest_CPTime"/>
+					<feature name="Derivative_CPBytes_CPTime"/>
+					<feature name="Derivative_LoggingEvictor_Evictor"/>
+					<feature name="Derivative_Latches_Evictor"/>
+					<feature name="Derivative_Statistics_Evictor"/>
+					<feature name="Derivative_Latches_MemoryBudget"/>
+					<feature name="Derivative_Statistics_MemoryBudget"/>
+					<feature name="Derivative_Evictor_MemoryBudget"/>
+					<feature name="Derivative_LoggingFinest_LoggingBase"/>
+					<feature name="Derivative_LoggingFiner_LoggingBase"/>
+					<feature name="Derivative_LoggingSevere_LoggingBase"/>
+					<feature name="Derivative_LoggingDbLogHandler_LoggingBase"/>
+				</or>
+				<and abstract="true" name="Logging">
+					<feature name="LoggingFiner"/>
+					<feature name="LoggingConfig"/>
+					<feature name="LoggingSevere"/>
+					<feature name="LoggingEvictor"/>
+					<feature name="LoggingDbLogHandler"/>
+					<feature mandatory="true" name="LoggingBase"/>
+					<feature name="LoggingFinest"/>
+				</and>
+				<and abstract="true" mandatory="true" name="ConcurrTrans">
+					<feature name="Latches"/>
+				</and>
+				<and abstract="true" mandatory="true" name="Persistance">
+					<feature name="Checksum"/>
+					<and abstract="true" mandatory="true" name="IIO">
+						<and abstract="true" mandatory="true" name="OldIO">
+							<feature mandatory="true" name="IO"/>
+						</and>
+					</and>
+					<and abstract="true" mandatory="true" name="Checkpointer">
+						<feature name="CPBytes"/>
+						<feature name="CPTime"/>
+					</and>
+					<feature name="DiskFullErro"/>
+					<and abstract="true" mandatory="true" name="IICleaner">
+						<feature name="CleanerDaemon"/>
+						<feature abstract="true" mandatory="true" name="Cleaner"/>
+					</and>
+				</and>
+				<feature name="Statistics"/>
+				<and abstract="true" mandatory="true" name="BTree">
+					<and abstract="true" name="IEvictor">
+						<feature mandatory="true" name="Evictor"/>
+					</and>
+				</and>
+				<feature abstract="true" mandatory="true" name="Ops"/>
+				<feature name="MemoryBudget"/>
+				<feature mandatory="true" name="base"/>
+			</and>
+		</and>
+	</struct>
+	<constraints>
+		<rule>
+			<imp>
+				<var>CPBytes</var>
+				<var>CPTime</var>
+			</imp>
+		</rule>
+		<rule>
+			<imp>
+				<var>MemoryBudget</var>
+				<conj>
+					<var>Evictor</var>
+					<var>Latches</var>
+				</conj>
+			</imp>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingEvictor_Statistics_Evictor_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<conj>
+						<var>Evictor</var>
+						<conj>
+							<var>Statistics</var>
+							<var>LoggingEvictor</var>
+						</conj>
+					</conj>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingEvictor_Evictor_MemoryBudget_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<conj>
+						<var>Evictor</var>
+						<conj>
+							<var>LoggingEvictor</var>
+							<var>MemoryBudget</var>
+						</conj>
+					</conj>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingEvictor_Evictor_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<conj>
+						<var>Evictor</var>
+						<var>LoggingEvictor</var>
+					</conj>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingConfig_Statistics</var>
+				<conj>
+					<var>LoggingConfig</var>
+					<var>Statistics</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_Latches_Statistics</var>
+				<conj>
+					<var>Latches</var>
+					<var>Statistics</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingFinest_CPBytes</var>
+				<conj>
+					<var>CPBytes</var>
+					<var>LoggingFinest</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingFinest_CPTime</var>
+				<conj>
+					<var>LoggingFinest</var>
+					<var>CPTime</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_CPBytes_CPTime</var>
+				<conj>
+					<var>CPBytes</var>
+					<var>CPTime</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingEvictor_Evictor</var>
+				<conj>
+					<var>Evictor</var>
+					<var>LoggingEvictor</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_Latches_Evictor</var>
+				<conj>
+					<var>Latches</var>
+					<var>Evictor</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_Statistics_Evictor</var>
+				<conj>
+					<var>Evictor</var>
+					<var>Statistics</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_Latches_MemoryBudget</var>
+				<conj>
+					<var>Latches</var>
+					<var>MemoryBudget</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_Statistics_MemoryBudget</var>
+				<conj>
+					<var>Statistics</var>
+					<var>MemoryBudget</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_Evictor_MemoryBudget</var>
+				<conj>
+					<var>Evictor</var>
+					<var>MemoryBudget</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingFinest_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<var>LoggingFinest</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingFiner_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<var>LoggingFiner</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingSevere_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<var>LoggingSevere</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingDbLogHandler_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<var>LoggingDbLogHandler</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<disj>
+				<not>
+					<var>Evictor</var>
+				</not>
+				<var>MemoryBudget</var>
+			</disj>
+		</rule>
+		<rule>
+			<conj>
+				<conj>
+					<conj>
+						<conj>
+							<conj>
+								<conj>
+									<conj>
+										<conj>
+											<conj>
+												<conj>
+													<conj>
+														<conj>
+															<conj>
+																<conj>
+																	<conj>
+																		<conj>
+																			<conj>
+																				<conj>
+																					<conj>
+																						<conj>
+																							<conj>
+																								<conj>
+																									<conj>
+																										<conj>
+																											<conj>
+																												<conj>
+																													<conj>
+																														<conj>
+																															<conj>
+																																<conj>
+																																	<conj>
+																																		<conj>
+																																			<conj>
+																																				<conj>
+																																					<conj>
+																																						<conj>
+																																							<conj>
+																																								<conj>
+																																									<var>LoggingEvictor</var>
+																																									<var>DiskFullErro</var>
+																																								</conj>
+																																								<var>Derivative_Latches_Evictor</var>
+																																							</conj>
+																																							<var>Derivative_LoggingFinest_LoggingBase</var>
+																																						</conj>
+																																						<var>Checksum</var>
+																																					</conj>
+																																					<var>Derivative_LoggingConfig_Statistics</var>
+																																				</conj>
+																																				<var>Derivative_Latches_Statistics</var>
+																																			</conj>
+																																			<var>DERIVATIVES</var>
+																																		</conj>
+																																		<var>Logging</var>
+																																	</conj>
+																																	<var>Latches</var>
+																																</conj>
+																																<var>CleanerDaemon</var>
+																															</conj>
+																															<var>IO</var>
+																														</conj>
+																														<var>Derivative_LoggingSevere_LoggingBase</var>
+																													</conj>
+																													<var>Evictor</var>
+																												</conj>
+																												<var>Derivative_LoggingFinest_CPTime</var>
+																											</conj>
+																											<var>Derivative_Statistics_Evictor</var>
+																										</conj>
+																										<var>Derivative_LoggingEvictor_Evictor</var>
+																									</conj>
+																									<var>MemoryBudget</var>
+																								</conj>
+																								<var>CPTime</var>
+																							</conj>
+																							<var>Derivative_Statistics_MemoryBudget</var>
+																						</conj>
+																						<var>LoggingSevere</var>
+																					</conj>
+																					<var>Derivative_LoggingFinest_CPBytes</var>
+																				</conj>
+																				<var>Derivative_Evictor_MemoryBudget</var>
+																			</conj>
+																			<var>LoggingDbLogHandler</var>
+																		</conj>
+																		<var>LoggingFinest</var>
+																	</conj>
+																	<var>Derivative_LoggingEvictor_Evictor_LoggingBase</var>
+																</conj>
+																<var>Derivative_LoggingEvictor_Evictor_MemoryBudget_LoggingBase</var>
+															</conj>
+															<var>CPBytes</var>
+														</conj>
+														<var>Derivative_LoggingEvictor_Statistics_Evictor_LoggingBase</var>
+													</conj>
+													<var>Derivative_LoggingFiner_LoggingBase</var>
+												</conj>
+												<var>Derivative_Latches_MemoryBudget</var>
+											</conj>
+											<var>OldIO</var>
+										</conj>
+										<var>LoggingFiner</var>
+									</conj>
+									<var>Statistics</var>
+								</conj>
+								<var>Derivative_LoggingDbLogHandler_LoggingBase</var>
+							</conj>
+							<var>IEvictor</var>
+						</conj>
+						<var>LoggingConfig</var>
+					</conj>
+					<var>Derivative_CPBytes_CPTime</var>
+				</conj>
+				<var>LoggingBase</var>
+			</conj>
+		</rule>
+	</constraints>
+	<comments>
+		<c>Semantic Dependencies</c>
+	</comments>
+	<featureOrder userDefined="true">
+		<feature name="base"/>
+		<feature name="LoggingBase"/>
+		<feature name="LoggingDbLogHandler"/>
+		<feature name="DiskFullErro"/>
+		<feature name="MemoryBudget"/>
+		<feature name="Evictor"/>
+		<feature name="CleanerDaemon"/>
+		<feature name="CPTime"/>
+		<feature name="CPBytes"/>
+		<feature name="Statistics"/>
+		<feature name="IO"/>
+		<feature name="Checksum"/>
+		<feature name="Latches"/>
+		<feature name="LoggingEvictor"/>
+		<feature name="LoggingSevere"/>
+		<feature name="LoggingConfig"/>
+		<feature name="LoggingFiner"/>
+		<feature name="LoggingFinest"/>
+		<feature name="Derivative_LoggingDbLogHandler_LoggingBase"/>
+		<feature name="Derivative_LoggingSevere_LoggingBase"/>
+		<feature name="Derivative_LoggingFiner_LoggingBase"/>
+		<feature name="Derivative_LoggingFinest_LoggingBase"/>
+		<feature name="Derivative_Evictor_MemoryBudget"/>
+		<feature name="Derivative_Statistics_MemoryBudget"/>
+		<feature name="Derivative_Latches_MemoryBudget"/>
+		<feature name="Derivative_Statistics_Evictor"/>
+		<feature name="Derivative_Latches_Evictor"/>
+		<feature name="Derivative_LoggingEvictor_Evictor"/>
+		<feature name="Derivative_CPBytes_CPTime"/>
+		<feature name="Derivative_LoggingFinest_CPTime"/>
+		<feature name="Derivative_LoggingFinest_CPBytes"/>
+		<feature name="Derivative_Latches_Statistics"/>
+		<feature name="Derivative_LoggingConfig_Statistics"/>
+		<feature name="Derivative_LoggingEvictor_Evictor_LoggingBase"/>
+		<feature name="Derivative_LoggingEvictor_Evictor_MemoryBudget_LoggingBase"/>
+		<feature name="Derivative_LoggingEvictor_Statistics_Evictor_LoggingBase"/>
+	</featureOrder>
+</featureModel>

@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<featureModel>
+	<properties>
+		<calculations key="tautology" value="true"/>
+		<calculations key="auto" value="true"/>
+		<calculations key="redundant" value="true"/>
+		<calculations key="constraints" value="true"/>
+		<calculations key="features" value="true"/>
+	</properties>
+	<struct>
+		<and abstract="true" mandatory="true" name="SPL">
+			<and abstract="true" mandatory="true" name="generatedSPL">
+				<or abstract="true" name="DERIVATIVES">
+					<feature name="Derivative_LoggingConfig_Statistics"/>
+					<feature name="Derivative_Latches_Statistics"/>
+					<feature name="Derivative_Latches_RenameOp"/>
+					<feature name="Derivative_LoggingFinest_LoggingBase"/>
+					<feature name="Derivative_LoggingFine_LoggingBase"/>
+					<feature name="Derivative_LoggingRecovery_LoggingBase"/>
+					<feature name="Derivative_LoggingCleaner_LoggingBase"/>
+					<feature name="Derivative_LoggingFileHandler_LoggingBase"/>
+				</or>
+				<and abstract="true" name="Logging">
+					<feature name="LoggingConfig"/>
+					<feature name="LoggingCleaner"/>
+					<feature name="LoggingRecovery"/>
+					<feature name="LoggingInfo"/>
+					<feature mandatory="true" name="LoggingBase"/>
+					<feature name="LoggingFileHandler"/>
+					<feature name="LoggingFine"/>
+					<feature name="LoggingFinest"/>
+				</and>
+				<and abstract="true" mandatory="true" name="ConcurrTrans">
+					<feature name="Latches"/>
+				</and>
+				<and abstract="true" mandatory="true" name="Persistance">
+					<and abstract="true" mandatory="true" name="IIO">
+						<and abstract="true" mandatory="true" name="NewIO">
+							<and abstract="true" mandatory="true" name="NIOAccess">
+								<feature mandatory="true" name="ChunkedNIO"/>
+							</and>
+						</and>
+					</and>
+					<feature name="EnvironmentLocking"/>
+					<feature abstract="true" mandatory="true" name="Checkpointer"/>
+					<and abstract="true" mandatory="true" name="IICleaner">
+						<feature name="CleanerDaemon"/>
+						<feature abstract="true" mandatory="true" name="Cleaner"/>
+					</and>
+				</and>
+				<feature name="Statistics"/>
+				<feature abstract="true" mandatory="true" name="BTree"/>
+				<and abstract="true" mandatory="true" name="Ops">
+					<feature name="RenameOp"/>
+				</and>
+				<feature mandatory="true" name="base"/>
+			</and>
+		</and>
+	</struct>
+	<constraints>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingConfig_Statistics</var>
+				<conj>
+					<var>LoggingConfig</var>
+					<var>Statistics</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_Latches_Statistics</var>
+				<conj>
+					<var>Latches</var>
+					<var>Statistics</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_Latches_RenameOp</var>
+				<conj>
+					<var>Latches</var>
+					<var>RenameOp</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingFinest_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<var>LoggingFinest</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingFine_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<var>LoggingFine</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingRecovery_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<var>LoggingRecovery</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingCleaner_LoggingBase</var>
+				<conj>
+					<var>LoggingCleaner</var>
+					<var>LoggingBase</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<eq>
+				<var>Derivative_LoggingFileHandler_LoggingBase</var>
+				<conj>
+					<var>LoggingBase</var>
+					<var>LoggingFileHandler</var>
+				</conj>
+			</eq>
+		</rule>
+		<rule>
+			<conj>
+				<conj>
+					<conj>
+						<conj>
+							<conj>
+								<conj>
+									<conj>
+										<conj>
+											<conj>
+												<conj>
+													<conj>
+														<conj>
+															<conj>
+																<conj>
+																	<conj>
+																		<conj>
+																			<conj>
+																				<conj>
+																					<conj>
+																						<conj>
+																							<conj>
+																								<conj>
+																									<conj>
+																										<conj>
+																											<conj>
+																												<var>EnvironmentLocking</var>
+																												<var>NIOAccess</var>
+																											</conj>
+																											<var>Derivative_LoggingFinest_LoggingBase</var>
+																										</conj>
+																										<var>LoggingFine</var>
+																									</conj>
+																									<var>Derivative_LoggingConfig_Statistics</var>
+																								</conj>
+																								<var>Derivative_Latches_RenameOp</var>
+																							</conj>
+																							<var>LoggingFinest</var>
+																						</conj>
+																						<var>Derivative_Latches_Statistics</var>
+																					</conj>
+																					<var>NewIO</var>
+																				</conj>
+																				<var>DERIVATIVES</var>
+																			</conj>
+																			<var>LoggingInfo</var>
+																		</conj>
+																		<var>Logging</var>
+																	</conj>
+																	<var>LoggingFileHandler</var>
+																</conj>
+																<var>Latches</var>
+															</conj>
+															<var>CleanerDaemon</var>
+														</conj>
+														<var>Derivative_LoggingRecovery_LoggingBase</var>
+													</conj>
+													<var>LoggingRecovery</var>
+												</conj>
+												<var>Derivative_LoggingFileHandler_LoggingBase</var>
+											</conj>
+											<var>RenameOp</var>
+										</conj>
+										<var>Statistics</var>
+									</conj>
+									<var>Derivative_LoggingFine_LoggingBase</var>
+								</conj>
+								<var>LoggingConfig</var>
+							</conj>
+							<var>LoggingCleaner</var>
+						</conj>
+						<var>ChunkedNIO</var>
+					</conj>
+					<var>Derivative_LoggingCleaner_LoggingBase</var>
+				</conj>
+				<var>LoggingBase</var>
+			</conj>
+		</rule>
+	</constraints>
+	<comments>
+		<c>Semantic Dependencies</c>
+	</comments>
+	<featureOrder userDefined="true">
+		<feature name="base"/>
+		<feature name="LoggingBase"/>
+		<feature name="LoggingFileHandler"/>
+		<feature name="EnvironmentLocking"/>
+		<feature name="RenameOp"/>
+		<feature name="CleanerDaemon"/>
+		<feature name="Statistics"/>
+		<feature name="ChunkedNIO"/>
+		<feature name="Latches"/>
+		<feature name="LoggingCleaner"/>
+		<feature name="LoggingRecovery"/>
+		<feature name="LoggingInfo"/>
+		<feature name="LoggingConfig"/>
+		<feature name="LoggingFine"/>
+		<feature name="LoggingFinest"/>
+		<feature name="Derivative_LoggingFileHandler_LoggingBase"/>
+		<feature name="Derivative_LoggingCleaner_LoggingBase"/>
+		<feature name="Derivative_LoggingRecovery_LoggingBase"/>
+		<feature name="Derivative_LoggingFine_LoggingBase"/>
+		<feature name="Derivative_LoggingFinest_LoggingBase"/>
+		<feature name="Derivative_Latches_RenameOp"/>
+		<feature name="Derivative_Latches_Statistics"/>
+		<feature name="Derivative_LoggingConfig_Statistics"/>
+	</featureOrder>
+</featureModel>
