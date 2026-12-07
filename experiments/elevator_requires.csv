@@ -1,0 +1,9 @@
+﻿# Status legend / 판정 표시,,,,,,,
+# C,Captured: a source-grounded functional-use witness is identified. / 코드의 기능적 사용 증거로 포착.,,,,,,
+# M,Missed in observed input: source interaction absent from sampled products (current M rows only). / 현재 M은 입력 제품에 source 조합이 없어 미포착.,,,,,,
+# P,Pending: evidence review is incomplete; not a miss or zero. / 검토 미완료이며 미포착 또는 0이 아님.,,,,,,
+# NA,Not applicable: source is a dead feature. / source가 선택 불가능한 dead feature여서 평가 불가.,,,,,,
+# Assessment status,Draft: C is a first-pass positive assessment; pending rows prevent final coverage. / 초안: P 검토 완료 전 최종 coverage 확정 불가.,,,,,,
+# Reading,Skip leading rows whose first field starts with #; the next row is the header. / 첫 필드가 #인 행을 건너뛴 다음 행이 헤더.,,,,,,
+id,requires,B0,B1,R,R_union_X,interpretation,evidence_ids
+E-C001,DirectedCall -> ShortestPath,C,C,C,C,Directed-call comparator implementations use shortest-path controller functionality. Two supporting unit pairs are retained in all four settings. First-pass source-grounded assessment.,"R278,R285,R292,R297,R308,R315,R322,R327"
