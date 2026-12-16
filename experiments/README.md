@@ -6,11 +6,19 @@ This folder records first-pass, source-grounded assessments for the `requires-an
 | --- | --- |
 | `elevator_requires.csv` | One binary reference requires relation and its status under B0, B1, R, and R union X. |
 | `berkeleyDB_requires.csv` | 147 normalized binary relations and their current status under the four settings. |
-| `record_validation.xlsx` | `Elevator` (35 reviewed records), `BerkeleyDB` (30 stratified sampled records), `GPL` (8 reviewed records), and an empty `New_Subject` template. |
+| `record_validation.xlsx` | `Elevator` (35 reviewed records), `BerkeleyDB` (30 stratified sampled records), `GPL` (8 reviewed records), `GPL30-50` (68 location and signature checks), and an empty `New_Subject` template. |
 | `elevator_record_validation.csv` | Machine-readable rows from the Elevator worksheet. |
 | `berkeleyDB_record_validation.csv` | Machine-readable rows from the BerkeleyDB worksheet. |
 | `gpl_requires.csv` | 31 normalized binary reference relations from the GPL feature model and their first-pass status. |
 | `gpl_record_validation.csv` | Source inspection of all eight strict R supporting dependencies for GPL. |
+| `gpl30-50_requires.csv` | 31 GPL model reference relations with GPL30-50 assessments pending. |
+| `gpl30-50_record_validation.csv` | Location and signature checks for all 68 strict R supporting dependencies for GPL30-50. The workbook contains the same records on the `GPL30-50` sheet. |
+
+## GPL30-50 run
+
+The analyzer processed 23 assets and 29 product IDs in `assets/GPL30-50`. The observed IDs span `00001` to `00030`, with `00006` absent from the integrated input. All 667 projections succeeded. Strict R contains 50 unit pairs and 68 supporting dependencies (31 field references, 25 method calls, and 12 constructor calls). X contains 412 individual records, 163 operation aggregates, and 140 signature-provider bundles. The analyzer outputs are in `output/GPL30-50`.
+
+The integrated source and target positions, innermost blocks, and signatures were checked for all 68 strict records by reparsing the integrated directives and comparing them to the exported endpoints. Independent Java binding review remains pending. The numbered original products and their feature selections were unavailable in the workspace, so original locations are empty and all four assessment columns for the 31 GPL reference relations remain pending.
 
 ## Requires assessment
 

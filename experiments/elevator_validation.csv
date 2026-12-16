@@ -1,0 +1,3 @@
+source_unit,target_unit,settings,matched_reference_constraints,confirmed_witness_records
+asset10:IF:105-144,asset10:IF:77-81,B0|B1|R|RX,E-C001,D7|D14|D18|D27|D32|D39|D43
+asset10:IF:99-102,asset10:IF:77-81,B0|B1|R|RX,E-C001,D2
