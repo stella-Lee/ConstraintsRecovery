@@ -20,7 +20,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 public final class ProviderDataFlowEvidenceDetector {
@@ -37,6 +36,11 @@ public final class ProviderDataFlowEvidenceDetector {
     }
 
     public ProviderDataFlowEvidenceResult detect(EntityExtractionResult entityResult, ProductSignature universe) {
+        return detect(entityResult, universe, Map.of());
+    }
+
+    ProviderDataFlowEvidenceResult detect(EntityExtractionResult entityResult, ProductSignature universe,
+                                          Map<String, SemanticEntityGrouper.Unit> semanticUnits) {
         Map<String, JavaEntity> entitiesById = entityResult.entities().stream()
                 .collect(Collectors.toMap(JavaEntity::entityId, entity -> entity, (left, right) -> left));
         ProviderIndex providerIndex = new ProviderIndex(entityResult.entities());
@@ -82,18 +86,27 @@ public final class ProviderDataFlowEvidenceDetector {
             if (observations.isEmpty()) {
                 unresolvedProviders++;
             }
+            SemanticEntityGrouper.Unit sourceUnit = semanticUnits.get(source.entityId());
+            ProductSignature sourceSignature = sourceUnit == null
+                    ? relation.effectiveProductSignature() : sourceUnit.signature();
             for (var match : observations.entrySet()) {
                 JavaEntity provider = match.getKey();
-                if (sameSet(provider.effectiveProductSignature(), productUniverse)) {
+                SemanticEntityGrouper.Unit providerUnit = semanticUnits.get(provider.entityId());
+                ProductSignature providerSignature = providerUnit == null
+                        ? provider.effectiveProductSignature() : providerUnit.signature();
+                Set<String> targetProducts = Set.copyOf(providerSignature.productIds());
+                if (targetProducts.equals(productUniverse)) {
                     commonProviders++;
-                } else if (!properSubset(relation.effectiveProductSignature(), provider.effectiveProductSignature())) {
+                } else if (RequiresSelectionPolicy.compare(Set.copyOf(sourceSignature.productIds()), targetProducts)
+                        != ProductSetRelation.SOURCE_SUBSET_OF_TARGET) {
                     nonSubset++;
                 } else {
                     String key = relation.relationId() + "|" + provider.entityId();
                     evidenceByKey.putIfAbsent(key, toEvidence(
                             "PDE-" + String.format("%04d", evidenceByKey.size() + 1),
                             providerKind(relation.relationType()), relation, source, target, provider,
-                            sourceLine(relation.sourceFile(), relation.sourceLine(), lineCache), match.getValue()));
+                            sourceLine(relation.sourceFile(), relation.sourceLine(), lineCache), match.getValue(),
+                            sourceUnit, providerUnit, sourceSignature, providerSignature));
                 }
             }
         }
@@ -137,7 +150,9 @@ public final class ProviderDataFlowEvidenceDetector {
 
     private ProviderDataFlowEvidence toEvidence(String id, String kind, JavaRelation relation, JavaEntity source,
                                                 JavaEntity intermediate, JavaEntity provider, String codeSnippet,
-                                                List<String> observedProducts) {
+                                                List<String> observedProducts, SemanticEntityGrouper.Unit sourceUnit,
+                                                SemanticEntityGrouper.Unit providerUnit,
+                                                ProductSignature sourceSignature, ProductSignature providerSignature) {
         return new ProviderDataFlowEvidence(
                 id,
                 kind,
@@ -145,16 +160,16 @@ public final class ProviderDataFlowEvidenceDetector {
                 displayName(source),
                 source.entityType().name(),
                 AuditReportBuilder.unitId(relation.containingBlockId(), relation.sourceFile()),
-                relation.signatureGroupId(),
-                relation.effectiveProductSignature(),
+                sourceUnit == null ? relation.signatureGroupId() : sourceUnit.id(),
+                sourceSignature,
                 relation.sourceFile(),
                 relation.sourceLine(),
                 provider.entityId(),
                 displayName(provider),
                 provider.entityType().name(),
                 AuditReportBuilder.unitId(provider.containingBlockId(), provider.sourceFile()),
-                provider.signatureGroupId(),
-                provider.effectiveProductSignature(),
+                providerUnit == null ? provider.signatureGroupId() : providerUnit.id(),
+                providerSignature,
                 provider.sourceFile(),
                 provider.startLine(),
                 intermediate.entityId(),
@@ -170,19 +185,6 @@ public final class ProviderDataFlowEvidenceDetector {
                         : source.entityType() == JavaEntityType.METHOD || source.entityType() == JavaEntityType.CONSTRUCTOR
                         ? "OPERATION_BODY" : "TYPE_CONTEXT")
         );
-    }
-
-    private boolean properSubset(ProductSignature source, ProductSignature target) {
-        Set<String> sourceProducts = new TreeSet<>(source.productIds());
-        Set<String> targetProducts = new TreeSet<>(target.productIds());
-        return !sourceProducts.isEmpty()
-                && !targetProducts.isEmpty()
-                && !sourceProducts.equals(targetProducts)
-                && targetProducts.containsAll(sourceProducts);
-    }
-
-    private boolean sameSet(ProductSignature signature, Set<String> products) {
-        return new TreeSet<>(signature.productIds()).equals(products);
     }
 
     private String sourceLine(Path file, int line, Map<Path, List<String>> lineCache) {

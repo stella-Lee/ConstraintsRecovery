@@ -60,6 +60,7 @@ import java.util.function.Supplier;
 
 public final class JavaEntityExtractor {
     private static final DataKey<ProductProjection> PROJECTION = new DataKey<>() {};
+    private static final DataKey<Boolean> CAPTURE_SEMANTICS = new DataKey<>() {};
     private static final Comparator<EntityDraft> ENTITY_ORDER =
             Comparator.comparing((EntityDraft draft) -> draft.sourceFile().toString())
                     .thenComparingInt(EntityDraft::startLine)
@@ -85,6 +86,15 @@ public final class JavaEntityExtractor {
     );
 
     private final ProductProjectionGenerator projectionGenerator = new ProductProjectionGenerator();
+    private final boolean captureSemantics;
+
+    public JavaEntityExtractor() {
+        this(false);
+    }
+
+    public JavaEntityExtractor(boolean captureSemantics) {
+        this.captureSemantics = captureSemantics;
+    }
 
     public EntityExtractionResult extract(Collection<SignatureGroup> groups, Collection<Path> assetFiles) {
         return extract(groups, assetFiles, completeProductSignature(groups));
@@ -134,6 +144,7 @@ public final class JavaEntityExtractor {
                 }
                 CompilationUnit unit = parsed.getResult().orElseThrow().setStorage(sourceFile);
                 unit.setData(PROJECTION, projection);
+                unit.setData(CAPTURE_SEMANTICS, captureSemantics);
                 units.put(sourceFile, unit);
                 successfulProjections++;
                 parsedFiles.add(sourceFile);
@@ -352,12 +363,16 @@ public final class JavaEntityExtractor {
                 .sorted(ENTITY_ORDER)
                 .toList();
         Map<EntityKey, String> entityIdsByKey = new HashMap<>();
+        Map<String, EntitySemanticProfile> profiles = new HashMap<>();
         List<JavaEntity> entities = new ArrayList<>();
         for (int index = 0; index < orderedEntityDrafts.size(); index++) {
             EntityDraft draft = orderedEntityDrafts.get(index);
             String entityId = "E" + (index + 1);
             entityIdsByKey.put(draft.key(), entityId);
             entities.add(draft.toEntity(entityId));
+            if (draft.semanticProfile() != null) {
+                profiles.put(entityId, draft.semanticProfile());
+            }
         }
         EntityIndex entityIndex = EntityIndex.from(orderedEntityDrafts, entityIdsByKey);
 
@@ -374,7 +389,7 @@ public final class JavaEntityExtractor {
         }
 
         return new EntityExtractionResult(entities, relations, parseFailures, parsedFiles,
-                projectionAttempts, successfulProjections);
+                projectionAttempts, successfulProjections, profiles);
     }
 
     private static List<EntityDraft> mergeEntityDrafts(List<EntityDraft> drafts) {
@@ -612,7 +627,8 @@ public final class JavaEntityExtractor {
             BlockContext context,
             EntityKey key,
             Map<String, String> declaredFieldTypes,
-            String declaringTypeName
+            String declaringTypeName,
+            EntitySemanticProfile semanticProfile
     ) {
         private static EntityDraft from(Node node, JavaEntityType entityType, String simpleName, String qualifiedName,
                                         Path sourceFile, String product, BlockContext context) {
@@ -628,7 +644,9 @@ public final class JavaEntityExtractor {
                     context,
                     key,
                     declaredFieldType(node, entityType, product),
-                    node instanceof TypeDeclaration<?> ? "" : JavaEntityExtractor.declaringTypeName(node)
+                    node instanceof TypeDeclaration<?> ? "" : JavaEntityExtractor.declaringTypeName(node),
+                    node.findCompilationUnit().flatMap(unit -> unit.findData(CAPTURE_SEMANTICS)).orElse(false)
+                            ? EntitySemanticProfile.from(node) : null
             );
         }
 
@@ -680,7 +698,8 @@ public final class JavaEntityExtractor {
             Map<String, String> fieldTypes = new LinkedHashMap<>(declaredFieldTypes);
             fieldTypes.putAll(other.declaredFieldTypes);
             return new EntityDraft(entityType, simpleName, qualifiedName, sourceFile,
-                    new ArrayList<>(products), startLine, mergedEndLine, context, key, fieldTypes, declaringTypeName);
+                    new ArrayList<>(products), startLine, mergedEndLine, context, key, fieldTypes, declaringTypeName,
+                    semanticProfile == null ? null : EntitySemanticProfile.merge(semanticProfile, other.semanticProfile));
         }
     }
 

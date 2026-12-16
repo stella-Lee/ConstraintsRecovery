@@ -1,5 +1,8 @@
 package spl;
 
+import spl.requiresanalysis.SemanticEntityGrouper;
+import spl.requiresanalysis.SemanticRequiresAnalysis;
+
 import spl.entity.EntityExtractionResult;
 import spl.entity.EntityResultExporter;
 import spl.entity.JavaEntity;
@@ -36,7 +39,6 @@ import spl.requiresanalysis.SignatureProviderBundleEvidenceDetector;
 import spl.requiresanalysis.SignatureProviderBundleEvidenceExporter;
 import spl.requiresanalysis.SignatureProviderBundleEvidence;
 import spl.requiresanalysis.SignatureProviderBundleEvidenceResult;
-import spl.requiresanalysis.ImplementationEvidenceSummary;
 import spl.requiresanalysis.ImplementationEvidenceSummaryBuilder;
 import spl.requiresanalysis.ImplementationEvidenceSummaryExporter;
 import spl.requiresanalysis.ImplementationEvidenceSummaryResult;
@@ -60,8 +62,9 @@ public final class SPLAnalyzerMain {
     private static final Path OUTPUT_BASE_DIRECTORY = Path.of("output").toAbsolutePath().normalize();
 
     public static void main(String[] args) throws Exception {
-        if (args.length > 1 || (args.length == 1 && args[0].startsWith("--"))) {
-            System.err.println("Usage: java spl.SPLAnalyzerMain [asset-subdirectory]");
+        boolean semanticMode = args.length == 2 && "--seg".equals(args[1]);
+        if ((args.length > 1 && !semanticMode) || (args.length > 0 && args[0].startsWith("--"))) {
+            System.err.println("Usage: java spl.SPLAnalyzerMain [asset-subdirectory] [--seg]");
             return;
         }
 
@@ -78,6 +81,9 @@ public final class SPLAnalyzerMain {
         System.out.println("Analyzing asset project: " + assetProject.displayPath());
         Path assetRelativePath = AssetProjectPathResolver.BASE_DIRECTORY.relativize(Path.of(assetProject.displayPath()));
         Path outputDirectory = OUTPUT_BASE_DIRECTORY.resolve(assetRelativePath);
+        if (semanticMode) {
+            outputDirectory = outputDirectory.resolve("seg");
+        }
         System.out.println("Output directory: " + outputDirectory);
 
         ProductSignatureExtractor extractor = new ProductSignatureExtractor();
@@ -86,13 +92,23 @@ public final class SPLAnalyzerMain {
         printGroups(groups);
 
         List<Path> assetFiles = new AssetFileScanner().scan(assetProject.normalizedPath());
-        EntityExtractionResult entityResult = new JavaEntityExtractor().extract(groups, assetFiles);
+        EntityExtractionResult entityResult = new JavaEntityExtractor(semanticMode).extract(groups, assetFiles);
         new EntityResultExporter().export(entityResult, outputDirectory);
         printEntitySummary(groups, entityResult);
 
         DependencyGraph graph = new CrossFileDependencyGraphBuilder().build(entityResult);
         new DependencyGraphExporter().export(graph, outputDirectory);
         printDependencySummary(graph);
+
+        if (semanticMode) {
+            var defaults = SemanticEntityGrouper.Thresholds.defaults();
+            var thresholds = new SemanticEntityGrouper.Thresholds(
+                    Double.parseDouble(System.getProperty("spl.seg.lexical", Double.toString(defaults.lexical()))),
+                    Double.parseDouble(System.getProperty("spl.seg.structural", Double.toString(defaults.structural()))),
+                    Double.parseDouble(System.getProperty("spl.seg.combined", Double.toString(defaults.combined()))));
+            new SemanticRequiresAnalysis().export(entityResult, graph, blocks, outputDirectory, thresholds);
+            return;
+        }
 
         RequiresEvidenceResult requiresEvidence = new RequiresEvidenceBuilder().build(groups, entityResult, graph);
         new RequiresEvidenceExporter().export(requiresEvidence, outputDirectory);

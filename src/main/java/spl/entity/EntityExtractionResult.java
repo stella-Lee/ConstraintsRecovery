@@ -1,6 +1,7 @@
 package spl.entity;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public record EntityExtractionResult(
@@ -9,11 +10,20 @@ public record EntityExtractionResult(
         List<ParseFailure> parseFailures,
         int parsedAssetFileCount,
         int projectionAttemptCount,
-        int successfulProjectionCount
+        int successfulProjectionCount,
+        Map<String, EntitySemanticProfile> semanticProfiles
 ) {
+    public EntityExtractionResult(List<JavaEntity> entities, List<JavaRelation> relations,
+                                  List<ParseFailure> parseFailures, int parsedAssetFileCount,
+                                  int projectionAttemptCount, int successfulProjectionCount) {
+        this(entities, relations, parseFailures, parsedAssetFileCount, projectionAttemptCount,
+                successfulProjectionCount, Map.of());
+    }
+
     public EntityExtractionResult {
         entities = List.copyOf(Objects.requireNonNull(entities, "entities"));
         relations = List.copyOf(Objects.requireNonNull(relations, "relations"));
         parseFailures = List.copyOf(Objects.requireNonNull(parseFailures, "parseFailures"));
+        semanticProfiles = Map.copyOf(semanticProfiles);
     }
 }

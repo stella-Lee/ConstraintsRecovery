@@ -9,7 +9,6 @@ import spl.entity.JavaRelationType;
 import spl.entity.ResolutionStatus;
 import spl.grouping.SignatureGroup;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;

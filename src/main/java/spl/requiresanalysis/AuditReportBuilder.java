@@ -166,7 +166,7 @@ public final class AuditReportBuilder {
                     blockById, universe);
             ImplementationUnit targetUnit = implementationUnit(dependency.targetBlockId(), target.sourceFile(),
                     blockById, universe);
-            ProductSetRelation relation = productSetRelation(sourceUnit.products(), targetUnit.products());
+            ProductSetRelation relation = RequiresSelectionPolicy.compare(sourceUnit.products(), targetUnit.products());
             RequiresCandidateStatus status = candidateStatus(sourceUnit, targetUnit, relation, universe);
             byPair.computeIfAbsent(new Selection(sourceUnit, targetUnit, relation, status), key -> new ArrayList<>())
                     .add(dependency);
@@ -327,28 +327,8 @@ public final class AuditReportBuilder {
 
     private RequiresCandidateStatus candidateStatus(ImplementationUnit source, ImplementationUnit target,
                                                     ProductSetRelation relation, Set<String> universe) {
-        if (source.id().equals(target.id())) {
-            return RequiresCandidateStatus.INTRA_BLOCK;
-        }
-        if (source.products().size() <= 1) {
-            return RequiresCandidateStatus.SINGLE_PRODUCT_SOURCE;
-        }
-        if (target.products().size() <= 1) {
-            return RequiresCandidateStatus.SINGLE_PRODUCT_TARGET;
-        }
-        if (sameSet(target.products(), universe)) {
-            return RequiresCandidateStatus.COMMON_TARGET_DEPENDENCY;
-        }
-        if (relation == ProductSetRelation.EQUAL) {
-            return RequiresCandidateStatus.SAME_SIGNATURE_DIRECTED_DEPENDENCY;
-        }
-        if (relation != ProductSetRelation.SOURCE_SUBSET_OF_TARGET) {
-            return RequiresCandidateStatus.SIGNATURE_INCONSISTENT;
-        }
-        if (source.file().equals(target.file()) && target.outermost()) {
-            return RequiresCandidateStatus.INTRA_ASSET_MANDATORY_TARGET;
-        }
-        return RequiresCandidateStatus.ELIGIBLE_REQUIRES_EVIDENCE;
+        return RequiresSelectionPolicy.classify(source.id().equals(target.id()), source.products(),
+                target.products(), relation, universe, source.file().equals(target.file()) && target.outermost());
     }
 
     private boolean isOutermost(ConditionalBlock block) {
@@ -1078,25 +1058,6 @@ public final class AuditReportBuilder {
         return "incoming=" + incoming.size() + ";outgoing=" + outgoing.size()
                 + ";block=" + entity.containingBlockId()
                 + ";products=" + String.join("|", entity.observedProducts());
-    }
-
-    private ProductSetRelation productSetRelation(Set<String> source, Set<String> target) {
-        if (source.isEmpty() || target.isEmpty()) {
-            return ProductSetRelation.UNKNOWN;
-        }
-        boolean sourceSubset = target.containsAll(source);
-        boolean targetSubset = source.containsAll(target);
-        if (sourceSubset && targetSubset) {
-            return ProductSetRelation.EQUAL;
-        }
-        if (sourceSubset) {
-            return ProductSetRelation.SOURCE_SUBSET_OF_TARGET;
-        }
-        if (targetSubset) {
-            return ProductSetRelation.TARGET_SUBSET_OF_SOURCE;
-        }
-        boolean overlap = source.stream().anyMatch(target::contains);
-        return overlap ? ProductSetRelation.OVERLAP_ONLY : ProductSetRelation.DISJOINT;
     }
 
     private Set<String> products(ConditionalBlock block) {
