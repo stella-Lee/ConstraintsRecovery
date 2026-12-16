@@ -6,9 +6,11 @@ This folder records first-pass, source-grounded assessments for the `requires-an
 | --- | --- |
 | `elevator_requires.csv` | One binary reference requires relation and its status under B0, B1, R, and R union X. |
 | `berkeleyDB_requires.csv` | 147 normalized binary relations and their current status under the four settings. |
-| `record_validation.xlsx` | `Elevator` (35 reviewed records), `BerkeleyDB` (30 stratified sampled records), and an empty `New_Subject` sheet with matching columns. Copy and rename the empty sheet when a subject is added. |
+| `record_validation.xlsx` | `Elevator` (35 reviewed records), `BerkeleyDB` (30 stratified sampled records), `GPL` (8 reviewed records), and an empty `New_Subject` template. |
 | `elevator_record_validation.csv` | Machine-readable rows from the Elevator worksheet. |
 | `berkeleyDB_record_validation.csv` | Machine-readable rows from the BerkeleyDB worksheet. |
+| `gpl_requires.csv` | 31 normalized binary reference relations from the GPL feature model and their first-pass status. |
+| `gpl_record_validation.csv` | Source inspection of all eight strict R supporting dependencies for GPL. |
 
 ## Requires assessment
 
@@ -28,3 +30,11 @@ The workbook and per-subject validation CSVs have one record per reviewed suppor
 Elevator: 35 of 35 strict-policy R records inspected; 35 valid. BerkeleyDB: 30 of 504 strict-policy R records inspected; 30 valid **in the selected sample**. For BerkeleyDB, 10 records were randomly selected from each dependency type (field reference, method call, constructor call) with seed 20261207. This is a stratified sample, not a census or independent human adjudication; the sampled 100% validation rate does not establish population-wide 100% accuracy. Initial block/signature consistency checks covered all 539 records but did not independently validate every code binding.
 
 The CSVs retain code snippets, endpoint locations in the integrated assets, and original-product locations so authors can review decisions. The `original_locations` field is JSON inside a CSV cell. The workbook has the same fields, separated into subject sheets. Future subjects should get their own CSV and sheet; report inspection scope and sampling procedure for each subject.
+
+## GPL run
+
+GPL was analyzed with revision `6cf98ae`, using the 21 integrated assets in `assets/GPL`. Outputs are in `output/GPL`. All product projections parsed successfully. Strict R contains eight unit pairs and eight supporting dependencies, all inspected and judged valid at code level. X contains 116 individual records, 50 operation aggregates, and 41 signature-provider bundles.
+
+The reference set comes from `original_p/GPL/model.xml`. It contains 31 individual binary consequences of explicit implications and derivative-feature equivalences. A conjunction on the right and a disjunction on the left can each yield individual binary consequences. The rule forbidding simultaneous MST algorithms does not add a positive binary requires relation. Enumerating the model tree and applying its constraints produced 156 valid configurations. All 31 source features are satisfiable.
+
+`Cycle -> DFS` has a first-pass witness in R union X. The CycleCheck methods call GraphSearch, which delegates to recursive Vertex.nodeSearch in the corresponding products. The other 30 R union X rows and all B0, B1, and R rows remain pending. A feature's missing selection in the checked-in product configuration files is treated as inconclusive when the original code can still contain its implementation. These assessments do not establish feature-level coverage.

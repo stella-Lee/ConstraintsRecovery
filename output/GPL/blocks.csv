@@ -1,0 +1,148 @@
+block_id,group_id,signature,file,branch_type,start_line,end_line,nesting_depth
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset1:IF:12-24,G3,GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset1,IF,12,24,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset10:IF:8-24,G6,GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test3 | GPL-FH-Java_Test5 | GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset10,IF,8,24,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset11:IF:7-25,G4,GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset11,IF,7,25,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset11:IF:10-11,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset11,IF,10,11,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset11:ELIF:12-13,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset11,ELIF,12,13,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:IF:7-412,G4,GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,IF,7,412,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:IF:13-18,G19,GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,IF,13,18,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:ELIF:19-22,G7,GPL-FH-Java_GPL|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,ELIF,19,22,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:IF:27-28,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,IF,27,28,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:ELIF:29-31,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,ELIF,29,31,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:IF:36-37,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,IF,36,37,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:IF:41-45,G17,GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,IF,41,45,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:ELIF:46-52,G1,GPL-FH-Java_GPL,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,ELIF,46,52,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:ELIF:53-59,G19,GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,ELIF,53,59,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:IF:75-76,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,IF,75,76,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:IF:82-83,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,IF,82,83,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:IF:87-88,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,IF,87,88,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:ELIF:89-90,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,ELIF,89,90,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:IF:94-98,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,IF,94,98,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:ELIF:99-100,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,ELIF,99,100,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:IF:103-105,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,IF,103,105,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:IF:129-138,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,IF,129,138,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:IF:141-142,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,IF,141,142,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:IF:155-257,G19,GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,IF,155,257,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:ELIF:258-341,G1,GPL-FH-Java_GPL,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,ELIF,258,341,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12:ELIF:342-393,G17,GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset12,ELIF,342,393,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:IF:7-81,G4,GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,IF,7,81,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:IF:11-12,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,IF,11,12,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:ELIF:13-15,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,ELIF,13,15,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:IF:22-23,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,IF,22,23,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:IF:27-28,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,IF,27,28,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:IF:32-33,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,IF,32,33,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:ELIF:34-35,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,ELIF,34,35,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:IF:39-40,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,IF,39,40,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:ELIF:41-42,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,ELIF,41,42,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:IF:45-46,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,IF,45,46,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:ELIF:47-48,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,ELIF,47,48,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:IF:51-52,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,IF,51,52,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:ELIF:53-54,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,ELIF,53,54,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:IF:58-59,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,IF,58,59,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:IF:68-69,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,IF,68,69,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:IF:73-76,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,IF,73,76,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13:IF:79-80,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset13,IF,79,80,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset14:IF:6-11,G13,GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset14,IF,6,11,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15:IF:5-64,G16,GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15,IF,5,64,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15:IF:10-11,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15,IF,10,11,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15:IF:19-22,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15,IF,19,22,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15:IF:25-26,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15,IF,25,26,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15:IF:30-31,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15,IF,30,31,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15:ELIF:32-33,G15,GPL-FH-Java_GPLRoberto02,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15,ELIF,32,33,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15:IF:40-41,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15,IF,40,41,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15:IF:56-59,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15,IF,56,59,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15:IF:62-63,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset15,IF,62,63,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16:IF:5-254,G22,GPL-FH-Java_Test5 | GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16,IF,5,254,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16:IF:18-19,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16,IF,18,19,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16:ELIF:20-21,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16,ELIF,20,21,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16:IF:32-33,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16,IF,32,33,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16:IF:40-42,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16,IF,40,42,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16:ELIF:43-50,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16,ELIF,43,50,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16:IF:53-57,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16,IF,53,57,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16:IF:65-66,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16,IF,65,66,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16:IF:84-92,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16,IF,84,92,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16:IF:104-117,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16,IF,104,117,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16:IF:125-130,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16,IF,125,130,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16:IF:243-248,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16,IF,243,248,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16:ELIF:249-251,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset16,ELIF,249,251,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset17:IF:5-22,G18,GPL-FH-Java_Test2 | GPL-FH-Java_Test7,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset17,IF,5,22,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset18:IF:5-24,G18,GPL-FH-Java_Test2 | GPL-FH-Java_Test7,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset18,IF,5,24,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset19:IF:4-142,G26,GPL-FH-Java_Test7,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset19,IF,4,142,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:12-427,G3,GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,12,427,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:14-15,G10,GPL-FH-Java_GPL|GPL-FH-Java_Test3|GPL-FH-Java_Test6|GPL-FH-Java_Test7|GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,14,15,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:18-24,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,18,24,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:25-30,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,25,30,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:31-37,G17,GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,31,37,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:38-41,G11,GPL-FH-Java_GPLRoberto01,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,38,41,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:42-44,G23,GPL-FH-Java_Test6,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,42,44,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:45-50,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,45,50,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:51-55,G15,GPL-FH-Java_GPLRoberto02,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,51,55,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:56-61,G26,GPL-FH-Java_Test7,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,56,61,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:65-70,G1,GPL-FH-Java_GPL,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,65,70,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:71-74,G15,GPL-FH-Java_GPLRoberto02,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,71,74,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:75-79,G18,GPL-FH-Java_Test2|GPL-FH-Java_Test7,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,75,79,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:80-85,G20,GPL-FH-Java_Test3|GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,80,85,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:86-89,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,86,89,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:92-93,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,92,93,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:98-101,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,98,101,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:105-106,G16,GPL-FH-Java_GPLRoberto02|GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,105,106,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:107-108,G25,GPL-FH-Java_Test6|GPL-FH-Java_Test7|GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,107,108,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:109-110,G4,GPL-FH-Java_GPL|GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,109,110,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:113-114,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,113,114,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:121-127,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,121,127,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:128-136,G24,GPL-FH-Java_Test6|GPL-FH-Java_Test7,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,128,136,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:137-140,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,137,140,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:141-147,G16,GPL-FH-Java_GPLRoberto02|GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,141,147,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:151-152,G25,GPL-FH-Java_Test6|GPL-FH-Java_Test7|GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,151,152,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:153-154,G4,GPL-FH-Java_GPL|GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,153,154,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:155-156,G16,GPL-FH-Java_GPLRoberto02|GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,155,156,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:159-160,G16,GPL-FH-Java_GPLRoberto02|GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,159,160,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:161-162,G25,GPL-FH-Java_Test6|GPL-FH-Java_Test7|GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,161,162,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:163-164,G4,GPL-FH-Java_GPL|GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,163,164,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:172-183,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,172,183,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:186-192,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,186,192,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:195-196,G5,GPL-FH-Java_GPL|GPL-FH-Java_GPLRoberto02|GPL-FH-Java_Test2|GPL-FH-Java_Test3|GPL-FH-Java_Test7|GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,195,196,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:197-198,G13,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test5|GPL-FH-Java_Test6,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,197,198,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:202-204,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,202,204,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:205-208,G20,GPL-FH-Java_Test3|GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,205,208,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:209-215,G1,GPL-FH-Java_GPL,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,209,215,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:216-218,G15,GPL-FH-Java_GPLRoberto02,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,216,218,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:219-221,G18,GPL-FH-Java_Test2|GPL-FH-Java_Test7,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,219,221,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:224-228,G12,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test2,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,224,228,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:229-232,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,229,232,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:233-236,G16,GPL-FH-Java_GPLRoberto02|GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,233,236,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:237-242,G24,GPL-FH-Java_Test6|GPL-FH-Java_Test7,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,237,242,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:243-247,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,243,247,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:250-252,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,250,252,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:253-255,G24,GPL-FH-Java_Test6|GPL-FH-Java_Test7,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,253,255,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:256-257,G2,GPL-FH-Java_GPL|GPL-FH-Java_GPLRoberto01|GPL-FH-Java_GPLRoberto02|GPL-FH-Java_Test2|GPL-FH-Java_Test3|GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,256,257,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:260-274,G8,GPL-FH-Java_GPL|GPL-FH-Java_Test3,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,260,274,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:275-312,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,275,312,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:313-326,G24,GPL-FH-Java_Test6|GPL-FH-Java_Test7,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,313,326,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:327-343,G15,GPL-FH-Java_GPLRoberto02,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,327,343,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:344-362,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,344,362,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:369-370,G13,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test5|GPL-FH-Java_Test6,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,369,370,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:373-374,G13,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test5|GPL-FH-Java_Test6,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,373,374,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:377-378,G13,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test5|GPL-FH-Java_Test6,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,377,378,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:379-380,G5,GPL-FH-Java_GPL|GPL-FH-Java_GPLRoberto02|GPL-FH-Java_Test2|GPL-FH-Java_Test3|GPL-FH-Java_Test7|GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,379,380,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:383-384,G13,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test5|GPL-FH-Java_Test6,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,383,384,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:387-388,G13,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test5|GPL-FH-Java_Test6,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,387,388,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:392-394,G13,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test5|GPL-FH-Java_Test6,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,392,394,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:395-397,G5,GPL-FH-Java_GPL|GPL-FH-Java_GPLRoberto02|GPL-FH-Java_Test2|GPL-FH-Java_Test3|GPL-FH-Java_Test7|GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,395,397,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:400-401,G5,GPL-FH-Java_GPL|GPL-FH-Java_GPLRoberto02|GPL-FH-Java_Test2|GPL-FH-Java_Test3|GPL-FH-Java_Test7|GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,400,401,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:404-408,G13,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test5|GPL-FH-Java_Test6,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,404,408,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:409-411,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,409,411,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:IF:414-416,G14,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test6,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,IF,414,416,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:417-424,G21,GPL-FH-Java_Test5,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,417,424,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2:ELIF:425-426,G27,GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset2,ELIF,425,426,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset20:IF:4-103,G15,GPL-FH-Java_GPLRoberto02,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset20,IF,4,103,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset21:IF:4-84,G23,GPL-FH-Java_Test6,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset21,IF,4,84,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset3:IF:12-30,G3,GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset3,IF,12,30,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset4:IF:12-21,G3,GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset4,IF,12,21,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset5:IF:12-21,G3,GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset5,IF,12,21,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset6:IF:12-16,G3,GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset6,IF,12,16,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset7:IF:12-24,G3,GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset7,IF,12,24,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset7:IF:15-16,G9,GPL-FH-Java_GPL|GPL-FH-Java_Test3|GPL-FH-Java_Test5|GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset7,IF,15,16,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset8:IF:12-28,G3,GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto01 | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test5 | GPL-FH-Java_Test6 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset8,IF,12,28,0
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset8:IF:14-15,G13,GPL-FH-Java_GPLRoberto01|GPL-FH-Java_Test5|GPL-FH-Java_Test6,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset8,IF,14,15,1
+D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset9:IF:9-49,G5,GPL-FH-Java_GPL | GPL-FH-Java_GPLRoberto02 | GPL-FH-Java_Test2 | GPL-FH-Java_Test3 | GPL-FH-Java_Test7 | GPL-FH-Java_Test9,D:\SPL-Tool\git\ConstraintsRecovery\assets\GPL\asset9,IF,9,49,0
