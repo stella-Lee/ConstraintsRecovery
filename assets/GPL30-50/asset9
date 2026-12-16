@@ -1,0 +1,21 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00001/src/main/java/GPL/GlobalVarsWrapper.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00003/src/main/java/GPL/GlobalVarsWrapper.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00004/src/main/java/GPL/GlobalVarsWrapper.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00007/src/main/java/GPL/GlobalVarsWrapper.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00009/src/main/java/GPL/GlobalVarsWrapper.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00010/src/main/java/GPL/GlobalVarsWrapper.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00012/src/main/java/GPL/GlobalVarsWrapper.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00015/src/main/java/GPL/GlobalVarsWrapper.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00021/src/main/java/GPL/GlobalVarsWrapper.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00024/src/main/java/GPL/GlobalVarsWrapper.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00025/src/main/java/GPL/GlobalVarsWrapper.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00030/src/main/java/GPL/GlobalVarsWrapper.java
+*/
+//#if 00001 | 00003 | 00004 | 00007 | 00009 | 00010 | 00012 | 00015 | 00021 | 00024 | 00025 | 00030
+package GPL;
+import java.util.LinkedList;
+public class GlobalVarsWrapper {
+public static LinkedList Queue = new LinkedList();
+}
+//#endif

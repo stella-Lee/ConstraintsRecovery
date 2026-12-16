@@ -1,0 +1,746 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00001/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00002/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00003/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00004/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00005/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00007/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00008/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00009/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00010/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00011/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00012/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00013/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00014/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00015/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00016/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00017/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00018/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00019/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00020/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00021/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00022/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00023/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00024/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00025/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00026/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00027/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00028/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00029/src/main/java/GPL/Vertex.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00030/src/main/java/GPL/Vertex.java
+*/
+//#if 00001 | 00002 | 00003 | 00004 | 00005 | 00007 | 00008 | 00009 | 00010 | 00011 | 00012 | 00013 | 00014 | 00015 | 00016 | 00017 | 00018 | 00019 | 00020 | 00021 | 00022 | 00023 | 00024 | 00025 | 00026 | 00027 | 00028 | 00029 | 00030
+package GPL;
+//#if 00001 | 00003 | 00007 | 00008 | 00010 | 00011 | 00012 | 00013 | 00014 | 00015 | 00017 | 00018 | 00019 | 00021 | 00022 | 00025 | 00027 | 00028 | 00029
+import java.util.Iterator;
+//#endif
+import java.util.LinkedList;
+//#if 00002
+import java.util.Iterator;
+import java.util.Collections;
+import java.util.Comparator;
+import java.lang.Integer;
+public class Vertex {
+public LinkedList neighbors;
+//#elif 00004 | 00030
+import java.util.Iterator;
+public class Vertex {
+public LinkedList adjacentNeighbors;
+//#elif 00012 | 00018 | 00029
+import java.lang.Integer;
+import java.util.Collections;
+import java.util.Comparator;
+public class Vertex implements EdgeIfc, NeighborIfc {
+public LinkedList adjacentVertices;
+//#elif 00026
+import java.util.Iterator;
+import java.lang.Integer;
+public class Vertex {
+public LinkedList adjacentNeighbors;
+//#elif 00008 | 00013
+import java.util.Collections;
+import java.util.Comparator;
+public class Vertex {
+public LinkedList adjacentNeighbors;
+//#elif 00007 | 00010
+public class Vertex {
+public LinkedList adjacentNeighbors;
+//#elif 00016
+import java.util.Iterator;
+import java.lang.Integer;
+public class Vertex {
+public LinkedList neighbors;
+//#elif 00005 | 00023
+import java.util.Iterator;
+import java.lang.Integer;
+import java.util.Collections;
+import java.util.Comparator;
+public class Vertex {
+public LinkedList adjacentNeighbors;
+//#elif 00011 | 00015 | 00017 | 00025
+import java.lang.Integer;
+import java.util.Collections;
+import java.util.Comparator;
+public class Vertex {
+public LinkedList neighbors;
+//#elif 00009 | 00024
+import java.util.Iterator;
+public class Vertex {
+public LinkedList neighbors;
+//#elif 00003
+public class Vertex {
+public LinkedList neighbors;
+//#elif 00019
+import java.lang.Integer;
+public class Vertex {
+public LinkedList adjacentNeighbors;
+//#elif 00001 | 00021 | 00022
+public class Vertex implements EdgeIfc, NeighborIfc {
+public LinkedList adjacentVertices;
+//#elif 00028
+import java.util.Collections;
+import java.util.Comparator;
+public class Vertex implements EdgeIfc, NeighborIfc {
+public LinkedList adjacentVertices;
+//#elif 00014 | 00027
+import java.util.Collections;
+import java.util.Comparator;
+import java.lang.Integer;
+public class Vertex implements EdgeIfc, NeighborIfc {
+public LinkedList adjacentVertices;
+//#elif 00020
+import java.util.Iterator;
+import java.util.Collections;
+import java.util.Comparator;
+public class Vertex {
+public LinkedList neighbors;
+//#endif
+public String name;
+//#if 00026
+public int componentNumber;
+public int VertexCycle;
+public int VertexColor;
+//#elif 00002 | 00027
+public int finishTime;
+public int strongComponentNumber;
+public int VertexCycle;
+public int VertexColor;
+//#elif 00025
+public int VertexNumber;
+public String pred;
+public int key;
+//#elif 00019
+public int VertexCycle;
+public int VertexColor;
+//#elif 00023 | 00029
+public int VertexNumber;
+public int VertexCycle;
+public int VertexColor;
+public String pred;
+public int key;
+//#elif 00015
+public int VertexNumber;
+public int componentNumber;
+public Vertex representative;
+public LinkedList members;
+//#elif 00005 | 00017
+public int componentNumber;
+public int VertexCycle;
+public int VertexColor;
+public String pred;
+public int key;
+//#elif 00008 | 00020
+public int VertexNumber;
+public int finishTime;
+public int strongComponentNumber;
+//#elif 00013 | 00028
+public int finishTime;
+public int strongComponentNumber;
+//#elif 00016
+public int VertexNumber;
+public int VertexCycle;
+public int VertexColor;
+//#elif 00001 | 00004 | 00007 | 00009 | 00010 | 00022 | 00024
+public int VertexNumber;
+//#elif 00003 | 00030
+public int componentNumber;
+//#elif 00014
+public int VertexNumber;
+public int finishTime;
+public int strongComponentNumber;
+public int VertexCycle;
+public int VertexColor;
+//#elif 00021
+public int VertexNumber;
+public int componentNumber;
+//#elif 00012
+public int componentNumber;
+public String pred;
+public int key;
+//#elif 00011
+public int VertexCycle;
+public int VertexColor;
+public Vertex representative;
+public LinkedList members;
+//#elif 00018
+public int VertexNumber;
+public int componentNumber;
+public String pred;
+public int key;
+//#endif
+public boolean visited;
+//#if 00001 | 00012 | 00014 | 00018 | 00028 | 00029
+public LinkedList weightsList;
+//#endif
+public Vertex() {
+VertexConstructor();
+}
+//#if 00002 | 00007 | 00008 | 00009 | 00010 | 00013 | 00016 | 00019 | 00020 | 00024
+public String getName() {
+return name;
+}
+//#endif
+public void VertexConstructor() {
+name = null;
+//#if 00004 | 00005 | 00007 | 00008 | 00010 | 00013 | 00019 | 00023 | 00026 | 00030
+adjacentNeighbors = new LinkedList();
+//#elif 00001 | 00012 | 00014 | 00018 | 00021 | 00022 | 00027 | 00028 | 00029
+adjacentVertices = new LinkedList();
+//#elif 00002 | 00003 | 00009 | 00011 | 00015 | 00016 | 00017 | 00020 | 00024 | 00025
+neighbors = new LinkedList();
+//#endif
+visited = false;
+//#if 00001 | 00012 | 00014 | 00018 | 00028 | 00029
+weightsList = new LinkedList();
+//#endif
+}
+public Vertex assignName(String name) {
+this.name = name;
+return (Vertex) this;
+}
+//#if 00001 | 00014 | 00028
+public String getName() {
+return name;
+}
+public void addAdjacent(Vertex n) {
+adjacentVertices.add(n);
+}
+public void adjustAdorns(Vertex the_vertex, int index) {
+int the_weight = ((Integer) the_vertex.weightsList.get(index)).intValue();
+weightsList.add(new Integer(the_weight));
+}
+//#elif 00003 | 00011 | 00015 | 00017 | 00025
+public String getName() {
+return this.name;
+}
+public LinkedList getNeighborsObj() {
+return neighbors;
+}
+//#elif 00007 | 00008 | 00010 | 00013 | 00019
+public void addEdge(Neighbor n) {
+adjacentNeighbors.add(n);
+}
+//#elif 00022 | 00027
+public String getName() {
+return name;
+}
+public void addAdjacent(Vertex n) {
+adjacentVertices.add(n);
+}
+public void adjustAdorns(Vertex the_vertex, int index) {
+}
+//#elif 00002 | 00009 | 00016 | 00020 | 00024
+public void addNeighbor(Neighbor n) {
+neighbors.add(n);
+}
+//#elif 00004 | 00005 | 00023 | 00026 | 00030
+public String getName() {
+return this.name;
+}
+public LinkedList getNeighborsObj() {
+return adjacentNeighbors;
+}
+//#endif
+public VertexIter getNeighbors() {
+return new VertexIter() {
+//#if 00002 | 00003 | 00009 | 00011 | 00015 | 00016 | 00017 | 00020 | 00024 | 00025
+private Iterator iter = neighbors.iterator();
+//#elif 00001 | 00012 | 00014 | 00018 | 00021 | 00022 | 00027 | 00028 | 00029
+private Iterator iter = adjacentVertices.iterator();
+//#elif 00004 | 00005 | 00007 | 00008 | 00010 | 00013 | 00019 | 00023 | 00026 | 00030
+private Iterator iter = adjacentNeighbors.iterator();
+//#endif
+public Vertex next() {
+//#if 00004 | 00005 | 00007 | 00008 | 00010 | 00013 | 00019 | 00023 | 00026 | 00030
+return ((Neighbor) iter.next()).neighbor;
+//#elif 00001 | 00012 | 00014 | 00018 | 00021 | 00022 | 00027 | 00028 | 00029
+return (Vertex) iter.next();
+//#elif 00002 | 00003 | 00009 | 00011 | 00015 | 00016 | 00017 | 00020 | 00024 | 00025
+return ((Neighbor) iter.next()).end;
+//#endif
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+//#if 00008 | 00010 | 00019
+public void adjustAdorns(Neighbor sourceNeighbor) {
+}
+//#elif 00002 | 00009 | 00016 | 00020 | 00024
+public EdgeIter getEdges() {
+return new EdgeIter() {
+private Iterator iter = neighbors.iterator();
+public EdgeIfc next() {
+return ((EdgeIfc) ((Neighbor) iter.next()).edge);
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+//#elif 00007 | 00013
+public void adjustAdorns(Neighbor sourceNeighbor) {
+Neighbor targetNeighbor = (Neighbor) adjacentNeighbors.getLast();
+targetNeighbor.weight = sourceNeighbor.weight;
+}
+//#endif
+public void display() {
+//#if 00001 | 00012 | 00014 | 00018 | 00028 | 00029
+int s = weightsList.size();
+int i;
+System.out.print(" Weights : ");
+for (i = 0; i < s; i++) {
+System.out.print(((Integer) weightsList.get(i)).intValue() + ", ");
+}
+//#endif
+if (visited)
+//#if 00002 | 00005 | 00008 | 00011 | 00013 | 00014 | 00016 | 00017 | 00018 | 00019 | 00020 | 00022 | 00023 | 00026 | 00027 | 00028 | 00029
+System.out.print("  visited");
+//#elif 00001 | 00003 | 00004 | 00007 | 00009 | 00010 | 00012 | 00015 | 00021 | 00024 | 00025 | 00030
+System.out.print("  visited ");
+//#endif
+else
+System.out.println(" !visited ");
+//#if 00008
+System.out.print(" FinishTime -> " + finishTime + " SCCNo -> " + strongComponentNumber);
+System.out.print(" # " + VertexNumber + " ");
+System.out.print("Node " + getName() + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+System.out.print(v.getName() + ", ");
+}
+//#elif 00021
+System.out.print(" comp# " + componentNumber + " ");
+System.out.print(" # " + VertexNumber + " ");
+int s = adjacentVertices.size();
+int i;
+System.out.print("Vertex " + name + " connected to: ");
+for (i = 0; i < s; i++) System.out.print(((Vertex) adjacentVertices.get(i)).name + ", ");
+//#elif 00025
+System.out.print(" Pred " + pred + " Key " + key + " ");
+System.out.print(" # " + VertexNumber + " ");
+System.out.print(" Node " + name + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+System.out.print(vxiter.next().getName() + ", ");
+}
+//#elif 00023
+System.out.print(" Pred " + pred + " Key " + key + " ");
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" # " + VertexNumber + " ");
+System.out.print("Node " + name + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+System.out.print(vxiter.next().getName() + ", ");
+}
+//#elif 00009 | 00024
+System.out.print(" # " + VertexNumber + " ");
+System.out.print(" Node " + getName() + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+System.out.print(v.getName() + ", ");
+}
+//#elif 00030
+System.out.print(" comp# " + componentNumber + " ");
+System.out.print("Node " + name + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+System.out.print(vxiter.next().getName() + ", ");
+}
+//#elif 00011
+if (representative == null)
+System.out.print("Rep null ");
+else
+System.out.print(" Rep " + representative.getName() + " ");
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" Node " + name + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+System.out.print(vxiter.next().getName() + ", ");
+}
+//#elif 00015
+if (representative == null)
+System.out.print("Rep null ");
+else
+System.out.print(" Rep " + representative.getName() + " ");
+System.out.print(" comp# " + componentNumber + " ");
+System.out.print(" # " + VertexNumber + " ");
+System.out.print(" Node " + name + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+System.out.print(vxiter.next().getName() + ", ");
+}
+//#elif 00014
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" FinishTime -> " + finishTime + " SCCNo -> " + strongComponentNumber);
+System.out.print(" # " + VertexNumber + " ");
+s = adjacentVertices.size();
+System.out.print("Vertex " + name + " connected to: ");
+for (i = 0; i < s; i++) System.out.print(((Vertex) adjacentVertices.get(i)).name + ", ");
+//#elif 00016
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" # " + VertexNumber + " ");
+System.out.print(" Node " + getName() + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+System.out.print(v.getName() + ", ");
+}
+//#elif 00020
+System.out.print(" FinishTime -> " + finishTime + " SCCNo -> " + strongComponentNumber);
+System.out.print(" # " + VertexNumber + " ");
+System.out.print(" Node " + getName() + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+System.out.print(v.getName() + ", ");
+}
+//#elif 00012
+System.out.print(" Pred " + pred + " Key " + key + " ");
+System.out.print(" comp# " + componentNumber + " ");
+s = adjacentVertices.size();
+System.out.print("Vertex " + name + " connected to: ");
+for (i = 0; i < s; i++) System.out.print(((Vertex) adjacentVertices.get(i)).name + ", ");
+//#elif 00003
+System.out.print(" comp# " + componentNumber + " ");
+System.out.print(" Node " + name + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+System.out.print(vxiter.next().getName() + ", ");
+}
+//#elif 00002
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" FinishTime -> " + finishTime + " SCCNo -> " + strongComponentNumber);
+System.out.print(" Node " + getName() + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+System.out.print(v.getName() + ", ");
+}
+//#elif 00005
+System.out.print(" Pred " + pred + " Key " + key + " ");
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" comp# " + componentNumber + " ");
+System.out.print("Node " + name + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+System.out.print(vxiter.next().getName() + ", ");
+}
+//#elif 00018
+System.out.print(" Pred " + pred + " Key " + key + " ");
+System.out.print(" comp# " + componentNumber + " ");
+System.out.print(" # " + VertexNumber + " ");
+s = adjacentVertices.size();
+System.out.print("Vertex " + name + " connected to: ");
+for (i = 0; i < s; i++) System.out.print(((Vertex) adjacentVertices.get(i)).name + ", ");
+//#elif 00026
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" comp# " + componentNumber + " ");
+System.out.print("Node " + name + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+System.out.print(vxiter.next().getName() + ", ");
+}
+//#elif 00004
+System.out.print(" # " + VertexNumber + " ");
+System.out.print("Node " + name + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+System.out.print(vxiter.next().getName() + ", ");
+}
+//#elif 00007 | 00010
+System.out.print(" # " + VertexNumber + " ");
+System.out.print("Node " + getName() + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+System.out.print(v.getName() + ", ");
+}
+//#elif 00013
+System.out.print(" FinishTime -> " + finishTime + " SCCNo -> " + strongComponentNumber);
+System.out.print("Node " + getName() + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+System.out.print(v.getName() + ", ");
+}
+//#elif 00028
+System.out.print(" FinishTime -> " + finishTime + " SCCNo -> " + strongComponentNumber);
+s = adjacentVertices.size();
+System.out.print("Vertex " + name + " connected to: ");
+for (i = 0; i < s; i++) System.out.print(((Vertex) adjacentVertices.get(i)).name + ", ");
+//#elif 00019
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print("Node " + getName() + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+System.out.print(v.getName() + ", ");
+}
+//#elif 00029
+System.out.print(" Pred " + pred + " Key " + key + " ");
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" # " + VertexNumber + " ");
+s = adjacentVertices.size();
+System.out.print("Vertex " + name + " connected to: ");
+for (i = 0; i < s; i++) System.out.print(((Vertex) adjacentVertices.get(i)).name + ", ");
+//#elif 00017
+System.out.print(" Pred " + pred + " Key " + key + " ");
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" comp# " + componentNumber + " ");
+System.out.print(" Node " + name + " connected to: ");
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+System.out.print(vxiter.next().getName() + ", ");
+}
+//#elif 00027
+System.out.print(" VertexCycle# " + VertexCycle + " ");
+System.out.print(" FinishTime -> " + finishTime + " SCCNo -> " + strongComponentNumber);
+int s = adjacentVertices.size();
+int i;
+System.out.print("Vertex " + name + " connected to: ");
+for (i = 0; i < s; i++) System.out.print(((Vertex) adjacentVertices.get(i)).name + ", ");
+//#elif 00022
+System.out.print(" # " + VertexNumber + " ");
+int s = adjacentVertices.size();
+int i;
+System.out.print("Vertex " + name + " connected to: ");
+for (i = 0; i < s; i++) System.out.print(((Vertex) adjacentVertices.get(i)).name + ", ");
+//#elif 00001
+System.out.print(" # " + VertexNumber + " ");
+s = adjacentVertices.size();
+System.out.print("Vertex " + name + " connected to: ");
+for (i = 0; i < s; i++) System.out.print(((Vertex) adjacentVertices.get(i)).name + ", ");
+//#endif
+System.out.println();
+}
+//#if 00003 | 00011 | 00015 | 00017 | 00025
+public void addNeighbor(Neighbor n) {
+neighbors.add(n);
+}
+public EdgeIter getEdges() {
+return new EdgeIter() {
+private Iterator iter = neighbors.iterator();
+public EdgeIfc next() {
+return ((EdgeIfc) ((Neighbor) iter.next()).edge);
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+//#elif 00012 | 00018 | 00029
+public void addAdjacent(Vertex n) {
+adjacentVertices.add(n);
+}
+public void adjustAdorns(Vertex the_vertex, int index) {
+int the_weight = ((Integer) the_vertex.weightsList.get(index)).intValue();
+weightsList.add(new Integer(the_weight));
+}
+public LinkedList getNeighborsObj() {
+return adjacentVertices;
+}
+public EdgeIter getEdges() {
+return new EdgeIter() {
+private Iterator iter = adjacentVertices.iterator();
+public EdgeIfc next() {
+return (EdgeIfc) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+public String getName() {
+return this.name;
+}
+public Vertex getStart() {
+return null;
+}
+public Vertex getEnd() {
+return null;
+}
+public void setWeight(int weight) {
+}
+public int getWeight() {
+return 0;
+}
+public Vertex getOtherVertex(Vertex vertex) {
+return this;
+}
+public void adjustAdorns(EdgeIfc the_edge) {
+}
+//#elif 00021
+public void addAdjacent(Vertex n) {
+adjacentVertices.add(n);
+}
+public void adjustAdorns(Vertex the_vertex, int index) {
+}
+public LinkedList getNeighborsObj() {
+return adjacentVertices;
+}
+public EdgeIter getEdges() {
+return new EdgeIter() {
+private Iterator iter = adjacentVertices.iterator();
+public EdgeIfc next() {
+return (EdgeIfc) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+public String getName() {
+return this.name;
+}
+public Vertex getStart() {
+return null;
+}
+public Vertex getEnd() {
+return null;
+}
+public void setWeight(int weight) {
+}
+public int getWeight() {
+return 0;
+}
+public Vertex getOtherVertex(Vertex vertex) {
+return this;
+}
+public void adjustAdorns(EdgeIfc the_edge) {
+}
+//#elif 00001 | 00014 | 00022 | 00027 | 00028
+public Vertex getStart() {
+return null;
+}
+public Vertex getEnd() {
+return null;
+}
+public void setWeight(int weight) {
+}
+public int getWeight() {
+return 0;
+}
+public Vertex getOtherVertex(Vertex vertex) {
+return this;
+}
+public void adjustAdorns(EdgeIfc the_edge) {
+}
+//#elif 00004 | 00026
+public void addEdge(Neighbor n) {
+adjacentNeighbors.add(n);
+}
+public void adjustAdorns(Neighbor sourceNeighbor) {
+}
+public EdgeIter getEdges() {
+return new EdgeIter() {
+private Iterator iter = adjacentNeighbors.iterator();
+public EdgeIfc next() {
+return (Neighbor) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+//#elif 00005 | 00023 | 00030
+public void addEdge(Neighbor n) {
+adjacentNeighbors.add(n);
+}
+public void adjustAdorns(Neighbor sourceNeighbor) {
+Neighbor targetNeighbor = (Neighbor) adjacentNeighbors.getLast();
+targetNeighbor.weight = sourceNeighbor.weight;
+}
+public EdgeIter getEdges() {
+return new EdgeIter() {
+private Iterator iter = adjacentNeighbors.iterator();
+public EdgeIfc next() {
+return (Neighbor) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+//#endif
+public void init_vertex(WorkSpace w) {
+visited = false;
+w.init_vertex((Vertex) this);
+}
+public void nodeSearch(WorkSpace w) {
+//#if 00001 | 00003 | 00004 | 00007 | 00009 | 00010 | 00012 | 00015 | 00021 | 00024 | 00025 | 00030
+int s, c;
+//#endif
+Vertex v;
+//#if 00001 | 00003 | 00004 | 00007 | 00009 | 00010 | 00012 | 00015 | 00021 | 00024 | 00025 | 00030
+Vertex header;
+//#endif
+w.preVisitAction((Vertex) this);
+//#if 00001 | 00003 | 00004 | 00007 | 00009 | 00010 | 00012 | 00015 | 00021 | 00024 | 00025 | 00030
+if (visited) {
+//#elif 00002 | 00005 | 00008 | 00011 | 00013 | 00014 | 00016 | 00017 | 00018 | 00019 | 00020 | 00022 | 00023 | 00026 | 00027 | 00028 | 00029
+if (visited)
+//#endif
+return;
+//#if 00001 | 00003 | 00004 | 00007 | 00009 | 00010 | 00012 | 00015 | 00021 | 00024 | 00025 | 00030
+}
+//#endif
+visited = true;
+//#if 00001 | 00003 | 00004 | 00007 | 00009 | 00010 | 00012 | 00015 | 00021 | 00024 | 00025 | 00030
+w.postVisitAction((Vertex) this);
+//#endif
+for (VertexIter vxiter = getNeighbors(); vxiter.hasNext(); ) {
+v = vxiter.next();
+//#if 00001 | 00003 | 00004 | 00007 | 00009 | 00010 | 00012 | 00015 | 00021 | 00024 | 00025 | 00030
+if (!v.visited) {
+GlobalVarsWrapper.Queue.add(v);
+//#elif 00002 | 00005 | 00008 | 00011 | 00013 | 00014 | 00016 | 00017 | 00018 | 00019 | 00020 | 00022 | 00023 | 00026 | 00027 | 00028 | 00029
+w.checkNeighborAction((Vertex) this, v);
+v.nodeSearch(w);
+//#endif
+}
+//#if 00002 | 00005 | 00008 | 00011 | 00013 | 00014 | 00016 | 00017 | 00018 | 00019 | 00020 | 00022 | 00023 | 00026 | 00027 | 00028 | 00029
+w.postVisitAction((Vertex) this);
+//#endif
+}
+//#if 00005 | 00013 | 00023
+public void addWeight(Vertex end, int theWeight) {
+Neighbor the_neighbor = (Neighbor) (end.adjacentNeighbors).removeLast();
+the_neighbor.weight = theWeight;
+(end.adjacentNeighbors).add(the_neighbor);
+//#elif 00001 | 00003 | 00004 | 00007 | 00009 | 00010 | 00012 | 00015 | 00021 | 00024 | 00025 | 00030
+while (GlobalVarsWrapper.Queue.size() != 0) {
+header = (Vertex) GlobalVarsWrapper.Queue.get(0);
+GlobalVarsWrapper.Queue.remove(0);
+header.nodeSearch(w);
+//#elif 00014 | 00018 | 00028 | 00029
+public void addWeight(int weight) {
+weightsList.add(new Integer(weight));
+//#endif
+}
+//#if 00003 | 00004 | 00009 | 00010 | 00015 | 00021 | 00024 | 00025
+}
+}
+//#elif 00007 | 00030
+}
+public void addWeight(Vertex end, int theWeight) {
+Neighbor the_neighbor = (Neighbor) (end.adjacentNeighbors).removeLast();
+the_neighbor.weight = theWeight;
+(end.adjacentNeighbors).add(the_neighbor);
+}
+}
+//#elif 00005 | 00013 | 00014 | 00018 | 00023 | 00028 | 00029
+}
+//#elif 00001 | 00012
+}
+public void addWeight(int weight) {
+weightsList.add(new Integer(weight));
+}
+}
+//#endif
+//#endif

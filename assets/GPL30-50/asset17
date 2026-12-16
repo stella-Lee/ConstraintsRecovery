@@ -1,0 +1,30 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00002/src/main/java/GPL/WorkSpaceTranspose.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00008/src/main/java/GPL/WorkSpaceTranspose.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00013/src/main/java/GPL/WorkSpaceTranspose.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00014/src/main/java/GPL/WorkSpaceTranspose.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00020/src/main/java/GPL/WorkSpaceTranspose.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00027/src/main/java/GPL/WorkSpaceTranspose.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00028/src/main/java/GPL/WorkSpaceTranspose.java
+*/
+//#if 00002 | 00008 | 00013 | 00014 | 00020 | 00027 | 00028
+package GPL;
+import java.util.LinkedList;
+import java.util.Collections;
+import java.util.Comparator;
+public class WorkSpaceTranspose extends WorkSpace {
+int SCCCounter;
+public WorkSpaceTranspose() {
+SCCCounter = 0;
+}
+public void preVisitAction(Vertex v) {
+if (v.visited != true) {
+v.strongComponentNumber = SCCCounter;
+}
+;
+}
+public void nextRegionAction(Vertex v) {
+SCCCounter++;
+}
+}
+//#endif

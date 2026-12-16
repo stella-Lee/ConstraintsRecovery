@@ -1,0 +1,32 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00002/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00003/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00009/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00011/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00015/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00016/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00017/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00020/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00024/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00025/src/main/java/GPL/Neighbor.java
+*/
+//#if 00002 | 00003 | 00009 | 00011 | 00015 | 00016 | 00017 | 00020 | 00024 | 00025
+package GPL;
+import java.util.LinkedList;
+//#if 00002 | 00009 | 00016 | 00020 | 00024
+public class Neighbor {
+//#elif 00003 | 00011 | 00015 | 00017 | 00025
+public class Neighbor implements NeighborIfc {
+//#endif
+public Vertex end;
+public Edge edge;
+public Neighbor() {
+end = null;
+edge = null;
+}
+public Neighbor(Vertex v, Edge e) {
+end = v;
+edge = e;
+}
+}
+//#endif

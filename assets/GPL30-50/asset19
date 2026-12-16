@@ -1,0 +1,228 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00012/src/main/java/GPL/Graph.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00018/src/main/java/GPL/Graph.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00029/src/main/java/GPL/Graph.java
+*/
+//#if 00012 | 00018 | 00029
+package GPL;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.HashMap;
+import java.util.Map;
+import java.lang.Integer;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Set;
+import java.util.HashSet;
+public class Graph {
+public LinkedList vertices;
+public static final boolean isDirected = false;
+private Map verticesMap;
+public Graph() {
+vertices = new LinkedList();
+verticesMap = new HashMap();
+}
+public void run(Vertex s) {
+System.out.println("MSTPrim");
+Graph gaux = Prim(s);
+gaux.display();
+//#if 00029
+System.out.println("Cycle? " + CycleCheck());
+System.out.println("Number");
+NumberVertices();
+//#elif 00012
+System.out.println("Connected");
+ConnectedComponents();
+//#elif 00018
+System.out.println("Connected");
+ConnectedComponents();
+System.out.println("Number");
+NumberVertices();
+//#endif
+}
+public void addAnEdge(Vertex start, Vertex end, int weight) {
+addEdge(start, end, weight);
+}
+public EdgeIfc addEdge(Vertex start, Vertex end) {
+start.addAdjacent(end);
+end.addAdjacent(start);
+return (EdgeIfc) start;
+}
+public void addVertex(Vertex v) {
+vertices.add(v);
+verticesMap.put(v.name, v);
+}
+public Vertex findsVertex(String theName) {
+int i = 0;
+Vertex theVertex;
+if (theName == null)
+return null;
+return (Vertex) verticesMap.get(theName);
+}
+public VertexIter getVertices() {
+return new VertexIter() {
+private Iterator iter = vertices.iterator();
+public Vertex next() {
+return (Vertex) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+public void display() {
+int s = vertices.size();
+int i;
+System.out.println("******************************************");
+System.out.println("Vertices ");
+for (i = 0; i < s; i++) ((Vertex) vertices.get(i)).display();
+System.out.println("******************************************");
+}
+public EdgeIfc findsEdge(Vertex theSource, Vertex theTarget) {
+Vertex v1 = theSource;
+for (EdgeIter edgeiter = v1.getEdges(); edgeiter.hasNext(); ) {
+EdgeIfc theEdge = edgeiter.next();
+Vertex v2 = theEdge.getOtherVertex(v1);
+if ((v1.getName().equals(theSource.getName()) && v2.getName().equals(theTarget.getName())) || (v1.getName().equals(theTarget.getName()) && v2.getName().equals(theSource.getName())))
+return theEdge;
+}
+return null;
+}
+//#if 00018 | 00029
+public void NumberVertices() {
+GraphSearch(new NumberWorkSpace());
+//#elif 00012
+public void ConnectedComponents() {
+GraphSearch(new RegionWorkSpace());
+//#endif
+}
+//#if 00029
+public boolean CycleCheck() {
+CycleWorkSpace c = new CycleWorkSpace(isDirected);
+GraphSearch(c);
+return c.AnyCycles;
+}
+//#elif 00018
+public void ConnectedComponents() {
+GraphSearch(new RegionWorkSpace());
+}
+//#endif
+public Graph Prim(Vertex r) {
+Vertex root;
+root = r;
+Vertex x;
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+x = vxiter.next();
+x.pred = null;
+x.key = Integer.MAX_VALUE;
+}
+root.key = 0;
+root.pred = null;
+LinkedList Queue = new LinkedList();
+Set indx = new HashSet();
+Queue.add(root);
+indx.add(root.getName());
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+x = vxiter.next();
+if (x.key != 0) {
+Queue.add(x);
+indx.add(x.getName());
+}
+}
+Vertex ucurrent;
+int j, k, l;
+int pos;
+LinkedList Uneighbors;
+Vertex u, v;
+EdgeIfc en;
+NeighborIfc vn;
+int wuv;
+boolean isNeighborInQueue = false;
+while (Queue.size() != 0) {
+u = (Vertex) Queue.removeFirst();
+indx.remove(u.getName());
+Uneighbors = u.getNeighborsObj();
+k = 0;
+for (EdgeIter edgeiter = u.getEdges(); edgeiter.hasNext(); k++) {
+vn = (NeighborIfc) Uneighbors.get(k);
+en = edgeiter.next();
+v = en.getOtherVertex(u);
+isNeighborInQueue = false;
+if (indx.contains(v.getName()))
+isNeighborInQueue = true;
+wuv = en.getWeight();
+if (isNeighborInQueue && (wuv < v.key)) {
+v.key = wuv;
+v.pred = u.getName();
+Uneighbors.set(k, vn);
+Object residue = (Object) v;
+Queue.remove(residue);
+indx.remove(v.getName());
+int position = Collections.binarySearch(Queue, v, new Comparator() {
+public int compare(Object o1, Object o2) {
+Vertex v1 = (Vertex) o1;
+Vertex v2 = (Vertex) o2;
+if (v1.key < v2.key)
+return -1;
+if (v1.key == v2.key)
+return 0;
+return 1;
+}
+});
+if (position < 0) {
+Queue.add(-(position + 1), v);
+} else {
+Queue.add(position, v);
+}
+indx.add(v.getName());
+}
+}
+}
+String theName;
+Graph newGraph = new Graph();
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+Vertex vtx = vxiter.next();
+theName = vtx.name;
+newGraph.addVertex(new Vertex().assignName(theName));
+}
+Vertex theVertex, thePred;
+Vertex theNewVertex, theNewPred;
+EdgeIfc e;
+for (VertexIter vxiter = getVertices(); vxiter.hasNext(); ) {
+theVertex = vxiter.next();
+thePred = findsVertex(theVertex.pred);
+if (thePred == null)
+continue;
+theNewVertex = newGraph.findsVertex(theVertex.name);
+theNewPred = newGraph.findsVertex(thePred.name);
+EdgeIfc theNewEdge = newGraph.addEdge(theNewPred, theNewVertex);
+e = findsEdge(thePred, theVertex);
+theNewEdge.adjustAdorns(e);
+}
+return newGraph;
+}
+public void GraphSearch(WorkSpace w) {
+VertexIter vxiter = getVertices();
+if (vxiter.hasNext() == false) {
+return;
+}
+while (vxiter.hasNext()) {
+Vertex v = vxiter.next();
+v.init_vertex(w);
+}
+for (vxiter = getVertices(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+if (!v.visited) {
+w.nextRegionAction(v);
+v.nodeSearch(w);
+}
+}
+}
+public void addEdge(Vertex start, Vertex end, int weight) {
+addEdge(start, end);
+start.addWeight(weight);
+if (isDirected == false)
+end.addWeight(weight);
+}
+}
+//#endif

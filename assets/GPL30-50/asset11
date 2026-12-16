@@ -1,0 +1,94 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00004/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00005/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00007/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00008/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00010/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00013/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00019/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00023/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00026/src/main/java/GPL/Neighbor.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00030/src/main/java/GPL/Neighbor.java
+*/
+//#if 00004 | 00005 | 00007 | 00008 | 00010 | 00013 | 00019 | 00023 | 00026 | 00030
+package GPL;
+import java.util.LinkedList;
+public class Neighbor implements EdgeIfc, NeighborIfc {
+public Vertex neighbor;
+//#if 00005 | 00007 | 00013 | 00023 | 00030
+public int weight;
+//#endif
+public Neighbor() {
+neighbor = null;
+}
+public Neighbor(Vertex theNeighbor) {
+NeighborConstructor(theNeighbor);
+}
+//#if 00007 | 00013
+public Neighbor(Vertex theNeighbor, int theWeight) {
+NeighborConstructor(theNeighbor, theWeight);
+}
+//#elif 00005 | 00023 | 00030
+public Neighbor(Vertex theNeighbor, int theWeight) {
+NeighborConstructor(theNeighbor, theWeight);
+}
+public void setWeight(int weight) {
+this.weight = weight;
+}
+public int getWeight() {
+return this.weight;
+}
+//#elif 00004 | 00026
+public void setWeight(int weight) {
+}
+public int getWeight() {
+return 0;
+}
+//#endif
+public void NeighborConstructor(Vertex theNeighbor) {
+neighbor = theNeighbor;
+}
+public void display() {
+//#if 00005 | 00007 | 00013 | 00023 | 00030
+System.out.print(" Weight = " + weight + " ");
+//#endif
+System.out.print(neighbor.name + " ,");
+}
+public Vertex getStart() {
+return null;
+}
+public Vertex getEnd() {
+//#if 00004 | 00005 | 00023 | 00026 | 00030
+return null;
+//#elif 00007 | 00008 | 00010 | 00013 | 00019
+return neighbor;
+//#endif
+}
+//#if 00008 | 00010 | 00019
+public void setWeight(int weight) {
+}
+//#elif 00007 | 00013
+public void setWeight(int weight) {
+this.weight = weight;
+}
+//#endif
+public Vertex getOtherVertex(Vertex vertex) {
+return neighbor;
+}
+public void adjustAdorns(EdgeIfc the_edge) {
+}
+//#if 00005 | 00007 | 00013 | 00023 | 00030
+public void NeighborConstructor(Vertex theNeighbor, int theWeight) {
+NeighborConstructor(theNeighbor);
+weight = theWeight;
+//#endif
+}
+//#if 00007 | 00013
+public int getWeight() {
+return this.weight;
+}
+}
+//#elif 00005 | 00023 | 00030
+}
+//#endif
+//#endif

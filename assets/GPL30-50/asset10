@@ -1,0 +1,55 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00002/src/main/java/GPL/CycleWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00005/src/main/java/GPL/CycleWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00011/src/main/java/GPL/CycleWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00014/src/main/java/GPL/CycleWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00016/src/main/java/GPL/CycleWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00017/src/main/java/GPL/CycleWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00019/src/main/java/GPL/CycleWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00023/src/main/java/GPL/CycleWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00026/src/main/java/GPL/CycleWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00027/src/main/java/GPL/CycleWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00029/src/main/java/GPL/CycleWorkSpace.java
+*/
+//#if 00002 | 00005 | 00011 | 00014 | 00016 | 00017 | 00019 | 00023 | 00026 | 00027 | 00029
+package GPL;
+import java.lang.Integer;
+public class CycleWorkSpace extends WorkSpace {
+public boolean AnyCycles;
+public int counter;
+public boolean isDirected;
+public static final int WHITE = 0;
+public static final int GRAY = 1;
+public static final int BLACK = 2;
+public CycleWorkSpace(boolean UnDir) {
+AnyCycles = false;
+counter = 0;
+isDirected = UnDir;
+}
+public void init_vertex(Vertex v) {
+v.VertexCycle = Integer.MAX_VALUE;
+v.VertexColor = WHITE;
+}
+public void preVisitAction(Vertex v) {
+if (v.visited != true) {
+v.VertexCycle = counter++;
+v.VertexColor = GRAY;
+}
+}
+public void postVisitAction(Vertex v) {
+v.VertexColor = BLACK;
+counter--;
+}
+public void checkNeighborAction(Vertex vsource, Vertex vtarget) {
+if (isDirected) {
+if ((vsource.VertexColor == GRAY) && (vtarget.VertexColor == GRAY)) {
+AnyCycles = true;
+}
+} else {
+if ((vsource.VertexColor == GRAY) && (vtarget.VertexColor == GRAY) && vsource.VertexCycle != vtarget.VertexCycle + 1) {
+AnyCycles = true;
+}
+}
+}
+}
+//#endif

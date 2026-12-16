@@ -1,0 +1,33 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00001/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00004/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00007/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00008/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00009/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00010/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00014/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00015/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00016/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00018/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00020/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00021/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00022/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00023/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00024/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00025/src/main/java/GPL/NumberWorkSpace.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00029/src/main/java/GPL/NumberWorkSpace.java
+*/
+//#if 00001 | 00004 | 00007 | 00008 | 00009 | 00010 | 00014 | 00015 | 00016 | 00018 | 00020 | 00021 | 00022 | 00023 | 00024 | 00025 | 00029
+package GPL;
+public class NumberWorkSpace extends WorkSpace {
+int vertexCounter;
+public NumberWorkSpace() {
+vertexCounter = 0;
+}
+public void preVisitAction(Vertex v) {
+if (v.visited != true) {
+v.VertexNumber = vertexCounter++;
+}
+}
+}
+//#endif

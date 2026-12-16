@@ -1,0 +1,45 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00001/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00002/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00003/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00004/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00005/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00007/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00008/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00009/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00010/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00011/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00012/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00013/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00014/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00015/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00016/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00017/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00018/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00019/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00020/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00021/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00022/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00023/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00024/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00025/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00026/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00027/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00028/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00029/src/main/java/GPL/EdgeIfc.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00030/src/main/java/GPL/EdgeIfc.java
+*/
+//#if 00001 | 00002 | 00003 | 00004 | 00005 | 00007 | 00008 | 00009 | 00010 | 00011 | 00012 | 00013 | 00014 | 00015 | 00016 | 00017 | 00018 | 00019 | 00020 | 00021 | 00022 | 00023 | 00024 | 00025 | 00026 | 00027 | 00028 | 00029 | 00030
+package GPL;
+public interface EdgeIfc {
+//#if 00001 | 00005 | 00007 | 00009 | 00011 | 00012 | 00013 | 00014 | 00015 | 00016 | 00017 | 00018 | 00020 | 00023 | 00025 | 00028 | 00029 | 00030
+public int getWeight();
+//#endif
+public Vertex getStart();
+public Vertex getEnd();
+public void display();
+public void setWeight(int weight);
+public Vertex getOtherVertex(Vertex vertex);
+public void adjustAdorns(EdgeIfc the_edge);
+}
+//#endif

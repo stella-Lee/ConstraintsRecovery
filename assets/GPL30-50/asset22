@@ -1,0 +1,96 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00021/src/main/java/GPL/Graph.java
+*/
+//#if 00021
+package GPL;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.HashMap;
+import java.util.Map;
+public class Graph {
+public LinkedList vertices;
+public static final boolean isDirected = false;
+private Map verticesMap;
+public Graph() {
+vertices = new LinkedList();
+verticesMap = new HashMap();
+}
+public void run(Vertex s) {
+System.out.println("Connected");
+ConnectedComponents();
+System.out.println("Number");
+NumberVertices();
+}
+public void addAnEdge(Vertex start, Vertex end, int weight) {
+addEdge(start, end);
+}
+public EdgeIfc addEdge(Vertex start, Vertex end) {
+start.addAdjacent(end);
+end.addAdjacent(start);
+return (EdgeIfc) start;
+}
+public void addVertex(Vertex v) {
+vertices.add(v);
+verticesMap.put(v.name, v);
+}
+public Vertex findsVertex(String theName) {
+int i = 0;
+Vertex theVertex;
+if (theName == null)
+return null;
+return (Vertex) verticesMap.get(theName);
+}
+public VertexIter getVertices() {
+return new VertexIter() {
+private Iterator iter = vertices.iterator();
+public Vertex next() {
+return (Vertex) iter.next();
+}
+public boolean hasNext() {
+return iter.hasNext();
+}
+};
+}
+public void display() {
+int s = vertices.size();
+int i;
+System.out.println("******************************************");
+System.out.println("Vertices ");
+for (i = 0; i < s; i++) ((Vertex) vertices.get(i)).display();
+System.out.println("******************************************");
+}
+public EdgeIfc findsEdge(Vertex theSource, Vertex theTarget) {
+Vertex v1 = theSource;
+for (EdgeIter edgeiter = v1.getEdges(); edgeiter.hasNext(); ) {
+EdgeIfc theEdge = edgeiter.next();
+Vertex v2 = theEdge.getOtherVertex(v1);
+if ((v1.getName().equals(theSource.getName()) && v2.getName().equals(theTarget.getName())) || (v1.getName().equals(theTarget.getName()) && v2.getName().equals(theSource.getName())))
+return theEdge;
+}
+return null;
+}
+public void NumberVertices() {
+GraphSearch(new NumberWorkSpace());
+}
+public void ConnectedComponents() {
+GraphSearch(new RegionWorkSpace());
+}
+public void GraphSearch(WorkSpace w) {
+VertexIter vxiter = getVertices();
+if (vxiter.hasNext() == false) {
+return;
+}
+while (vxiter.hasNext()) {
+Vertex v = vxiter.next();
+v.init_vertex(w);
+}
+for (vxiter = getVertices(); vxiter.hasNext(); ) {
+Vertex v = vxiter.next();
+if (!v.visited) {
+w.nextRegionAction(v);
+v.nodeSearch(w);
+}
+}
+}
+}
+//#endif

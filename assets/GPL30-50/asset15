@@ -1,0 +1,93 @@
+/*
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00002/src/main/java/GPL/Edge.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00003/src/main/java/GPL/Edge.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00009/src/main/java/GPL/Edge.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00011/src/main/java/GPL/Edge.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00015/src/main/java/GPL/Edge.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00016/src/main/java/GPL/Edge.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00017/src/main/java/GPL/Edge.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00020/src/main/java/GPL/Edge.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00024/src/main/java/GPL/Edge.java
+D:/SPL-Tool/git/CCIntegrator/CCInegrator/./temp/00025/src/main/java/GPL/Edge.java
+*/
+//#if 00002 | 00003 | 00009 | 00011 | 00015 | 00016 | 00017 | 00020 | 00024 | 00025
+package GPL;
+import java.util.LinkedList;
+public class Edge extends Neighbor implements EdgeIfc {
+//#if 00002 | 00024
+private Vertex start;
+//#elif 00009 | 00016 | 00020
+private Vertex start;
+private int weight;
+//#elif 00003
+public Vertex start;
+//#elif 00011 | 00015 | 00017 | 00025
+public Vertex start;
+private int weight;
+//#endif
+public void EdgeConstructor(Vertex the_start, Vertex the_end) {
+start = the_start;
+end = the_end;
+}
+public void adjustAdorns(EdgeIfc the_edge) {
+//#if 00009 | 00011 | 00015 | 00016 | 00017 | 00020 | 00025
+setWeight(the_edge.getWeight());
+//#endif
+}
+public void setWeight(int weight) {
+//#if 00009 | 00011 | 00015 | 00016 | 00017 | 00020 | 00025
+this.weight = weight;
+//#endif
+}
+public int getWeight() {
+//#if 00009 | 00011 | 00015 | 00016 | 00017 | 00020 | 00025
+return this.weight;
+//#elif 00002 | 00003 | 00024
+return 0;
+//#endif
+}
+public Vertex getOtherVertex(Vertex vertex) {
+//#if 00003 | 00011 | 00015 | 00017 | 00025
+if (vertex == start) {
+//#elif 00002 | 00009 | 00016 | 00020 | 00024
+if (vertex == start)
+//#endif
+return end;
+//#if 00003 | 00011 | 00015 | 00017 | 00025
+} else if (vertex == end) {
+//#elif 00002 | 00009 | 00016 | 00020 | 00024
+else if (vertex == end)
+//#endif
+return start;
+//#if 00002 | 00009 | 00016 | 00020 | 00024
+else
+//#elif 00003 | 00011 | 00015 | 00017 | 00025
+} else {
+//#endif
+return null;
+}
+//#if 00003 | 00011 | 00015 | 00017 | 00025
+}
+//#endif
+public Vertex getStart() {
+return start;
+}
+public Vertex getEnd() {
+return end;
+}
+public void display() {
+//#if 00009 | 00011 | 00015 | 00016 | 00017 | 00020 | 00025
+System.out.print(" Weight=" + weight);
+//#endif
+System.out.println(" start=" + start.getName() + " end=" + end.getName());
+}
+//#if 00009 | 00011 | 00015 | 00016 | 00017 | 00020 | 00025
+public void EdgeConstructor(Vertex the_start, Vertex the_end, int the_weight) {
+EdgeConstructor(the_start, the_end);
+weight = the_weight;
+//#endif
+}
+//#if 00009 | 00011 | 00015 | 00016 | 00017 | 00020 | 00025
+}
+//#endif
+//#endif
