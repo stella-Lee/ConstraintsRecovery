@@ -62,9 +62,10 @@ public final class SPLAnalyzerMain {
     private static final Path OUTPUT_BASE_DIRECTORY = Path.of("output").toAbsolutePath().normalize();
 
     public static void main(String[] args) throws Exception {
-        boolean semanticMode = args.length == 2 && "--seg".equals(args[1]);
+        boolean ownerAware = args.length == 2 && "--seg-v2".equals(args[1]);
+        boolean semanticMode = ownerAware || args.length == 2 && "--seg".equals(args[1]);
         if ((args.length > 1 && !semanticMode) || (args.length > 0 && args[0].startsWith("--"))) {
-            System.err.println("Usage: java spl.SPLAnalyzerMain [asset-subdirectory] [--seg]");
+            System.err.println("Usage: java spl.SPLAnalyzerMain [asset-subdirectory] [--seg|--seg-v2]");
             return;
         }
 
@@ -82,7 +83,7 @@ public final class SPLAnalyzerMain {
         Path assetRelativePath = AssetProjectPathResolver.BASE_DIRECTORY.relativize(Path.of(assetProject.displayPath()));
         Path outputDirectory = OUTPUT_BASE_DIRECTORY.resolve(assetRelativePath);
         if (semanticMode) {
-            outputDirectory = outputDirectory.resolve("seg");
+            outputDirectory = outputDirectory.resolve(ownerAware ? "seg-v2" : "seg");
         }
         System.out.println("Output directory: " + outputDirectory);
 
@@ -106,7 +107,7 @@ public final class SPLAnalyzerMain {
                     Double.parseDouble(System.getProperty("spl.seg.lexical", Double.toString(defaults.lexical()))),
                     Double.parseDouble(System.getProperty("spl.seg.structural", Double.toString(defaults.structural()))),
                     Double.parseDouble(System.getProperty("spl.seg.combined", Double.toString(defaults.combined()))));
-            new SemanticRequiresAnalysis().export(entityResult, graph, blocks, outputDirectory, thresholds);
+            new SemanticRequiresAnalysis().export(entityResult, graph, blocks, outputDirectory, thresholds, ownerAware);
             return;
         }
 

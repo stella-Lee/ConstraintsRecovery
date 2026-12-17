@@ -1,0 +1,13 @@
+mode,setting,review_pairs,reduction_pct,reviewed_pairs,pending_pairs,matched_pairs,matched_reference_constraints,reference_constraints,match_rate_pct,evaluation_status
+BLOCK_BASED,B0,600,0.00,0,600,0,0,31,,pending
+BLOCK_BASED,B1,351,41.50,0,351,0,0,31,,pending
+BLOCK_BASED,R,50,91.67,0,50,0,0,31,,pending
+BLOCK_BASED,R_union_X,175,70.83,0,175,0,0,31,,pending
+SEG_V1,B0,345,0.00,0,345,0,0,31,,pending
+SEG_V1,B1,121,64.93,0,121,0,0,31,,pending
+SEG_V1,R,26,92.46,0,26,0,0,31,,pending
+SEG_V1,R_union_X,61,82.32,0,61,0,0,31,,pending
+SEG_V2,B0,308,0.00,0,308,0,0,31,,pending
+SEG_V2,B1,98,68.18,0,98,0,0,31,,pending
+SEG_V2,R,23,92.53,0,23,0,0,31,,pending
+SEG_V2,R_union_X,55,82.14,0,55,0,0,31,,pending

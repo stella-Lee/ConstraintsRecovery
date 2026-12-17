@@ -1,0 +1,4 @@
+mode,implementation_units,multi_member_units,grouped_anonymous_entities,single_product_units,single_product_source_exclusion_records,same_signature_dependency_records,same_signature_exclusion_records,common_target_dependency_records,common_target_exclusion_records,strict_pairs,strict_supporting_records,strict_pairs_with_at_least_two_observed_products,provider_pairs,r_union_x_pairs,execution_seconds
+BLOCK_BASED,259,82,0,92,769,397,73,355,116,50,68,50,140,175,2.862
+SEG_V1,224,76,9,16,46,674,461,538,535,26,142,26,35,61,2.567
+SEG_V2,186,83,54,0,0,731,501,552,550,23,124,23,32,55,2.418

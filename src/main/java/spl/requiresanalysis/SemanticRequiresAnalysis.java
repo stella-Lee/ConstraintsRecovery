@@ -24,10 +24,10 @@ public final class SemanticRequiresAnalysis {
     private record UnitPair(String source, String target) {}
 
     public void export(EntityExtractionResult extraction, DependencyGraph graph, List<ConditionalBlock> blocks,
-                       Path directory, SemanticEntityGrouper.Thresholds thresholds) throws IOException {
+                       Path directory, SemanticEntityGrouper.Thresholds thresholds, boolean ownerAware) throws IOException {
         Files.createDirectories(directory);
-        var grouping = new SemanticEntityGrouper(thresholds).group(extraction);
-        writeGroups(directory, grouping, extraction);
+        var grouping = new SemanticEntityGrouper(thresholds).group(extraction, ownerAware);
+        writeGroups(directory, grouping, extraction, ownerAware);
         Map<String, ConditionalBlock> byBlock = blocks.stream().collect(Collectors.toMap(
                 RequiresEvidenceBuilder::blockId, block -> block));
         Set<String> universe = blocks.stream().flatMap(block -> block.signature().productIds().stream())
@@ -39,8 +39,10 @@ public final class SemanticRequiresAnalysis {
         evidence.add("edge_id,source_group,target_group,status,kind,source_entity,target_entity,"
                 + "source_file,source_line,source_column,target_file,target_line,source_block,target_block,"
                 + "original_source_signature,original_target_signature,observed_products,"
-                + "source_group_signature,target_group_signature");
+                + "source_group_signature,target_group_signature"
+                + (ownerAware ? ",source_enclosing_group_id,target_enclosing_group_id" : ""));
         Map<UnitPair, Integer> strictPairs = new LinkedHashMap<>();
+        Map<UnitPair, SemanticPairObservations> observations = new LinkedHashMap<>();
         for (var edge : graph.edges()) {
             if (!DependencyKindClassifier.isImplementationDependency(edge.relationType())
                     || edge.resolutionStatus() != ResolutionStatus.RESOLVED_INTERNAL) {
@@ -56,17 +58,27 @@ public final class SemanticRequiresAnalysis {
             RequiresCandidateStatus status = RequiresSelectionPolicy.classify(source.id().equals(target.id()),
                     sourceProducts, targetProducts, RequiresSelectionPolicy.compare(sourceProducts, targetProducts),
                     universe, sameAssetOutermost);
-            if (status == RequiresCandidateStatus.ELIGIBLE_REQUIRES_EVIDENCE) {
-                strictPairs.merge(new UnitPair(source.id(), target.id()), 1, Integer::sum);
+            UnitPair pair = new UnitPair(source.id(), target.id());
+            if (ownerAware) {
+                observations.computeIfAbsent(pair, ignored -> new SemanticPairObservations()).add(edge, status);
             }
-            evidence.add(csv(edge.edgeId(), source.id(), target.id(), status, edge.relationType(),
+            if (status == RequiresCandidateStatus.ELIGIBLE_REQUIRES_EVIDENCE) {
+                strictPairs.merge(pair, 1, Integer::sum);
+            }
+            String row = csv(edge.edgeId(), source.id(), target.id(), status, edge.relationType(),
                     edge.sourceEntityId(), edge.targetEntityId(), edge.sourceFile(), edge.sourceLine(),
                     edge.sourceColumn(), edge.targetFile(), declaration.startLine(), edge.sourceBlockId(),
                     declaration.containingBlockId(), edge.sourceSignature(), edge.targetSignature(),
-                    String.join("|", edge.observedProducts()), source.signature(), target.signature()));
+                    String.join("|", edge.observedProducts()), source.signature(), target.signature());
+            evidence.add(ownerAware ? row + "," + csv(
+                    enclosingGroup(extraction, grouping, edge.sourceEntityId()),
+                    enclosingGroup(extraction, grouping, edge.targetEntityId())) : row);
         }
         Files.write(directory.resolve("seg_direct_evidence.csv"), evidence);
         writePairs(directory.resolve("seg_requires_pairs.csv"), strictPairs);
+        if (ownerAware) {
+            writeObservations(directory.resolve("seg_pair_dependencies.csv"), grouping, observations);
+        }
 
         var expansion = new ProviderDataFlowEvidenceDetector().detect(extraction,
                 new ProductSignature(String.join("|", universe)), grouping.unitByEntity());
@@ -86,37 +98,114 @@ public final class SemanticRequiresAnalysis {
     }
 
     private void writeGroups(Path directory, SemanticEntityGrouper.Result grouping,
-                             EntityExtractionResult extraction) throws IOException {
+                             EntityExtractionResult extraction, boolean ownerAware) throws IOException {
         List<String> units = new ArrayList<>();
-        units.add("group_id,kind,representative_id,representative_name,member_count,signature,grouping_confidence");
+        units.add(ownerAware
+                ? "group_id,entity_kind,representative_id,representative_entity,member_count,product_signature,"
+                    + "grouping_confidence,normalized_semantic_identity,enclosing_group_id"
+                : "group_id,kind,representative_id,representative_name,member_count,signature,grouping_confidence");
         List<String> members = new ArrayList<>();
-        members.add("group_id,entity_id,qualified_name,file,start_line,end_line,block_id,signature,"
-                + "observed_products,declaration_signature");
+        members.add(ownerAware
+                ? "group_id,entity_id,original_qualified_name,file,start_line,end_line,original_block_id,"
+                    + "original_product_signature,observed_products,declaration_signature,normalized_semantic_identity,"
+                    + "enclosing_entity_id,enclosing_group_id,original_asset_id,nested_role,construction_context"
+                : "group_id,entity_id,qualified_name,file,start_line,end_line,block_id,signature,"
+                    + "observed_products,declaration_signature");
         for (var unit : grouping.units()) {
             JavaEntity representative = unit.representative();
-            units.add(csv(unit.id(), representative.entityType(), representative.entityId(),
-                    representative.qualifiedName(), unit.members().size(), unit.signature(), unit.confidence()));
+            String unitRow = csv(unit.id(), representative.entityType(), representative.entityId(),
+                    representative.qualifiedName(), unit.members().size(), unit.signature(), unit.confidence());
+            units.add(ownerAware ? unitRow + "," + csv(identity(extraction, grouping, representative),
+                    unit.members().stream().map(member -> enclosingGroup(extraction, grouping, member.entityId()))
+                            .filter(id -> !id.isEmpty()).distinct().sorted().collect(Collectors.joining("|"))) : unitRow);
             for (JavaEntity member : unit.members()) {
                 var profile = extraction.semanticProfiles().get(member.entityId());
-                members.add(csv(unit.id(), member.entityId(), member.qualifiedName(), member.sourceFile(),
+                String memberRow = csv(unit.id(), member.entityId(), member.qualifiedName(), member.sourceFile(),
                         member.startLine(), member.endLine(), member.containingBlockId(),
                         member.effectiveProductSignature(), String.join("|", member.observedProducts()),
-                        profile == null ? "" : profile.declarationSignature()));
+                        profile == null ? "" : profile.declarationSignature());
+                var owner = extraction.ownership().get(member.entityId());
+                members.add(ownerAware ? memberRow + "," + csv(identity(extraction, grouping, member),
+                        owner == null ? "" : owner.enclosingEntityId(),
+                        enclosingGroup(extraction, grouping, member.entityId()), member.sourceFile().getFileName(),
+                        owner == null ? "" : owner.nestedRole(), owner == null ? "" : owner.constructionContext())
+                        : memberRow);
             }
         }
         List<String> candidates = new ArrayList<>();
-        candidates.add("left_entity,right_entity,identity,lexical,structural,dependency,product_correspondence,"
-                + "combined,decision,merged");
+        candidates.add(ownerAware
+                ? "left_entity,right_entity,declaration_compatibility,lexical_similarity,structural_similarity,"
+                    + "dependency_similarity,product_correspondence,combined,decision,merged,"
+                    + "enclosing_correspondence,anonymous_type_compatible,reason"
+                : "left_entity,right_entity,identity,lexical,structural,dependency,product_correspondence,"
+                    + "combined,decision,merged");
         for (var assessment : grouping.assessments()) {
             boolean merged = grouping.unitByEntity().get(assessment.leftId()).id()
                     .equals(grouping.unitByEntity().get(assessment.rightId()).id());
-            candidates.add(csv(assessment.leftId(), assessment.rightId(), assessment.identity(),
+            String row = csv(assessment.leftId(), assessment.rightId(), assessment.identity(),
                     assessment.lexical(), assessment.structural(), assessment.dependency(),
-                    assessment.productCorrespondence(), assessment.combined(), assessment.decision(), merged));
+                    assessment.productCorrespondence(), assessment.combined(), assessment.decision(), merged);
+            if (ownerAware) {
+                String left = enclosingGroup(extraction, grouping, assessment.leftId());
+                String right = enclosingGroup(extraction, grouping, assessment.rightId());
+                var leftOwner = extraction.ownership().get(assessment.leftId());
+                var rightOwner = extraction.ownership().get(assessment.rightId());
+                Boolean role = leftOwner == null || rightOwner == null ? null
+                        : leftOwner.nestedRole().equals(rightOwner.nestedRole())
+                        && leftOwner.constructionContext().equals(rightOwner.constructionContext());
+                String reason = merged ? "" : assessment.decision() == SemanticEntityGrouper.Decision.COMPATIBLE
+                        ? "COMPLETE_LINK_NOT_SELECTED" : assessment.decision().name();
+                row += "," + csv(!left.isEmpty() && left.equals(right), role, reason);
+            }
+            candidates.add(row);
         }
         Files.write(directory.resolve("seg_units.csv"), units);
         Files.write(directory.resolve("seg_members.csv"), members);
         Files.write(directory.resolve("seg_grouping_assessments.csv"), candidates);
+    }
+
+    private String enclosingGroup(EntityExtractionResult extraction, SemanticEntityGrouper.Result grouping,
+                                  String entityId) {
+        var unit = SemanticEntityGrouper.enclosingUnit(extraction, grouping.unitByEntity(), entityId);
+        return unit == null ? "" : unit.id();
+    }
+
+    private String identity(EntityExtractionResult extraction, SemanticEntityGrouper.Result grouping,
+                            JavaEntity member) {
+        var owner = extraction.ownership().get(member.entityId());
+        var profile = extraction.semanticProfiles().get(member.entityId());
+        String enclosing = enclosingGroup(extraction, grouping, member.entityId());
+        String role = owner == null ? "" : owner.nestedRole() + ":" + owner.constructionContext();
+        String name = enclosing.isEmpty() ? member.qualifiedName() : member.simpleName();
+        return enclosing + "/" + member.entityType() + "/" + role + "/" + name + "/"
+                + (profile == null ? "" : profile.declarationSignature());
+    }
+
+    private void writeObservations(Path file, SemanticEntityGrouper.Result grouping,
+                                   Map<UnitPair, SemanticPairObservations> observations) throws IOException {
+        Map<String, SemanticEntityGrouper.Unit> units = grouping.units().stream()
+                .collect(Collectors.toMap(SemanticEntityGrouper.Unit::id, unit -> unit));
+        List<String> rows = new ArrayList<>();
+        rows.add("source_group_id,target_group_id,dependency_kinds,supporting_record_ids,"
+                + "source_product_signature,target_product_signature,observed_dependency_products,"
+                + "observed_dependency_product_count,signature_relation,dependency_level_repeated_observation,"
+                + "selection_status,observations_within_endpoint_signatures,edge_selection_statuses,"
+                + "strict_supporting_record_ids,strict_observed_dependency_products,"
+                + "strict_observed_dependency_product_count,strict_dependency_level_repeated_observation");
+        observations.forEach((pair, data) -> {
+            var source = units.get(pair.source()).signature();
+            var target = units.get(pair.target()).signature();
+            Set<String> a = Set.copyOf(source.productIds());
+            Set<String> b = Set.copyOf(target.productIds());
+            rows.add(csv(pair.source(), pair.target(), String.join("|", data.kinds),
+                    String.join("|", data.edgeIds), source, target, String.join("|", data.products),
+                    data.products.size(), RequiresSelectionPolicy.compare(a, b), data.products.size() >= 2,
+                    data.strictEdgeIds.isEmpty() ? "EXCLUDED" : "ELIGIBLE_REQUIRES_EVIDENCE",
+                    data.observationsWithin(a, b), String.join("|", data.statuses),
+                    String.join("|", data.strictEdgeIds), String.join("|", data.strictProducts),
+                    data.strictProducts.size(), data.strictProducts.size() >= 2));
+        });
+        Files.write(file, rows);
     }
 
     private void writePairs(Path path, Map<UnitPair, Integer> pairs) throws IOException {

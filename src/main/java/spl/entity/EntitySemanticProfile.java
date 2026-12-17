@@ -38,7 +38,7 @@ public record EntitySemanticProfile(String declarationSignature, Set<String> tok
         return new EntitySemanticProfile(declaredType + parameters + "|" + modifiers, tokens, shapes);
     }
 
-    private static String typeName(Type type) {
+    static String typeName(Type type) {
         try {
             return type.resolve().describe().replaceAll("\\s+", "");
         } catch (RuntimeException unresolved) {

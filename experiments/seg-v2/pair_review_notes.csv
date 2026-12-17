@@ -1,0 +1,2 @@
+mode,source_unit,target_unit,judgment_basis
+SEG_V2,SEG-0179,SEG-0083,"Code witness inspected: D502-D505 and D671-D674 call Edge.getWeight from Kruskal comparators in products 00011 and 00015. The selected calls reach the weight-returning body, but its declaration also covers products returning zero. Numbered feature selections are unavailable, so MSTKruskal -> Weighted matching remains pending."

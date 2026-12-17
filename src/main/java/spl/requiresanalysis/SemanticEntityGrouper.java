@@ -3,6 +3,7 @@ package spl.requiresanalysis;
 import spl.ProductSignature;
 import spl.entity.EntityExtractionResult;
 import spl.entity.EntitySemanticProfile;
+import spl.entity.EntityOwnership;
 import spl.entity.JavaEntity;
 import spl.entity.JavaRelation;
 import spl.entity.ResolutionStatus;
@@ -34,7 +35,7 @@ public final class SemanticEntityGrouper {
         }
     }
 
-    public enum Decision { COMPATIBLE, INCOMPATIBLE_SIGNATURE, MISSING_PROFILE, COEXISTING, BELOW_THRESHOLD }
+    public enum Decision { COMPATIBLE, INCOMPATIBLE_SIGNATURE, MISSING_PROFILE, COEXISTING, BELOW_THRESHOLD, INCOMPATIBLE_ROLE, AMBIGUOUS_ALTERNATIVES }
 
     public record Assessment(String leftId, String rightId, double identity, double lexical, double structural,
                              Double dependency, double productCorrespondence, double combined, Decision decision) {}
@@ -71,6 +72,10 @@ public final class SemanticEntityGrouper {
     }
 
     public Result group(EntityExtractionResult extraction) {
+        return group(extraction, false);
+    }
+
+    public Result group(EntityExtractionResult extraction, boolean ownerAware) {
         List<JavaEntity> ordered = extraction.entities().stream()
                 .sorted(Comparator.comparing((JavaEntity entity) -> entity.sourceFile().toString())
                         .thenComparingInt(JavaEntity::startLine).thenComparing(JavaEntity::entityId))
@@ -79,7 +84,12 @@ public final class SemanticEntityGrouper {
                 .collect(Collectors.toMap(JavaEntity::entityId, entity -> entity));
         Map<String, Set<String>> dependencies = dependencies(extraction, byId);
         Map<BucketKey, List<JavaEntity>> candidates = new LinkedHashMap<>();
+        List<JavaEntity> nested = new ArrayList<>();
         for (JavaEntity entity : ordered) {
+            if (ownerAware && inNestedScope(entity.entityId(), extraction.ownership())) {
+                nested.add(entity);
+                continue;
+            }
             String name = entity.qualifiedName();
             // Entities without a qualified identity have no grouping candidates.
             BucketKey key = new BucketKey(entity.entityType().name(),
@@ -90,13 +100,60 @@ public final class SemanticEntityGrouper {
         Map<Pair, Assessment> assessments = new LinkedHashMap<>();
         List<Unit> units = new ArrayList<>();
         Map<String, Unit> unitByEntity = new HashMap<>();
+        addBuckets(extraction, dependencies, candidates, assessments, units, unitByEntity, false);
+        while (!nested.isEmpty()) {
+            List<JavaEntity> ready = nested.stream().filter(entity -> {
+                String owner = extraction.ownership().get(entity.entityId()).enclosingEntityId();
+                return owner.isEmpty() || unitByEntity.containsKey(owner);
+            }).toList();
+            if (ready.isEmpty()) {
+                throw new IllegalStateException("Unresolved semantic ownership hierarchy");
+            }
+            Map<BucketKey, List<JavaEntity>> nestedCandidates = new LinkedHashMap<>();
+            for (JavaEntity entity : ready) {
+                Unit owner = enclosingUnit(extraction, unitByEntity, entity.entityId());
+                BucketKey key = new BucketKey(entity.entityType().name(), entity.simpleName(),
+                        owner == null ? "#" + entity.entityId() : owner.id());
+                nestedCandidates.computeIfAbsent(key, ignored -> new ArrayList<>()).add(entity);
+            }
+            addBuckets(extraction, dependencies, nestedCandidates, assessments, units, unitByEntity, true);
+            nested.removeAll(ready);
+        }
+        return new Result(units, unitByEntity, List.copyOf(assessments.values()));
+    }
+
+    private boolean inNestedScope(String entityId, Map<String, EntityOwnership> ownership) {
+        for (EntityOwnership owner = ownership.get(entityId); owner != null;
+             owner = ownership.get(owner.enclosingEntityId())) {
+            if (owner.isNested()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static Unit enclosingUnit(EntityExtractionResult extraction, Map<String, Unit> units, String entityId) {
+        EntityOwnership owner = extraction.ownership().get(entityId);
+        return owner == null ? null : units.get(owner.enclosingEntityId());
+    }
+
+    private void addBuckets(EntityExtractionResult extraction, Map<String, Set<String>> dependencies,
+                            Map<BucketKey, List<JavaEntity>> candidates, Map<Pair, Assessment> assessments,
+                            List<Unit> units, Map<String, Unit> unitByEntity, boolean nested) {
         for (List<JavaEntity> bucket : candidates.values()) {
             for (int i = 0; i < bucket.size(); i++) {
                 for (int j = i + 1; j < bucket.size(); j++) {
                     JavaEntity a = bucket.get(i);
                     JavaEntity b = bucket.get(j);
-                    assessments.put(Pair.of(a, b), assess(a, b, extraction.semanticProfiles(), dependencies));
+                    Assessment assessment = assess(a, b, extraction.semanticProfiles(), dependencies);
+                    if (nested && !compatibleRole(extraction, a, b)) {
+                        assessment = withDecision(assessment, Decision.INCOMPATIBLE_ROLE);
+                    }
+                    assessments.put(Pair.of(a, b), assessment);
                 }
+            }
+            if (nested) {
+                markAmbiguousAlternatives(bucket, assessments);
             }
             List<List<JavaEntity>> groups = new ArrayList<>();
             for (JavaEntity entity : bucket) {
@@ -127,7 +184,35 @@ public final class SemanticEntityGrouper {
                 group.forEach(entity -> unitByEntity.put(entity.entityId(), unit));
             }
         }
-        return new Result(units, unitByEntity, List.copyOf(assessments.values()));
+    }
+
+    private boolean compatibleRole(EntityExtractionResult extraction, JavaEntity a, JavaEntity b) {
+        var left = extraction.ownership().get(a.entityId());
+        var right = extraction.ownership().get(b.entityId());
+        return left.nestedRole().equals(right.nestedRole())
+                && left.constructionContext().equals(right.constructionContext());
+    }
+
+    private void markAmbiguousAlternatives(List<JavaEntity> bucket, Map<Pair, Assessment> assessments) {
+        Set<Pair> ambiguous = new HashSet<>();
+        for (JavaEntity entity : bucket) {
+            List<JavaEntity> peers = bucket.stream().filter(peer -> peer != entity)
+                    .filter(peer -> assessments.get(Pair.of(entity, peer)).decision() == Decision.COMPATIBLE)
+                    .toList();
+            for (JavaEntity peer : peers) {
+                if (peers.stream().anyMatch(other -> other != peer
+                        && !Collections.disjoint(peer.observedProducts(), other.observedProducts()))) {
+                    ambiguous.add(Pair.of(entity, peer));
+                }
+            }
+        }
+        ambiguous.forEach(pair -> assessments.computeIfPresent(pair,
+                (key, value) -> withDecision(value, Decision.AMBIGUOUS_ALTERNATIVES)));
+    }
+
+    private Assessment withDecision(Assessment row, Decision decision) {
+        return new Assessment(row.leftId(), row.rightId(), row.identity(), row.lexical(), row.structural(),
+                row.dependency(), row.productCorrespondence(), row.combined(), decision);
     }
 
     private Assessment assess(JavaEntity a, JavaEntity b, Map<String, EntitySemanticProfile> profiles,

@@ -375,6 +375,12 @@ public final class JavaEntityExtractor {
             }
         }
         EntityIndex entityIndex = EntityIndex.from(orderedEntityDrafts, entityIdsByKey);
+        Map<String, EntityOwnership> ownership = new HashMap<>();
+        for (EntityDraft draft : orderedEntityDrafts) {
+            if (draft.ownership() != null) {
+                ownership.put(entityIdsByKey.get(draft.key()), draft.ownership().resolve(entityIdsByKey));
+            }
+        }
 
         List<RelationDraft> orderedRelationDrafts = mergeRelationDrafts(relationDrafts).stream()
                 .sorted(RELATION_ORDER)
@@ -389,7 +395,7 @@ public final class JavaEntityExtractor {
         }
 
         return new EntityExtractionResult(entities, relations, parseFailures, parsedFiles,
-                projectionAttempts, successfulProjections, profiles);
+                projectionAttempts, successfulProjections, profiles, ownership);
     }
 
     private static List<EntityDraft> mergeEntityDrafts(List<EntityDraft> drafts) {
@@ -628,11 +634,14 @@ public final class JavaEntityExtractor {
             EntityKey key,
             Map<String, String> declaredFieldTypes,
             String declaringTypeName,
-            EntitySemanticProfile semanticProfile
+            EntitySemanticProfile semanticProfile,
+            OwnershipDraft ownership
     ) {
         private static EntityDraft from(Node node, JavaEntityType entityType, String simpleName, String qualifiedName,
                                         Path sourceFile, String product, BlockContext context) {
             EntityKey key = EntityKey.from(sourceFile, entityType, simpleName, node);
+            boolean capture = node.findCompilationUnit().flatMap(unit -> unit.findData(CAPTURE_SEMANTICS))
+                    .orElse(false);
             return new EntityDraft(
                     entityType,
                     simpleName,
@@ -645,8 +654,8 @@ public final class JavaEntityExtractor {
                     key,
                     declaredFieldType(node, entityType, product),
                     node instanceof TypeDeclaration<?> ? "" : JavaEntityExtractor.declaringTypeName(node),
-                    node.findCompilationUnit().flatMap(unit -> unit.findData(CAPTURE_SEMANTICS)).orElse(false)
-                            ? EntitySemanticProfile.from(node) : null
+                    capture ? EntitySemanticProfile.from(node) : null,
+                    capture ? OwnershipDraft.from(node, sourceFile) : null
             );
         }
 
@@ -699,7 +708,55 @@ public final class JavaEntityExtractor {
             fieldTypes.putAll(other.declaredFieldTypes);
             return new EntityDraft(entityType, simpleName, qualifiedName, sourceFile,
                     new ArrayList<>(products), startLine, mergedEndLine, context, key, fieldTypes, declaringTypeName,
-                    semanticProfile == null ? null : EntitySemanticProfile.merge(semanticProfile, other.semanticProfile));
+                    semanticProfile == null ? null : EntitySemanticProfile.merge(semanticProfile, other.semanticProfile),
+                    ownership);
+        }
+    }
+
+    private record OwnershipDraft(List<EntityKey> owners, String role, String context) {
+        static OwnershipDraft from(Node declaration, Path file) {
+            List<EntityKey> owners = new ArrayList<>();
+            String role = "";
+            String context = "";
+            for (Node owner : enclosingDeclarations(declaration).stream().skip(1).toList()) {
+                if (owners.isEmpty() && role.isEmpty()) {
+                    if (owner instanceof ObjectCreationExpr creation) {
+                        role = "anonymous:" + EntitySemanticProfile.typeName(creation.getType());
+                        context = constructionContext(creation);
+                    } else if (owner instanceof EnumConstantDeclaration constant) {
+                        role = "enum-constant:" + constant.getNameAsString();
+                    } else if (owner instanceof ClassOrInterfaceDeclaration local
+                            && local.findAncestor(LocalClassDeclarationStmt.class).isPresent()) {
+                        role = "local:" + local.getNameAsString();
+                        continue;
+                    }
+                }
+                if (owner instanceof MethodDeclaration || owner instanceof ConstructorDeclaration
+                        || owner instanceof ClassOrInterfaceDeclaration || owner instanceof VariableDeclarator) {
+                    owners.add(sourceEntityKeyFor(file, owner));
+                }
+            }
+            return new OwnershipDraft(owners, role, context);
+        }
+
+        private static String constructionContext(ObjectCreationExpr creation) {
+            Node parent = creation.getParentNode().orElse(null);
+            if (parent instanceof MethodCallExpr call) {
+                for (int i = 0; i < call.getArguments().size(); i++) {
+                    if (call.getArgument(i) == creation) {
+                        return "argument:" + call.getNameAsString() + ":" + i;
+                    }
+                }
+            }
+            if (parent instanceof VariableDeclarator variable) {
+                return "initializer:" + variable.getNameAsString();
+            }
+            return parent == null ? "" : parent.getClass().getSimpleName();
+        }
+
+        EntityOwnership resolve(Map<EntityKey, String> ids) {
+            String id = owners.stream().map(ids::get).filter(Objects::nonNull).findFirst().orElse("");
+            return new EntityOwnership(id, role, context);
         }
     }
 
