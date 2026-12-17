@@ -24,7 +24,8 @@ public final class SemanticRequiresAnalysis {
     private record UnitPair(String source, String target) {}
 
     public void export(EntityExtractionResult extraction, DependencyGraph graph, List<ConditionalBlock> blocks,
-                       Path directory, SemanticEntityGrouper.Thresholds thresholds, boolean ownerAware, boolean bodyAware) throws IOException {
+                       Path directory, SemanticEntityGrouper.Thresholds thresholds, boolean ownerAware,
+                       boolean bodyAware, int maxPathLength) throws IOException {
         Files.createDirectories(directory);
         var grouping = new SemanticEntityGrouper(thresholds).group(extraction, ownerAware);
         writeGroups(directory, grouping, extraction, ownerAware);
@@ -114,6 +115,13 @@ public final class SemanticRequiresAnalysis {
             expansionPairs.merge(new UnitPair(row.sourceGroupId(), row.providerGroupId()), 1, Integer::sum);
         }
         writePairs(directory.resolve("seg_provider_pairs.csv"), expansionPairs);
+        if (maxPathLength != 0) {
+            var search = new BoundedTransitiveDependencyAnalyzer(maxPathLength, grouping, mapper, universe, byBlock);
+            var result = search.analyze(graph, entities);
+            new BoundedTransitiveEvidenceExporter().export(result, directory,
+                    (source, target) -> strictPairs.containsKey(new UnitPair(source, target)),
+                    (source, target) -> expansionPairs.containsKey(new UnitPair(source, target)));
+        }
         Files.write(directory.resolve("seg_summary.csv"), List.of(
                 "units,multi_member_units,strict_pairs,strict_support,provider_records,provider_pairs,"
                         + "lexical_threshold,structural_threshold,combined_threshold",
@@ -258,7 +266,7 @@ public final class SemanticRequiresAnalysis {
         Files.write(path, lines);
     }
 
-    private String csv(Object... columns) {
+    static String csv(Object... columns) {
         return Arrays.stream(columns).map(value -> value == null ? "" : value.toString())
                 .map(value -> "\"" + value.replace("\"", "\"\"") + "\"")
                 .collect(Collectors.joining(","));

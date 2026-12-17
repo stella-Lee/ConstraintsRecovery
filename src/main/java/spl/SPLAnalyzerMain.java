@@ -63,12 +63,18 @@ public final class SPLAnalyzerMain {
             .toAbsolutePath().normalize();
 
     public static void main(String[] args) throws Exception {
-        boolean bodyAware = args.length == 2 && "--seg-v2-cbam".equals(args[1]);
+        boolean transitiveMode = args.length == 2 && "--seg-v2-cbam-btda".equals(args[1]);
+        boolean bodyAware = transitiveMode || args.length == 2 && "--seg-v2-cbam".equals(args[1]);
         boolean ownerAware = bodyAware || args.length == 2 && "--seg-v2".equals(args[1]);
         boolean semanticMode = ownerAware || args.length == 2 && "--seg".equals(args[1]);
         if ((args.length > 1 && !semanticMode) || (args.length > 0 && args[0].startsWith("--"))) {
-            System.err.println("Usage: java spl.SPLAnalyzerMain [asset-subdirectory] [--seg|--seg-v2|--seg-v2-cbam]");
+            System.err.println("Usage: java spl.SPLAnalyzerMain [asset-subdirectory] "
+                    + "[--seg|--seg-v2|--seg-v2-cbam|--seg-v2-cbam-btda]");
             return;
+        }
+        int maxPathLength = transitiveMode ? Integer.parseInt(System.getProperty("spl.btda.maxHops", "2")) : 0;
+        if (transitiveMode && (maxPathLength < 2 || maxPathLength > 4)) {
+            throw new IllegalArgumentException("BTDA maxHops must be between 2 and 4");
         }
 
         AssetProjectPathResolver pathResolver = new AssetProjectPathResolver();
@@ -85,7 +91,8 @@ public final class SPLAnalyzerMain {
         Path assetRelativePath = AssetProjectPathResolver.BASE_DIRECTORY.relativize(Path.of(assetProject.displayPath()));
         Path outputDirectory = OUTPUT_BASE_DIRECTORY.resolve(assetRelativePath);
         if (semanticMode) {
-            outputDirectory = outputDirectory.resolve(bodyAware ? "seg-v2-cbam" : ownerAware ? "seg-v2" : "seg");
+            outputDirectory = outputDirectory.resolve(transitiveMode ? "seg-v2-cbam-btda"
+                    : bodyAware ? "seg-v2-cbam" : ownerAware ? "seg-v2" : "seg");
         }
         System.out.println("Output directory: " + outputDirectory);
 
@@ -111,7 +118,7 @@ public final class SPLAnalyzerMain {
                     Double.parseDouble(System.getProperty("spl.seg.structural", Double.toString(defaults.structural()))),
                     Double.parseDouble(System.getProperty("spl.seg.combined", Double.toString(defaults.combined()))));
             new SemanticRequiresAnalysis().export(entityResult, graph, blocks, outputDirectory, thresholds,
-                    ownerAware, bodyAware);
+                    ownerAware, bodyAware, maxPathLength);
             return;
         }
 
