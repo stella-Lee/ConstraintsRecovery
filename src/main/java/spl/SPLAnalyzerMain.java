@@ -59,13 +59,15 @@ import java.util.Scanner;
 import java.util.stream.Collectors;
 
 public final class SPLAnalyzerMain {
-    private static final Path OUTPUT_BASE_DIRECTORY = Path.of("output").toAbsolutePath().normalize();
+    private static final Path OUTPUT_BASE_DIRECTORY = Path.of(System.getProperty("spl.output.directory", "output"))
+            .toAbsolutePath().normalize();
 
     public static void main(String[] args) throws Exception {
-        boolean ownerAware = args.length == 2 && "--seg-v2".equals(args[1]);
+        boolean bodyAware = args.length == 2 && "--seg-v2-cbam".equals(args[1]);
+        boolean ownerAware = bodyAware || args.length == 2 && "--seg-v2".equals(args[1]);
         boolean semanticMode = ownerAware || args.length == 2 && "--seg".equals(args[1]);
         if ((args.length > 1 && !semanticMode) || (args.length > 0 && args[0].startsWith("--"))) {
-            System.err.println("Usage: java spl.SPLAnalyzerMain [asset-subdirectory] [--seg|--seg-v2]");
+            System.err.println("Usage: java spl.SPLAnalyzerMain [asset-subdirectory] [--seg|--seg-v2|--seg-v2-cbam]");
             return;
         }
 
@@ -83,7 +85,7 @@ public final class SPLAnalyzerMain {
         Path assetRelativePath = AssetProjectPathResolver.BASE_DIRECTORY.relativize(Path.of(assetProject.displayPath()));
         Path outputDirectory = OUTPUT_BASE_DIRECTORY.resolve(assetRelativePath);
         if (semanticMode) {
-            outputDirectory = outputDirectory.resolve(ownerAware ? "seg-v2" : "seg");
+            outputDirectory = outputDirectory.resolve(bodyAware ? "seg-v2-cbam" : ownerAware ? "seg-v2" : "seg");
         }
         System.out.println("Output directory: " + outputDirectory);
 
@@ -93,7 +95,8 @@ public final class SPLAnalyzerMain {
         printGroups(groups);
 
         List<Path> assetFiles = new AssetFileScanner().scan(assetProject.normalizedPath());
-        EntityExtractionResult entityResult = new JavaEntityExtractor(semanticMode).extract(groups, assetFiles);
+        EntityExtractionResult entityResult = new JavaEntityExtractor(semanticMode, bodyAware)
+                .extract(groups, assetFiles);
         new EntityResultExporter().export(entityResult, outputDirectory);
         printEntitySummary(groups, entityResult);
 
@@ -107,7 +110,8 @@ public final class SPLAnalyzerMain {
                     Double.parseDouble(System.getProperty("spl.seg.lexical", Double.toString(defaults.lexical()))),
                     Double.parseDouble(System.getProperty("spl.seg.structural", Double.toString(defaults.structural()))),
                     Double.parseDouble(System.getProperty("spl.seg.combined", Double.toString(defaults.combined()))));
-            new SemanticRequiresAnalysis().export(entityResult, graph, blocks, outputDirectory, thresholds, ownerAware);
+            new SemanticRequiresAnalysis().export(entityResult, graph, blocks, outputDirectory, thresholds,
+                    ownerAware, bodyAware);
             return;
         }
 

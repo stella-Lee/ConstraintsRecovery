@@ -61,6 +61,7 @@ import java.util.function.Supplier;
 public final class JavaEntityExtractor {
     private static final DataKey<ProductProjection> PROJECTION = new DataKey<>() {};
     private static final DataKey<Boolean> CAPTURE_SEMANTICS = new DataKey<>() {};
+    private static final DataKey<Boolean> CAPTURE_BODIES = new DataKey<>() {};
     private static final Comparator<EntityDraft> ENTITY_ORDER =
             Comparator.comparing((EntityDraft draft) -> draft.sourceFile().toString())
                     .thenComparingInt(EntityDraft::startLine)
@@ -87,13 +88,19 @@ public final class JavaEntityExtractor {
 
     private final ProductProjectionGenerator projectionGenerator = new ProductProjectionGenerator();
     private final boolean captureSemantics;
+    private final boolean captureBodies;
 
     public JavaEntityExtractor() {
         this(false);
     }
 
     public JavaEntityExtractor(boolean captureSemantics) {
+        this(captureSemantics, false);
+    }
+
+    public JavaEntityExtractor(boolean captureSemantics, boolean captureBodies) {
         this.captureSemantics = captureSemantics;
+        this.captureBodies = captureBodies;
     }
 
     public EntityExtractionResult extract(Collection<SignatureGroup> groups, Collection<Path> assetFiles) {
@@ -145,6 +152,7 @@ public final class JavaEntityExtractor {
                 CompilationUnit unit = parsed.getResult().orElseThrow().setStorage(sourceFile);
                 unit.setData(PROJECTION, projection);
                 unit.setData(CAPTURE_SEMANTICS, captureSemantics);
+                unit.setData(CAPTURE_BODIES, captureBodies);
                 units.put(sourceFile, unit);
                 successfulProjections++;
                 parsedFiles.add(sourceFile);
@@ -642,6 +650,11 @@ public final class JavaEntityExtractor {
             EntityKey key = EntityKey.from(sourceFile, entityType, simpleName, node);
             boolean capture = node.findCompilationUnit().flatMap(unit -> unit.findData(CAPTURE_SEMANTICS))
                     .orElse(false);
+            EntitySemanticProfile profile = capture ? EntitySemanticProfile.from(node) : null;
+            if (profile != null && node instanceof MethodDeclaration method
+                    && node.findCompilationUnit().flatMap(unit -> unit.findData(CAPTURE_BODIES)).orElse(false)) {
+                profile = profile.withBody(product, ConditionalMethodBody.from(method));
+            }
             return new EntityDraft(
                     entityType,
                     simpleName,
@@ -654,7 +667,7 @@ public final class JavaEntityExtractor {
                     key,
                     declaredFieldType(node, entityType, product),
                     node instanceof TypeDeclaration<?> ? "" : JavaEntityExtractor.declaringTypeName(node),
-                    capture ? EntitySemanticProfile.from(node) : null,
+                    profile,
                     capture ? OwnershipDraft.from(node, sourceFile) : null
             );
         }

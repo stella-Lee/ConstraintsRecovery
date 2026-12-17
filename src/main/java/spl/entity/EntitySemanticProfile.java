@@ -7,13 +7,21 @@ import com.github.javaparser.ast.body.VariableDeclarator;
 import com.github.javaparser.ast.type.Type;
 
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-public record EntitySemanticProfile(String declarationSignature, Set<String> tokens, Set<String> astShapes) {
+public record EntitySemanticProfile(String declarationSignature, Set<String> tokens, Set<String> astShapes,
+                                    Map<String, ConditionalMethodBody> bodies) {
+    public EntitySemanticProfile(String declarationSignature, Set<String> tokens, Set<String> astShapes) {
+        this(declarationSignature, tokens, astShapes, Map.of());
+    }
+
     public EntitySemanticProfile {
         tokens = Set.copyOf(tokens);
         astShapes = Set.copyOf(astShapes);
+        bodies = Map.copyOf(bodies);
     }
 
     static EntitySemanticProfile from(Node declaration) {
@@ -49,8 +57,19 @@ public record EntitySemanticProfile(String declarationSignature, Set<String> tok
     static EntitySemanticProfile merge(EntitySemanticProfile left, EntitySemanticProfile right) {
         String signature = left.declarationSignature.equals(right.declarationSignature)
                 ? left.declarationSignature : "";
+        if (left.bodies.isEmpty() && right.bodies.isEmpty()) {
+            return new EntitySemanticProfile(signature, union(left.tokens, right.tokens),
+                    union(left.astShapes, right.astShapes));
+        }
+        Map<String, ConditionalMethodBody> bodies = new LinkedHashMap<>(left.bodies);
+        bodies.putAll(right.bodies);
         return new EntitySemanticProfile(signature, union(left.tokens, right.tokens),
-                union(left.astShapes, right.astShapes));
+                union(left.astShapes, right.astShapes), bodies);
+    }
+
+    EntitySemanticProfile withBody(String product, ConditionalMethodBody body) {
+        return body == null ? this : new EntitySemanticProfile(declarationSignature, tokens, astShapes,
+                Map.of(product, body));
     }
 
     private static Set<String> union(Set<String> left, Set<String> right) {

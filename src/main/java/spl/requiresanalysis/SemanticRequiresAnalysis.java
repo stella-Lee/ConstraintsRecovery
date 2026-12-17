@@ -24,10 +24,17 @@ public final class SemanticRequiresAnalysis {
     private record UnitPair(String source, String target) {}
 
     public void export(EntityExtractionResult extraction, DependencyGraph graph, List<ConditionalBlock> blocks,
-                       Path directory, SemanticEntityGrouper.Thresholds thresholds, boolean ownerAware) throws IOException {
+                       Path directory, SemanticEntityGrouper.Thresholds thresholds, boolean ownerAware, boolean bodyAware) throws IOException {
         Files.createDirectories(directory);
         var grouping = new SemanticEntityGrouper(thresholds).group(extraction, ownerAware);
         writeGroups(directory, grouping, extraction, ownerAware);
+        ConditionalBodyMapper mapper = bodyAware ? new ConditionalBodyMapper(extraction, grouping, blocks) : null;
+        Map<String, ProductSignature> signatures = grouping.units().stream().collect(Collectors.toMap(
+                SemanticEntityGrouper.Unit::id, SemanticEntityGrouper.Unit::signature));
+        if (mapper != null) {
+            writeBodies(directory, mapper);
+            mapper.targets().forEach(target -> signatures.put(target.id(), target.signature()));
+        }
         Map<String, ConditionalBlock> byBlock = blocks.stream().collect(Collectors.toMap(
                 RequiresEvidenceBuilder::blockId, block -> block));
         Set<String> universe = blocks.stream().flatMap(block -> block.signature().productIds().stream())
@@ -40,7 +47,9 @@ public final class SemanticRequiresAnalysis {
                 + "source_file,source_line,source_column,target_file,target_line,source_block,target_block,"
                 + "original_source_signature,original_target_signature,observed_products,"
                 + "source_group_signature,target_group_signature"
-                + (ownerAware ? ",source_enclosing_group_id,target_enclosing_group_id" : ""));
+                + (ownerAware ? ",source_enclosing_group_id,target_enclosing_group_id" : "")
+                + (bodyAware ? ",mapping_id,target_declaration_group,target_declaration_group_signature,"
+                        + "target_mapping,target_body_literal_return" : ""));
         Map<UnitPair, Integer> strictPairs = new LinkedHashMap<>();
         Map<UnitPair, SemanticPairObservations> observations = new LinkedHashMap<>();
         for (var edge : graph.edges()) {
@@ -53,31 +62,48 @@ public final class SemanticRequiresAnalysis {
             JavaEntity declaration = entities.get(edge.targetEntityId());
             ConditionalBlock block = byBlock.get(declaration.containingBlockId());
             Set<String> sourceProducts = Set.copyOf(source.signature().productIds());
-            Set<String> targetProducts = Set.copyOf(target.signature().productIds());
             boolean sameAssetOutermost = !edge.crossFile() && (block == null || block.nestingDepth() == 0);
-            RequiresCandidateStatus status = RequiresSelectionPolicy.classify(source.id().equals(target.id()),
-                    sourceProducts, targetProducts, RequiresSelectionPolicy.compare(sourceProducts, targetProducts),
-                    universe, sameAssetOutermost);
-            UnitPair pair = new UnitPair(source.id(), target.id());
-            if (ownerAware) {
-                observations.computeIfAbsent(pair, ignored -> new SemanticPairObservations()).add(edge, status);
+            var mappings = mapper == null
+                    ? List.of(new ConditionalBodyMapper.Mapping(null, edge.observedProducts())) : mapper.map(edge);
+            for (var mapping : mappings) {
+                var body = mapping.target();
+                String targetId = body == null ? target.id() : body.id();
+                ProductSignature targetSignature = body == null ? target.signature() : body.signature();
+                Set<String> targetProducts = Set.copyOf(targetSignature.productIds());
+                // Preserve the original declaration-based self and outermost exclusions.
+                var status = RequiresSelectionPolicy.classify(source.id().equals(target.id()),
+                        sourceProducts, targetProducts, RequiresSelectionPolicy.compare(sourceProducts, targetProducts),
+                        universe, sameAssetOutermost);
+                UnitPair pair = new UnitPair(source.id(), targetId);
+                String recordId = body == null ? edge.edgeId() : edge.edgeId() + "@" + body.id();
+                if (ownerAware) {
+                    observations.computeIfAbsent(pair, ignored -> new SemanticPairObservations())
+                            .add(edge, recordId, mapping.observedProducts(), status);
+                }
+                if (status == RequiresCandidateStatus.ELIGIBLE_REQUIRES_EVIDENCE) {
+                    strictPairs.merge(pair, 1, Integer::sum);
+                }
+                String row = csv(edge.edgeId(), source.id(), targetId, status, edge.relationType(),
+                        edge.sourceEntityId(), edge.targetEntityId(), edge.sourceFile(), edge.sourceLine(),
+                        edge.sourceColumn(), edge.targetFile(), declaration.startLine(), edge.sourceBlockId(),
+                        declaration.containingBlockId(), edge.sourceSignature(), edge.targetSignature(),
+                        String.join("|", mapping.observedProducts()), source.signature(), targetSignature);
+                if (ownerAware) {
+                    row += "," + csv(enclosingGroup(extraction, grouping, edge.sourceEntityId()),
+                            enclosingGroup(extraction, grouping, edge.targetEntityId()));
+                }
+                if (bodyAware) {
+                    row += "," + csv(recordId, target.id(), target.signature(),
+                            body == null ? "DECLARATION" : "CONDITIONAL_BODY",
+                            body == null ? null : body.literalReturn());
+                }
+                evidence.add(row);
             }
-            if (status == RequiresCandidateStatus.ELIGIBLE_REQUIRES_EVIDENCE) {
-                strictPairs.merge(pair, 1, Integer::sum);
-            }
-            String row = csv(edge.edgeId(), source.id(), target.id(), status, edge.relationType(),
-                    edge.sourceEntityId(), edge.targetEntityId(), edge.sourceFile(), edge.sourceLine(),
-                    edge.sourceColumn(), edge.targetFile(), declaration.startLine(), edge.sourceBlockId(),
-                    declaration.containingBlockId(), edge.sourceSignature(), edge.targetSignature(),
-                    String.join("|", edge.observedProducts()), source.signature(), target.signature());
-            evidence.add(ownerAware ? row + "," + csv(
-                    enclosingGroup(extraction, grouping, edge.sourceEntityId()),
-                    enclosingGroup(extraction, grouping, edge.targetEntityId())) : row);
         }
         Files.write(directory.resolve("seg_direct_evidence.csv"), evidence);
         writePairs(directory.resolve("seg_requires_pairs.csv"), strictPairs);
         if (ownerAware) {
-            writeObservations(directory.resolve("seg_pair_dependencies.csv"), grouping, observations);
+            writeObservations(directory.resolve("seg_pair_dependencies.csv"), signatures, observations);
         }
 
         var expansion = new ProviderDataFlowEvidenceDetector().detect(extraction,
@@ -181,10 +207,27 @@ public final class SemanticRequiresAnalysis {
                 + (profile == null ? "" : profile.declarationSignature());
     }
 
-    private void writeObservations(Path file, SemanticEntityGrouper.Result grouping,
+    private void writeBodies(Path directory, ConditionalBodyMapper mapper) throws IOException {
+        List<String> targets = new ArrayList<>();
+        targets.add("body_id,declaration_group_id,body_signature,literal_return");
+        List<String> members = new ArrayList<>();
+        members.add("body_id,declaration_entity_id,qualified_name,file,declaration_line,product,body_first_line,"
+                + "body_last_line,conditional_block_ids");
+        for (var target : mapper.targets()) {
+            targets.add(csv(target.id(), target.declarationGroupId(), target.signature(), target.literalReturn()));
+            for (var observation : target.observations()) {
+                var entity = observation.declaration();
+                members.add(csv(target.id(), entity.entityId(), entity.qualifiedName(), entity.sourceFile(),
+                        entity.startLine(), observation.product(), observation.body().firstLine(),
+                        observation.body().lastLine(), String.join("|", observation.conditionalBlocks())));
+            }
+        }
+        Files.write(directory.resolve("cbam_body_targets.csv"), targets);
+        Files.write(directory.resolve("cbam_body_observations.csv"), members);
+    }
+
+    private void writeObservations(Path file, Map<String, ProductSignature> signatures,
                                    Map<UnitPair, SemanticPairObservations> observations) throws IOException {
-        Map<String, SemanticEntityGrouper.Unit> units = grouping.units().stream()
-                .collect(Collectors.toMap(SemanticEntityGrouper.Unit::id, unit -> unit));
         List<String> rows = new ArrayList<>();
         rows.add("source_group_id,target_group_id,dependency_kinds,supporting_record_ids,"
                 + "source_product_signature,target_product_signature,observed_dependency_products,"
@@ -193,8 +236,8 @@ public final class SemanticRequiresAnalysis {
                 + "strict_supporting_record_ids,strict_observed_dependency_products,"
                 + "strict_observed_dependency_product_count,strict_dependency_level_repeated_observation");
         observations.forEach((pair, data) -> {
-            var source = units.get(pair.source()).signature();
-            var target = units.get(pair.target()).signature();
+            var source = signatures.get(pair.source());
+            var target = signatures.get(pair.target());
             Set<String> a = Set.copyOf(source.productIds());
             Set<String> b = Set.copyOf(target.productIds());
             rows.add(csv(pair.source(), pair.target(), String.join("|", data.kinds),

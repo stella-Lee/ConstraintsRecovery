@@ -16,13 +16,17 @@ final class SemanticPairObservations {
     final List<String> strictEdgeIds = new ArrayList<>();
 
     void add(DependencyEdge edge, RequiresCandidateStatus status) {
-        products.addAll(edge.observedProducts());
+        add(edge, edge.edgeId(), edge.observedProducts(), status);
+    }
+
+    void add(DependencyEdge edge, String recordId, List<String> observedProducts, RequiresCandidateStatus status) {
+        products.addAll(observedProducts);
         kinds.add(edge.relationType().name());
-        edgeIds.add(edge.edgeId());
+        edgeIds.add(recordId);
         statuses.add(status.name());
         if (status == RequiresCandidateStatus.ELIGIBLE_REQUIRES_EVIDENCE) {
-            strictProducts.addAll(edge.observedProducts());
-            strictEdgeIds.add(edge.edgeId());
+            strictProducts.addAll(observedProducts);
+            strictEdgeIds.add(recordId);
         }
     }
 
